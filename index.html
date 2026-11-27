@@ -2261,7 +2261,7 @@
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents: [{ role: 'user', parts: buildUserParts(userPrompt, attachments) }],
-              generationConfig: { temperature: 0.65, maxOutputTokens: 550 }
+              generationConfig: { temperature: 0.65, maxOutputTokens: 4096 }
             })
           });
         }
@@ -2449,56 +2449,133 @@
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
 
-      async function generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport) {
-        const scores = { coder: 9.2, researcher: 9.1, painter: 9.0, content: 9.3, qa: 9.4 };
-        const chartBlob = await buildKpiChartPngBlob(userGoal, scores);
-        const snapBlob = await buildSceneSnapshotBlob();
-        const wavBlob = buildBriefingWavBlob();
+      function extractScore(text, roleName, fallback) {
+        const re = new RegExp(roleName + '[^\\d]{0,25}(\\d+(?:\\.\\d+)?)\\s*(?:/\\s*10|điểm)', 'i');
+        const m = String(text || '').match(re);
+        if (m) {
+          const v = parseFloat(m[1]);
+          if (!isNaN(v) && v >= 0 && v <= 10) return v;
+        }
+        return fallback;
+      }
 
-        const links = [
-          { title: 'Tài liệu kỹ thuật Three.js (Tham chiếu 3D)', url: 'https://threejs.org/docs/' },
-          { title: 'Hướng dẫn Gemini API (Multi-Agent)', url: 'https://ai.google.dev/gemini-api/docs' },
-          { title: 'Bảng quy chuẩn thiết kế Web hiện đại', url: 'https://web.dev/learn/design' }
-        ];
+      function extractRealUrls(texts) {
+        const found = new Set();
+        const urlRe = /https?:\/\/[^\s)"'<>\]]+/g;
+        texts.forEach((t) => {
+          const matches = String(t || '').match(urlRe);
+          if (matches) {
+            matches.forEach((u) => found.add(u.replace(/[.,;!?]+$/, '')));
+          }
+        });
+        return Array.from(found);
+      }
+
+      function extractCodeBlocks(text) {
+        const blocks = [];
+        const re = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+        let m;
+        while ((m = re.exec(String(text || ''))) !== null) {
+          blocks.push({ lang: (m[1] || 'txt').toLowerCase(), code: m[2].trim() });
+        }
+        return blocks;
+      }
+
+      async function generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport, isRealAi) {
+        const scores = {
+          coder: extractScore(finalReport, 'Coder', isRealAi ? null : 9.2),
+          researcher: extractScore(finalReport, 'Web Researcher', isRealAi ? null : 9.1),
+          painter: extractScore(finalReport, 'Painter', isRealAi ? null : 9.0),
+          content: extractScore(finalReport, 'Content Creator', isRealAi ? null : 9.3),
+          qa: extractScore(finalReport, 'QA', isRealAi ? null : 9.4)
+        };
+
+        const numericScores = {
+          coder: scores.coder !== null ? scores.coder : 0,
+          researcher: scores.researcher !== null ? scores.researcher : 0,
+          painter: scores.painter !== null ? scores.painter : 0,
+          content: scores.content !== null ? scores.content : 0,
+          qa: scores.qa !== null ? scores.qa : 0
+        };
+
+        const fullTeamDetailMd =
+          `# CHI TIẾT BÀI LÀM CỦA 5 THÀNH VIÊN\n` +
+          `**Nhiệm vụ:** ${userGoal}\n\n` +
+          `## 1. Coder\n${outputs.coder}\n\n` +
+          `## 2. Web Researcher\n${outputs.researcher}\n\n` +
+          `## 3. Painter\n${outputs.painter}\n\n` +
+          `## 4. Content Creator\n${outputs.content}\n\n` +
+          `## 5. QA\n${outputs.qa}\n\n` +
+          `## 6. Kiểm tra chéo nội bộ\n${crossNotes}\n`;
 
         const csvContent =
-          '\uFEFFAgent,Vai trò,Điểm đánh giá,Trạng thái kiểm tra chéo,Kết quả tóm tắt\n' +
-          `"Coder","Lập trình & Kỹ thuật",${scores.coder},"Đã khớp QA","${outputs.coder.replace(/"/g, '""')}"\n` +
-          `"Web Researcher","Tìm kiếm Internet",${scores.researcher},"Đã đối chiếu Content Creator","${outputs.researcher.replace(/"/g, '""')}"\n` +
-          `"Painter","Thiết kế & Minh họa",${scores.painter},"Đã đồng bộ Content Creator & QA","${outputs.painter.replace(/"/g, '""')}"\n` +
-          `"Content Creator","Sáng tạo nội dung",${scores.content},"Đã khớp Web Researcher & Painter","${outputs.content.replace(/"/g, '""')}"\n` +
-          `"QA","Kiểm thử chất lượng",${scores.qa},"Hoàn tất kiểm tra chéo","${outputs.qa.replace(/"/g, '""')}"\n`;
+          '\uFEFFAgent,Vai trò,Điểm đánh giá,Kết quả chi tiết\n' +
+          `"Coder","Lập trình & Kỹ thuật","${scores.coder !== null ? scores.coder : 'Theo báo cáo'}","${outputs.coder.replace(/"/g, '""')}"\n` +
+          `"Web Researcher","Tìm kiếm Internet","${scores.researcher !== null ? scores.researcher : 'Theo báo cáo'}","${outputs.researcher.replace(/"/g, '""')}"\n` +
+          `"Painter","Thiết kế & Minh họa","${scores.painter !== null ? scores.painter : 'Theo báo cáo'}","${outputs.painter.replace(/"/g, '""')}"\n` +
+          `"Content Creator","Sáng tạo nội dung","${scores.content !== null ? scores.content : 'Theo báo cáo'}","${outputs.content.replace(/"/g, '""')}"\n` +
+          `"QA","Kiểm thử chất lượng","${scores.qa !== null ? scores.qa : 'Theo báo cáo'}","${outputs.qa.replace(/"/g, '""')}"\n`;
 
-        const htmlReport = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tổng hợp</title><style>body{font-family:Inter,sans-serif;max-width:840px;margin:40px auto;padding:0 20px;color:#0f172a;line-height:1.6}h1{color:#0284c7}pre{background:#f1f5f9;padding:16px;border-radius:10px;white-space:pre-wrap}a{color:#0284c7}</style></head><body><h1>Báo Cáo Tổng Hợp Từ Leader (PM)</h1><p><strong>Nhiệm vụ:</strong> ${userGoal}</p><pre>${finalReport}</pre><h2>Liên kết tham khảo</h2><ul>${links.map((l) => `<li><a href="${l.url}" target="_blank">${l.title}</a></li>`).join('')}</ul></body></html>`;
+        const realUrls = extractRealUrls([outputs.researcher, outputs.coder, outputs.content, finalReport]);
+        const linksHtml = realUrls.length
+          ? `<h2>Liên kết tham khảo từ nhóm</h2><ul>${realUrls.map((u) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a></li>`).join('')}</ul>`
+          : '';
+
+        const escHtml = (str) => String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const htmlReport = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo tổng hợp</title><style>body{font-family:Inter,sans-serif;max-width:880px;margin:40px auto;padding:0 20px;color:#0f172a;line-height:1.65}h1,h2{color:#0284c7}pre{background:#f1f5f9;padding:16px;border-radius:10px;white-space:pre-wrap;word-break:break-word}a{color:#0284c7}</style></head><body><h1>Báo Cáo Tổng Hợp Từ Leader</h1><p><strong>Nhiệm vụ:</strong> ${escHtml(userGoal)}</p><h2>Đánh giá & Kết luận của Leader</h2><pre>${escHtml(finalReport)}</pre><h2>Kết quả chi tiết 5 thành viên</h2><pre>${escHtml(fullTeamDetailMd)}</pre>${linksHtml}</body></html>`;
 
         currentBundleFiles = [
-          { name: 'tai_lieu/bao_cao_tong_hop.md', blob: new Blob([finalReport], { type: 'text/markdown;charset=utf-8' }), label: '📄 bao_cao_tong_hop.md' },
-          { name: 'tai_lieu/bao_cao_trinh_bay.html', blob: new Blob([htmlReport], { type: 'text/html;charset=utf-8' }), label: '🌐 bao_cao_trinh_bay.html' },
-          { name: 'du_lieu/bang_danh_gia_kpi.csv', blob: new Blob([csvContent], { type: 'text/csv;charset=utf-8' }), label: '📊 bang_danh_gia_kpi.csv' },
-          { name: 'hinh_anh/so_do_ket_qua.png', blob: chartBlob, label: '🖼️ so_do_ket_qua.png' },
-          { name: 'hinh_anh/anh_chup_van_phong_3d.png', blob: snapBlob, label: '📸 anh_chup_van_phong_3d.png' },
-          { name: 'am_thanh/thong_bao_hoan_tat.wav', blob: wavBlob, label: '🔊 thong_bao_hoan_tat.wav' },
-          { name: 'lien_ket/lien_ket_tai_nguyen.json', blob: new Blob([JSON.stringify(links, null, 2)], { type: 'application/json;charset=utf-8' }), label: '🔗 lien_ket_tai_nguyen.json' }
+          { name: 'bao_cao_tong_hop.md', blob: new Blob([finalReport], { type: 'text/markdown;charset=utf-8' }), label: '📄 bao_cao_tong_hop.md' },
+          { name: 'chi_tiet_5_thanh_vien.md', blob: new Blob([fullTeamDetailMd], { type: 'text/markdown;charset=utf-8' }), label: '📝 chi_tiet_5_thanh_vien.md' },
+          { name: 'bao_cao_trinh_bay.html', blob: new Blob([htmlReport], { type: 'text/html;charset=utf-8' }), label: '🌐 bao_cao_trinh_bay.html' },
+          { name: 'bang_danh_gia_kpi.csv', blob: new Blob([csvContent], { type: 'text/csv;charset=utf-8' }), label: '📊 bang_danh_gia_kpi.csv' }
         ];
 
-        currentSummarySpeech = `Leader xin báo cáo hoàn tất nhiệm vụ ${userGoal}. Toàn bộ 5 thành viên Coder, Web Researcher, Painter, Content Creator và QA đã hoàn thành công việc và kiểm tra chéo lẫn nhau.`;
+        // Extract any real code blocks generated by Coder or Leader into real code files
+        const codeBlocks = extractCodeBlocks(outputs.coder + '\n' + finalReport);
+        codeBlocks.forEach((blk, idx) => {
+          const ext = blk.lang === 'html' ? 'html' : blk.lang === 'javascript' || blk.lang === 'js' ? 'js' : blk.lang === 'python' || blk.lang === 'py' ? 'py' : blk.lang === 'css' ? 'css' : 'txt';
+          const fname = `san_pham_coder_${idx + 1}.${ext}`;
+          currentBundleFiles.push({
+            name: 'san_pham/' + fname,
+            blob: new Blob([blk.code], { type: 'text/plain;charset=utf-8' }),
+            label: '💻 ' + fname
+          });
+        });
+
+        // Include KPI chart PNG only if numeric scores were parsed or in demo mode
+        let chartBlob = null;
+        if (!isRealAi || Object.values(scores).some((v) => v !== null)) {
+          chartBlob = await buildKpiChartPngBlob(userGoal, numericScores);
+          currentBundleFiles.push({
+            name: 'hinh_anh/bieu_do_danh_gia.png',
+            blob: chartBlob,
+            label: '🖼️ bieu_do_danh_gia.png'
+          });
+        }
+
+        // Include links JSON only when real URLs were produced by the team
+        if (realUrls.length > 0) {
+          currentBundleFiles.push({
+            name: 'lien_ket/lien_ket_tham_khao.json',
+            blob: new Blob([JSON.stringify(realUrls, null, 2)], { type: 'application/json;charset=utf-8' }),
+            label: '🔗 lien_ket_tham_khao.json'
+          });
+        }
+
+        currentSummarySpeech = `Leader xin báo cáo hoàn tất nhiệm vụ ${userGoal}. ${finalReport.slice(0, 350)}`;
 
         // Render preview inside Report Tab
         bundleAssetsBox.innerHTML = '';
 
-        const chartUrl = URL.createObjectURL(chartBlob);
-        const imgEl = document.createElement('img');
-        imgEl.className = 'bundle-preview-img';
-        imgEl.src = chartUrl;
-        imgEl.alt = 'Biểu đồ đánh giá hiệu suất Agent';
-        bundleAssetsBox.appendChild(imgEl);
-
-        const audioUrl = URL.createObjectURL(wavBlob);
-        const audioEl = document.createElement('audio');
-        audioEl.className = 'bundle-audio';
-        audioEl.controls = true;
-        audioEl.src = audioUrl;
-        bundleAssetsBox.appendChild(audioEl);
+        if (chartBlob) {
+          const chartUrl = URL.createObjectURL(chartBlob);
+          const imgEl = document.createElement('img');
+          imgEl.className = 'bundle-preview-img';
+          imgEl.src = chartUrl;
+          imgEl.alt = 'Biểu đồ đánh giá hiệu suất Agent';
+          bundleAssetsBox.appendChild(imgEl);
+        }
 
         currentBundleFiles.forEach((f) => {
           const row = document.createElement('div');
@@ -2517,14 +2594,14 @@
           bundleAssetsBox.appendChild(row);
         });
 
-        links.forEach((lnk) => {
+        realUrls.forEach((u) => {
           const row = document.createElement('div');
           row.className = 'bundle-item';
           const a = document.createElement('a');
-          a.href = lnk.url;
+          a.href = u;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
-          a.textContent = '🔗 ' + lnk.title;
+          a.textContent = '🔗 ' + (u.length > 42 ? u.slice(0, 39) + '...' : u);
           row.appendChild(a);
           bundleAssetsBox.appendChild(row);
         });
@@ -2625,7 +2702,7 @@
 
           let outputs = {};
           if (apiKey) {
-            const coderRes = await callGemini(apiKey, 'Bạn là Coder. Trả lời ngắn gọn 2 câu bằng tiếng Việt về giải pháp kỹ thuật.', assignments.coder, roleModels.coder, activeAttachments);
+            const coderRes = await callGemini(apiKey, 'Bạn là Coder. Hãy phân tích kỹ thuật, chỉ ra lỗi (nếu có tệp đính kèm) và viết giải pháp hoặc đoạn mã sửa lỗi cụ thể bằng tiếng Việt.', assignments.coder, roleModels.coder, activeAttachments);
             await sleep(300);
             const resRes = await callGemini(apiKey, 'Bạn là Web Researcher. Trả lời ngắn gọn 2 câu bằng tiếng Việt về thông tin và nguồn tham khảo trên Internet.', assignments.researcher, roleModels.researcher, activeAttachments);
             await sleep(300);
@@ -2691,7 +2768,7 @@
           if (apiKey) {
             finalReport = await callGemini(
               apiKey,
-              'Bạn là Leader. Hãy kiểm tra, chấm điểm đánh giá từng nhân viên (Coder, Web Researcher, Painter, Content Creator, QA trên thang 10) dựa trên kết quả và kiểm tra chéo, sau đó viết Báo cáo tổng hợp ngắn gọn, mạch lạc bằng tiếng Việt để nộp cho sếp.',
+              'Bạn là Leader. Hãy kiểm tra, chấm điểm rõ ràng cho từng nhân viên theo định dạng `Tên: X/10` (Coder, Web Researcher, Painter, Content Creator, QA), tổng hợp đầy đủ kết quả và đề xuất hành động cụ thể bằng tiếng Việt để nộp cho sếp.',
               `Yêu cầu gốc: ${userGoal}\n\nKết quả:\n- Coder: ${outputs.coder}\n- Web Researcher: ${outputs.researcher}\n- Painter: ${outputs.painter}\n- Content Creator: ${outputs.content}\n- QA: ${outputs.qa}\n\nKiểm tra chéo:\n${crossNotes}`,
               roleModels.leader
             );
@@ -2712,7 +2789,7 @@
               `Cả 5 thành viên đã hoàn thành và kiểm tra chéo đạt yêu cầu. Toàn bộ tài liệu, hình ảnh, âm thanh và liên kết đã được đóng gói trong tệp .zip.`;
           }
 
-          await generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport);
+          await generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport, Boolean(apiKey));
           appendLog('👔 Leader', 'Đã hoàn tất đánh giá 5 thành viên, đính kèm ảnh, âm thanh, tài liệu, liên kết và đóng gói .zip ở tab "Báo cáo nộp".', 'done');
           finalReportBox.textContent = finalReport;
           workflowStatusEl.textContent = 'Đã nộp gói .zip';

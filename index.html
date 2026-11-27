@@ -664,6 +664,47 @@
       outline: none;
     }
 
+    .attach-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .attach-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 11px;
+      color: #e2e8f0;
+      max-width: 100%;
+    }
+
+    .attach-chip img {
+      width: 18px;
+      height: 18px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .attach-chip button {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 0 2px;
+    }
+
+    .attach-chip button:hover {
+      color: #f87171;
+    }
+
     @media (max-width: 640px) {
       .brand-sub {
         display: none;
@@ -730,7 +771,13 @@
     <div class="cmd-body">
       <div>
         <label class="cmd-label" for="task-prompt">Yêu cầu gửi cho Leader</label>
-        <textarea class="cmd-textarea" id="task-prompt" placeholder="Ví dụ: Lên kế hoạch ra mắt tính năng AI mới trong 2 tuần, thiết kế giao diện và dự toán hiệu suất..."></textarea>
+        <textarea class="cmd-textarea" id="task-prompt" placeholder="Ví dụ: Phân tích bản thiết kế đính kèm, đề xuất giao diện và kế hoạch triển khai..."></textarea>
+        <div class="attach-row">
+          <input type="file" id="task-attachments" multiple accept="image/*,.txt,.md,.csv,.json,.html,.js,.ts,.py,.css,.pdf" style="display:none;" />
+          <button class="btn" id="btn-add-attachment" type="button" style="background:rgba(255,255,255,0.08);padding:5px 10px;font-size:11.5px;">📎 Đính kèm tệp / ảnh</button>
+          <span id="attach-hint" style="font-size:11px;color:#64748b;">Hỗ trợ ảnh, PDF, code, tài liệu</span>
+        </div>
+        <div class="attach-row" id="attachment-list"></div>
       </div>
 
       <div>
@@ -2047,27 +2094,30 @@
       }
 
       const FREE_GEMINI_MODELS = [
-        { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Free)' },
-        { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite (Free)' },
-        { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (Free)' },
-        { id: 'gemini-2.0-flash-lite', label: 'gemini-2.0-flash-lite (Free)' },
-        { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite (Free)' },
-        { id: 'gemini-3.6-flash', label: 'gemini-3.6-flash (Free)' }
+        { id: 'gemini-3.8-flash', label: 'gemini-3.8-flash (Free - Mới nhất)' },
+        { id: 'gemini-3.6-flash', label: 'gemini-3.6-flash (Free)' },
+        { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite (Free - Nhanh)' },
+        { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Cũ)' },
+        { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite (Cũ)' },
+        { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (Cũ)' },
+        { id: 'gemini-2.0-flash-lite', label: 'gemini-2.0-flash-lite (Cũ)' }
       ];
 
       const roleModels = {
-        leader: 'gemini-2.5-flash',
-        coder: 'gemini-2.5-flash',
-        researcher: 'gemini-2.5-flash',
-        painter: 'gemini-2.5-flash-lite',
-        content: 'gemini-2.5-flash',
-        qa: 'gemini-2.5-flash-lite'
+        leader: 'gemini-3.8-flash',
+        coder: 'gemini-3.8-flash',
+        researcher: 'gemini-3.8-flash',
+        painter: 'gemini-3.5-flash-lite',
+        content: 'gemini-3.8-flash',
+        qa: 'gemini-3.5-flash-lite'
       };
 
       try {
         const savedModels = JSON.parse(localStorage.getItem('gemini_office_role_models') || '{}');
         Object.keys(roleModels).forEach((r) => {
-          if (savedModels[r]) roleModels[r] = savedModels[r];
+          if (savedModels[r] && !savedModels[r].startsWith('gemini-2.')) {
+            roleModels[r] = savedModels[r];
+          }
         });
       } catch (e) {}
 
@@ -2090,34 +2140,118 @@
 
       let discoveredWorkingModel = null;
 
-      async function discoverAvailableModel(apiKey) {
-        if (discoveredWorkingModel) return discoveredWorkingModel;
+      async function getAvailableModelsList(apiKey) {
         const listUrl = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey);
         const r = await fetch(listUrl);
-        if (!r.ok) return null;
+        if (!r.ok) return [];
         const json = await r.json();
-        const models = (json.models || []).filter(
-          (m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent')
-        );
-        const preferred = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash'];
-        for (const pref of preferred) {
-          const found = models.find((m) => m.name === 'models/' + pref);
-          if (found) {
-            discoveredWorkingModel = pref;
-            return pref;
-          }
-        }
-        const anyFlash = models.find((m) => m.name.includes('flash'));
-        const pick = anyFlash || models[0];
-        if (pick) {
-          discoveredWorkingModel = pick.name.replace(/^models\//, '');
-          return discoveredWorkingModel;
-        }
-        return null;
+        return (json.models || [])
+          .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map((m) => m.name.replace(/^models\//, ''))
+          .sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
       }
 
-      async function callGemini(apiKey, systemPrompt, userPrompt, modelName) {
-        const chosenModel = (discoveredWorkingModel && modelName === 'gemini-2.5-flash') ? discoveredWorkingModel : (modelName || 'gemini-2.5-flash');
+      const taskAttachmentsInput = document.getElementById('task-attachments');
+      const attachmentListEl = document.getElementById('attachment-list');
+      let pendingAttachments = [];
+
+      document.getElementById('btn-add-attachment').addEventListener('click', () => {
+        taskAttachmentsInput.click();
+      });
+
+      function renderAttachmentChips() {
+        attachmentListEl.innerHTML = '';
+        pendingAttachments.forEach((att, idx) => {
+          const chip = document.createElement('div');
+          chip.className = 'attach-chip';
+          if (att.previewUrl) {
+            const img = document.createElement('img');
+            img.src = att.previewUrl;
+            img.alt = att.name;
+            chip.appendChild(img);
+          } else {
+            const icon = document.createElement('span');
+            icon.textContent = '📄';
+            chip.appendChild(icon);
+          }
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = att.name.length > 22 ? att.name.slice(0, 19) + '...' : att.name;
+          nameSpan.title = att.name;
+          chip.appendChild(nameSpan);
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.textContent = '✕';
+          rmBtn.title = 'Gỡ tệp';
+          rmBtn.addEventListener('click', () => {
+            if (att.previewUrl) URL.revokeObjectURL(att.previewUrl);
+            pendingAttachments.splice(idx, 1);
+            renderAttachmentChips();
+          });
+          chip.appendChild(rmBtn);
+          attachmentListEl.appendChild(chip);
+        });
+      }
+
+      function readFileAsData(file) {
+        return new Promise((resolve) => {
+          const isBinaryMedia = file.type.startsWith('image/') || file.type === 'application/pdf';
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (isBinaryMedia) {
+              const base64 = String(reader.result || '').split(',')[1] || '';
+              resolve({
+                name: file.name,
+                mimeType: file.type || 'application/octet-stream',
+                isBinary: true,
+                base64,
+                previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null
+              });
+            } else {
+              resolve({
+                name: file.name,
+                mimeType: file.type || 'text/plain',
+                isBinary: false,
+                textContent: String(reader.result || '').slice(0, 18000),
+                previewUrl: null
+              });
+            }
+          };
+          if (isBinaryMedia) {
+            reader.readAsDataURL(file);
+          } else {
+            reader.readAsText(file);
+          }
+        });
+      }
+
+      taskAttachmentsInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const f of files) {
+          if (f.size > 4 * 1024 * 1024) {
+            appendLog('⚠️ Hệ thống', `Tệp "${f.name}" lớn hơn 4MB, có thể làm chậm trình duyệt.`, 'leader');
+          }
+          const parsed = await readFileAsData(f);
+          pendingAttachments.push(parsed);
+        }
+        taskAttachmentsInput.value = '';
+        renderAttachmentChips();
+      });
+
+      function buildUserParts(userPrompt, attachments) {
+        const parts = [{ text: userPrompt }];
+        (attachments || []).forEach((att) => {
+          if (att.isBinary && att.base64) {
+            parts.push({ inlineData: { mimeType: att.mimeType, data: att.base64 } });
+          } else if (att.textContent) {
+            parts.push({ text: `\n[Tệp đính kèm: ${att.name}]\n${att.textContent}` });
+          }
+        });
+        return parts;
+      }
+
+      async function callGemini(apiKey, systemPrompt, userPrompt, modelName, attachments) {
+        const chosenModel = discoveredWorkingModel || modelName || 'gemini-3.8-flash';
         async function doFetch(mdl) {
           const cleanMdl = mdl.replace(/^models\//, '');
           const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cleanMdl) + ':generateContent?key=' + encodeURIComponent(apiKey);
@@ -2126,16 +2260,18 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+              contents: [{ role: 'user', parts: buildUserParts(userPrompt, attachments) }],
               generationConfig: { temperature: 0.65, maxOutputTokens: 550 }
             })
           });
         }
+        const tried = new Set([chosenModel]);
         let resp = await doFetch(chosenModel);
         if (!resp.ok && (resp.status === 404 || resp.status === 400)) {
-          const fallbacks = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash'];
+          const fallbacks = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
           for (const fb of fallbacks) {
-            if (fb === chosenModel) continue;
+            if (tried.has(fb)) continue;
+            tried.add(fb);
             resp = await doFetch(fb);
             if (resp.ok) {
               discoveredWorkingModel = fb;
@@ -2143,9 +2279,15 @@
             }
           }
           if (!resp.ok) {
-            const autoModel = await discoverAvailableModel(apiKey);
-            if (autoModel) {
-              resp = await doFetch(autoModel);
+            const available = await getAvailableModelsList(apiKey);
+            for (const cand of available) {
+              if (tried.has(cand)) continue;
+              tried.add(cand);
+              resp = await doFetch(cand);
+              if (resp.ok) {
+                discoveredWorkingModel = cand;
+                break;
+              }
             }
           }
         }
@@ -2403,7 +2545,11 @@
       let isWorkflowRunning = false;
       btnRunWorkflow.addEventListener('click', async () => {
         if (isWorkflowRunning) return;
-        const userGoal = taskPromptEl.value.trim() || 'Xây dựng kế hoạch triển khai sản phẩm mới và tối ưu hiệu suất làm việc nhóm';
+        const rawPrompt = taskPromptEl.value.trim();
+        const attNames = pendingAttachments.map((a) => a.name);
+        const attSummary = attNames.length ? ` (Đính kèm ${attNames.length} tệp: ${attNames.join(', ')})` : '';
+        const userGoal = (rawPrompt || 'Phân tích và triển khai theo tệp/hình ảnh đính kèm') + attSummary;
+        const activeAttachments = pendingAttachments.slice();
         const apiKey = apiKeyEl.value.trim();
 
         isWorkflowRunning = true;
@@ -2438,7 +2584,8 @@
               apiKey,
               'Bạn là Leader điều phối nhóm 5 nhân viên: Coder, Web Researcher, Painter, Content Creator, QA. Hãy trả lời ngắn gọn bằng tiếng Việt theo 5 dòng bắt đầu bằng CODER:, RESEARCHER:, PAINTER:, CONTENT:, QA: để giao việc cụ thể cho từng người.',
               `Yêu cầu từ sếp: ${userGoal}`,
-              roleModels.leader
+              roleModels.leader,
+              activeAttachments
             );
             planText.split('\n').forEach((line) => {
               if (line.startsWith('CODER:')) assignments.coder = line.slice(6).trim();
@@ -2472,11 +2619,11 @@
           let outputs = {};
           if (apiKey) {
             const [coderRes, resRes, paintRes, contRes, qaRes] = await Promise.all([
-              callGemini(apiKey, 'Bạn là Coder. Trả lời ngắn gọn 2 câu bằng tiếng Việt về giải pháp kỹ thuật.', assignments.coder, roleModels.coder),
-              callGemini(apiKey, 'Bạn là Web Researcher. Trả lời ngắn gọn 2 câu bằng tiếng Việt về thông tin và nguồn tham khảo trên Internet.', assignments.researcher, roleModels.researcher),
-              callGemini(apiKey, 'Bạn là Painter. Trả lời ngắn gọn 2 câu bằng tiếng Việt về ý tưởng hình ảnh và đồ họa.', assignments.painter, roleModels.painter),
-              callGemini(apiKey, 'Bạn là Content Creator. Trả lời ngắn gọn 2 câu bằng tiếng Việt về nội dung và thông điệp chính.', assignments.content, roleModels.content),
-              callGemini(apiKey, 'Bạn là QA. Trả lời ngắn gọn 2 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro.', assignments.qa, roleModels.qa)
+              callGemini(apiKey, 'Bạn là Coder. Trả lời ngắn gọn 2 câu bằng tiếng Việt về giải pháp kỹ thuật.', assignments.coder, roleModels.coder, activeAttachments),
+              callGemini(apiKey, 'Bạn là Web Researcher. Trả lời ngắn gọn 2 câu bằng tiếng Việt về thông tin và nguồn tham khảo trên Internet.', assignments.researcher, roleModels.researcher, activeAttachments),
+              callGemini(apiKey, 'Bạn là Painter. Trả lời ngắn gọn 2 câu bằng tiếng Việt về ý tưởng hình ảnh và đồ họa.', assignments.painter, roleModels.painter, activeAttachments),
+              callGemini(apiKey, 'Bạn là Content Creator. Trả lời ngắn gọn 2 câu bằng tiếng Việt về nội dung và thông điệp chính.', assignments.content, roleModels.content, activeAttachments),
+              callGemini(apiKey, 'Bạn là QA. Trả lời ngắn gọn 2 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro.', assignments.qa, roleModels.qa, activeAttachments)
             ]);
             outputs = { coder: coderRes, researcher: resRes, painter: paintRes, content: contRes, qa: qaRes };
           } else {

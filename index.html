@@ -2267,7 +2267,11 @@
         }
         const tried = new Set([chosenModel]);
         let resp = await doFetch(chosenModel);
-        if (!resp.ok && (resp.status === 404 || resp.status === 400)) {
+        if (!resp.ok && (resp.status === 503 || resp.status === 429 || resp.status === 500)) {
+          await sleep(1100);
+          resp = await doFetch(chosenModel);
+        }
+        if (!resp.ok && (resp.status === 404 || resp.status === 400 || resp.status === 503 || resp.status === 429 || resp.status === 500)) {
           const fallbacks = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
           for (const fb of fallbacks) {
             if (tried.has(fb)) continue;
@@ -2276,6 +2280,9 @@
             if (resp.ok) {
               discoveredWorkingModel = fb;
               break;
+            }
+            if (resp.status === 503 || resp.status === 429) {
+              await sleep(650);
             }
           }
           if (!resp.ok) {
@@ -2618,13 +2625,15 @@
 
           let outputs = {};
           if (apiKey) {
-            const [coderRes, resRes, paintRes, contRes, qaRes] = await Promise.all([
-              callGemini(apiKey, 'Bạn là Coder. Trả lời ngắn gọn 2 câu bằng tiếng Việt về giải pháp kỹ thuật.', assignments.coder, roleModels.coder, activeAttachments),
-              callGemini(apiKey, 'Bạn là Web Researcher. Trả lời ngắn gọn 2 câu bằng tiếng Việt về thông tin và nguồn tham khảo trên Internet.', assignments.researcher, roleModels.researcher, activeAttachments),
-              callGemini(apiKey, 'Bạn là Painter. Trả lời ngắn gọn 2 câu bằng tiếng Việt về ý tưởng hình ảnh và đồ họa.', assignments.painter, roleModels.painter, activeAttachments),
-              callGemini(apiKey, 'Bạn là Content Creator. Trả lời ngắn gọn 2 câu bằng tiếng Việt về nội dung và thông điệp chính.', assignments.content, roleModels.content, activeAttachments),
-              callGemini(apiKey, 'Bạn là QA. Trả lời ngắn gọn 2 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro.', assignments.qa, roleModels.qa, activeAttachments)
-            ]);
+            const coderRes = await callGemini(apiKey, 'Bạn là Coder. Trả lời ngắn gọn 2 câu bằng tiếng Việt về giải pháp kỹ thuật.', assignments.coder, roleModels.coder, activeAttachments);
+            await sleep(300);
+            const resRes = await callGemini(apiKey, 'Bạn là Web Researcher. Trả lời ngắn gọn 2 câu bằng tiếng Việt về thông tin và nguồn tham khảo trên Internet.', assignments.researcher, roleModels.researcher, activeAttachments);
+            await sleep(300);
+            const paintRes = await callGemini(apiKey, 'Bạn là Painter. Trả lời ngắn gọn 2 câu bằng tiếng Việt về ý tưởng hình ảnh và đồ họa.', assignments.painter, roleModels.painter, activeAttachments);
+            await sleep(300);
+            const contRes = await callGemini(apiKey, 'Bạn là Content Creator. Trả lời ngắn gọn 2 câu bằng tiếng Việt về nội dung và thông điệp chính.', assignments.content, roleModels.content, activeAttachments);
+            await sleep(300);
+            const qaRes = await callGemini(apiKey, 'Bạn là QA. Trả lời ngắn gọn 2 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro.', assignments.qa, roleModels.qa, activeAttachments);
             outputs = { coder: coderRes, researcher: resRes, painter: paintRes, content: contRes, qa: qaRes };
           } else {
             await sleep(1400);

@@ -2049,6 +2049,8 @@
       const FREE_GEMINI_MODELS = [
         { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Free)' },
         { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite (Free)' },
+        { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (Free)' },
+        { id: 'gemini-2.0-flash-lite', label: 'gemini-2.0-flash-lite (Free)' },
         { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite (Free)' },
         { id: 'gemini-3.6-flash', label: 'gemini-3.6-flash (Free)' }
       ];
@@ -2086,10 +2088,39 @@
         });
       });
 
+      let discoveredWorkingModel = null;
+
+      async function discoverAvailableModel(apiKey) {
+        if (discoveredWorkingModel) return discoveredWorkingModel;
+        const listUrl = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey);
+        const r = await fetch(listUrl);
+        if (!r.ok) return null;
+        const json = await r.json();
+        const models = (json.models || []).filter(
+          (m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent')
+        );
+        const preferred = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash'];
+        for (const pref of preferred) {
+          const found = models.find((m) => m.name === 'models/' + pref);
+          if (found) {
+            discoveredWorkingModel = pref;
+            return pref;
+          }
+        }
+        const anyFlash = models.find((m) => m.name.includes('flash'));
+        const pick = anyFlash || models[0];
+        if (pick) {
+          discoveredWorkingModel = pick.name.replace(/^models\//, '');
+          return discoveredWorkingModel;
+        }
+        return null;
+      }
+
       async function callGemini(apiKey, systemPrompt, userPrompt, modelName) {
-        const chosenModel = modelName || 'gemini-2.5-flash';
+        const chosenModel = (discoveredWorkingModel && modelName === 'gemini-2.5-flash') ? discoveredWorkingModel : (modelName || 'gemini-2.5-flash');
         async function doFetch(mdl) {
-          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(mdl) + ':generateContent?key=' + encodeURIComponent(apiKey);
+          const cleanMdl = mdl.replace(/^models\//, '');
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cleanMdl) + ':generateContent?key=' + encodeURIComponent(apiKey);
           return fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -2101,11 +2132,32 @@
           });
         }
         let resp = await doFetch(chosenModel);
-        if (!resp.ok && chosenModel !== 'gemini-2.5-flash' && (resp.status === 404 || resp.status === 400)) {
-          resp = await doFetch('gemini-2.5-flash');
+        if (!resp.ok && (resp.status === 404 || resp.status === 400)) {
+          const fallbacks = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash'];
+          for (const fb of fallbacks) {
+            if (fb === chosenModel) continue;
+            resp = await doFetch(fb);
+            if (resp.ok) {
+              discoveredWorkingModel = fb;
+              break;
+            }
+          }
+          if (!resp.ok) {
+            const autoModel = await discoverAvailableModel(apiKey);
+            if (autoModel) {
+              resp = await doFetch(autoModel);
+            }
+          }
         }
         if (!resp.ok) {
-          throw new Error('HTTP ' + resp.status);
+          let detail = '';
+          try {
+            const errJson = await resp.json();
+            if (errJson && errJson.error && errJson.error.message) {
+              detail = ' - ' + errJson.error.message;
+            }
+          } catch (e) {}
+          throw new Error('HTTP ' + resp.status + detail);
         }
         const data = await resp.json();
         const candidate = data.candidates && data.candidates[0];

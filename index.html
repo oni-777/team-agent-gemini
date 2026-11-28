@@ -2706,6 +2706,34 @@
         return new Blob([buffer], { type: 'audio/wav' });
       }
 
+      async function tryGenerateImageWithGemini(apiKey, prompt) {
+        const imgModels = ['gemini-2.5-flash-image', 'gemini-2.0-flash-exp-image-generation'];
+        for (const mdl of imgModels) {
+          try {
+            const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':generateContent?key=' + encodeURIComponent(apiKey);
+            const r = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+              })
+            });
+            if (!r.ok) continue;
+            const d = await r.json();
+            const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+            const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
+            if (imgPart) {
+              const bin = atob(imgPart.inlineData.data);
+              const arr = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              return new Blob([arr], { type: imgPart.inlineData.mimeType || 'image/png' });
+            }
+          } catch (e) {}
+        }
+        return null;
+      }
+
       function triggerBlobDownload(blob, filename) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2758,7 +2786,7 @@
         return blocks;
       }
 
-      async function generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport, isRealAi) {
+      async function generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport, isRealAi, painterImageBlob) {
         const fullReportMd =
           `# BÁO CÁO TỔNG HỢP TỪ LEADER\n` +
           `**Nhiệm vụ:** ${userGoal}\n\n` +
@@ -2766,11 +2794,12 @@
           `## Tóm tắt kiểm tra chéo\n${crossNotes}\n`;
 
         currentBundleFiles = [
-          { name: 'bao_cao_leader.md', blob: new Blob([fullReportMd], { type: 'text/markdown;charset=utf-8' }), label: '📄 bao_cao_leader.md' }
+          { name: 'bao_cao_leader.md', blob: new Blob([fullReportMd], { type: 'text/markdown;charset=utf-8' }), label: '👔 bao_cao_leader.md' }
         ];
 
-        // Extract real code deliverables from Coder (or Leader) and place cleanly at ZIP root
-        const codeBlocks = extractCodeBlocks(outputs.coder + '\n' + finalReport);
+        // 1. Coder -> native code file (.html / .js / .py / .css / .txt) only if Coder produced code or non-image work
+        const coderIdle = /không cần viết mã nguồn/i.test(outputs.coder || '');
+        const codeBlocks = coderIdle ? [] : extractCodeBlocks(outputs.coder + '\n' + finalReport);
         let htmlCount = 0;
         codeBlocks.forEach((blk, idx) => {
           const isHtml = blk.lang === 'html' || /<!doctype\s+html|<html/i.test(blk.code);
@@ -2783,7 +2812,7 @@
               : blk.lang === 'python' || blk.lang === 'py' ? 'py'
               : blk.lang === 'css' ? 'css'
               : blk.lang === 'json' ? 'json' : 'txt';
-            fname = `san_pham_${idx + 1}.${ext}`;
+            fname = `coder_san_pham_${idx + 1}.${ext}`;
           }
           let qaTag = '';
           if (isHtml) {
@@ -2804,12 +2833,69 @@
           });
         });
 
-        const realUrls = extractRealUrls([outputs.researcher, outputs.coder, finalReport]);
+        // 2. Content Creator -> standalone content file (.md)
+        if (outputs.content && outputs.content.trim()) {
+          const contentDoc = `# NỘI DUNG TỪ CONTENT CREATOR\n**Chủ đề:** ${userGoal}\n\n${outputs.content}\n`;
+          currentBundleFiles.push({
+            name: 'content_creator_noi_dung.md',
+            blob: new Blob([contentDoc], { type: 'text/markdown;charset=utf-8' }),
+            label: '✍️ content_creator_noi_dung.md'
+          });
+        }
+
+        // 3. Painter -> real image (.png / .svg) or design concept (.md)
+        if (painterImageBlob) {
+          currentBundleFiles.push({
+            name: 'painter_tac_pham.png',
+            blob: painterImageBlob,
+            label: '🖼️ painter_tac_pham.png'
+          });
+        } else {
+          const svgBlocks = extractCodeBlocks(outputs.painter).filter((b) => b.lang === 'svg' || /<svg[\s>]/i.test(b.code));
+          if (svgBlocks.length > 0) {
+            svgBlocks.forEach((sb, idx) => {
+              const sname = idx === 0 ? 'painter_tac_pham.svg' : `painter_tac_pham_${idx + 1}.svg`;
+              currentBundleFiles.push({
+                name: sname,
+                blob: new Blob([sb.code], { type: 'image/svg+xml;charset=utf-8' }),
+                label: '🎨 ' + sname
+              });
+            });
+          } else if (outputs.painter && outputs.painter.trim()) {
+            const paintDoc = `# Ý TƯỞNG & THIẾT KẾ TỪ PAINTER\n**Chủ đề:** ${userGoal}\n\n${outputs.painter}\n`;
+            currentBundleFiles.push({
+              name: 'painter_thiet_ke.md',
+              blob: new Blob([paintDoc], { type: 'text/markdown;charset=utf-8' }),
+              label: '🎨 painter_thiet_ke.md'
+            });
+          }
+        }
+
+        // 4. Web Researcher -> research report (.md) + links (.json if URLs exist)
+        if (outputs.researcher && outputs.researcher.trim()) {
+          const resDoc = `# TÀI LIỆU NGHIÊN CỨU TỪ WEB RESEARCHER\n**Chủ đề:** ${userGoal}\n\n${outputs.researcher}\n`;
+          currentBundleFiles.push({
+            name: 'web_researcher_tai_lieu.md',
+            blob: new Blob([resDoc], { type: 'text/markdown;charset=utf-8' }),
+            label: '🌐 web_researcher_tai_lieu.md'
+          });
+        }
+        const realUrls = extractRealUrls([outputs.researcher, outputs.coder, outputs.content, finalReport]);
         if (realUrls.length > 0) {
           currentBundleFiles.push({
-            name: 'lien_ket_tham_khao.txt',
-            blob: new Blob([realUrls.join('\n')], { type: 'text/plain;charset=utf-8' }),
-            label: '🔗 lien_ket_tham_khao.txt'
+            name: 'lien_ket_tham_khao.json',
+            blob: new Blob([JSON.stringify(realUrls, null, 2)], { type: 'application/json;charset=utf-8' }),
+            label: '🔗 lien_ket_tham_khao.json'
+          });
+        }
+
+        // 5. QA -> QA inspection & cross-check report (.md)
+        if (outputs.qa && outputs.qa.trim()) {
+          const qaDoc = `# BIÊN BẢN KIỂM THỬ & KIỂM TRA CHÉO TỪ QA\n**Nhiệm vụ:** ${userGoal}\n\n## Đánh giá QA\n${outputs.qa}\n\n## Kết quả kiểm tra chéo\n${crossNotes}\n`;
+          currentBundleFiles.push({
+            name: 'qa_bien_ban_kiem_thu.md',
+            blob: new Blob([qaDoc], { type: 'text/markdown;charset=utf-8' }),
+            label: '🛡️ qa_bien_ban_kiem_thu.md'
           });
         }
 
@@ -2817,6 +2903,13 @@
 
         // Render clean file list inside Report Tab
         bundleAssetsBox.innerHTML = '';
+        if (painterImageBlob) {
+          const pImg = document.createElement('img');
+          pImg.className = 'bundle-preview-img';
+          pImg.src = URL.createObjectURL(painterImageBlob);
+          pImg.alt = 'Ảnh do Painter tạo';
+          bundleAssetsBox.appendChild(pImg);
+        }
 
         currentBundleFiles.forEach((f) => {
           const row = document.createElement('div');
@@ -2884,18 +2977,31 @@
           setAgentRing('leader', 0xf59e0b, 0.95);
           leader.overrideTarget = { x: 0.4, z: -0.6 };
 
-          let assignments = {
-            coder: `Thiết kế giải pháp kỹ thuật và mã nguồn cho: "${userGoal}"`,
-            researcher: `Tìm kiếm tài liệu, xu hướng và link tham khảo trên Internet cho: "${userGoal}"`,
-            painter: `Vẽ minh họa, bảng màu và bố cục hình ảnh trực quan cho: "${userGoal}"`,
-            content: `Viết nội dung, kịch bản và thông điệp trình bày cho: "${userGoal}"`,
-            qa: `Lập bộ tiêu chí kiểm thử và kế hoạch kiểm tra chéo cho: "${userGoal}"`
-          };
+          const isImageTask = /tạo ảnh|vẽ ảnh|bức ảnh|tranh|minh họa|anime|illustration|draw/i.test(userGoal) && !/html|trang web|website|code|index/i.test(userGoal);
+
+          let assignments = isImageTask
+            ? {
+                coder: 'Tạm nghỉ — không cần viết code cho tác vụ vẽ ảnh.',
+                researcher: `Tìm phong cách nghệ thuật và tham chiếu màu sắc cho: "${userGoal}"`,
+                painter: `Phụ trách chính: Vẽ bức ảnh hoàn chỉnh theo yêu cầu "${userGoal}"`,
+                content: `Viết mô tả ý tưởng và chú thích nghệ thuật cho: "${userGoal}"`,
+                qa: `Kiểm tra chất lượng hình ảnh, bố cục và độ khớp yêu cầu "${userGoal}"`
+              }
+            : {
+                coder: `Thiết kế giải pháp kỹ thuật và mã nguồn cho: "${userGoal}"`,
+                researcher: `Tìm kiếm tài liệu, xu hướng và link tham khảo trên Internet cho: "${userGoal}"`,
+                painter: `Vẽ minh họa, bảng màu và bố cục hình ảnh trực quan cho: "${userGoal}"`,
+                content: `Viết nội dung, kịch bản và thông điệp trình bày cho: "${userGoal}"`,
+                qa: `Lập bộ tiêu chí kiểm thử và kế hoạch kiểm tra chéo cho: "${userGoal}"`
+              };
 
           if (apiKey) {
+            const leaderSys = isImageTask
+              ? 'Bạn là Leader thông minh. Đây là yêu cầu TẠO ẢNH/VẼ TRANH, KHÔNG phải viết code. Hãy giao việc chính cho PAINTER, hỗ trợ bởi RESEARCHER, CONTENT, QA; ghi CODER: Không cần tham gia (tác vụ thuần hình ảnh). Trả lời 5 dòng bắt đầu bằng CODER:, RESEARCHER:, PAINTER:, CONTENT:, QA:.'
+              : 'Bạn là Leader điều phối nhóm 5 nhân viên: Coder, Web Researcher, Painter, Content Creator, QA. Hãy trả lời ngắn gọn bằng tiếng Việt theo 5 dòng bắt đầu bằng CODER:, RESEARCHER:, PAINTER:, CONTENT:, QA: để giao việc cụ thể cho từng người.';
             const planText = await callGemini(
               apiKey,
-              'Bạn là Leader điều phối nhóm 5 nhân viên: Coder, Web Researcher, Painter, Content Creator, QA. Hãy trả lời ngắn gọn bằng tiếng Việt theo 5 dòng bắt đầu bằng CODER:, RESEARCHER:, PAINTER:, CONTENT:, QA: để giao việc cụ thể cho từng người.',
+              leaderSys,
               `Yêu cầu từ sếp: ${userGoal}`,
               roleModels.leader,
               activeAttachments
@@ -2909,10 +3015,17 @@
             });
           }
 
-          appendLog('👔 Leader', `Đã nhận yêu cầu: "${userGoal}". Đang phân công nhiệm vụ cho Coder, Web Researcher, Painter, Content Creator và QA...`, 'leader');
-          ['coder', 'researcher', 'painter', 'content', 'qa'].forEach((id) => {
-            showInteractionBeam('leader', id, 0xf59e0b, 2600);
-          });
+          if (isImageTask) {
+            appendLog('👔 Leader', `Nhận diện đây là tác vụ TẠO HÌNH ẢNH. Giao Painter phụ trách chính (Coder không cần viết code).`, 'leader');
+            ['researcher', 'painter', 'content', 'qa'].forEach((id) => {
+              showInteractionBeam('leader', id, 0xf59e0b, 2600);
+            });
+          } else {
+            appendLog('👔 Leader', `Đã nhận yêu cầu: "${userGoal}". Đang phân công nhiệm vụ cho Coder, Web Researcher, Painter, Content Creator và QA...`, 'leader');
+            ['coder', 'researcher', 'painter', 'content', 'qa'].forEach((id) => {
+              showInteractionBeam('leader', id, 0xf59e0b, 2600);
+            });
+          }
           await sleep(1600);
 
           // PHASE 2: 5 Employees execute in parallel
@@ -2930,16 +3043,33 @@
           qa.currentTaskText = assignments.qa;
 
           let outputs = {};
+          let painterImageBlob = null;
           if (apiKey) {
-            const coderRes = await callGemini(apiKey, 'Bạn là Coder. Viết mã nguồn HTML/CSS/JS HOÀN CHỈNH 100% trong khối ```html ... ``` (không giải thích dài dòng). Bắt buộc: (1) Giữ nguyên toàn bộ nút bấm và addEventListener hoạt động đúng, tuyệt đối không dùng ... hay bỏ qua JS; (2) Nếu dùng Three.js r128, dùng đúng CDN https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js, tự viết hoặc dùng ánh sáng HemisphereLight + DirectionalLight đủ sáng để tránh màn hình tối đen; (3) Đóng đầy đủ <\/script></body></html>.', assignments.coder, roleModels.coder, activeAttachments);
+            const coderRes = isImageTask
+              ? 'Không cần viết mã nguồn vì đây là tác vụ sáng tạo hình ảnh do Painter phụ trách chính.'
+              : await callGemini(
+                  apiKey,
+                  'Bạn là Coder. Viết mã nguồn HTML/CSS/JS HOÀN CHỈNH 100% trong khối ```html ... ``` (không giải thích dài dòng). Bắt buộc: (1) Giữ nguyên toàn bộ nút bấm và addEventListener hoạt động đúng, tuyệt đối không dùng ... hay bỏ qua JS; (2) Nếu dùng Three.js r128, dùng đúng CDN https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js, tự viết hoặc dùng ánh sáng HemisphereLight + DirectionalLight đủ sáng để tránh màn hình tối đen; (3) Đóng đầy đủ <\/script></body></html>.',
+                  assignments.coder,
+                  roleModels.coder,
+                  activeAttachments
+                );
             await sleep(300);
             const resRes = await callGemini(apiKey, 'Bạn là Web Researcher. Trả lời ngắn gọn 2 câu bằng tiếng Việt về thông tin và nguồn tham khảo trên Internet.', assignments.researcher, roleModels.researcher, activeAttachments);
             await sleep(300);
-            const paintRes = await callGemini(apiKey, 'Bạn là Painter. Trả lời ngắn gọn 2 câu bằng tiếng Việt về ý tưởng hình ảnh và đồ họa.', assignments.painter, roleModels.painter, activeAttachments);
+            let generatedImageBlob = null;
+            if (isImageTask) {
+              generatedImageBlob = await tryGenerateImageWithGemini(apiKey, userGoal);
+            }
+            const painterSys = isImageTask && !generatedImageBlob
+              ? 'Bạn là Painter. Hãy vẽ một bức tranh minh họa SVG nghệ thuật, chi tiết, màu sắc đẹp đúng theo yêu cầu của người dùng, đặt trọn vẹn trong khối ```svg ... ``` (kích thước viewBox="0 0 800 500").'
+              : 'Bạn là Painter. Trả lời ngắn gọn 2 câu bằng tiếng Việt về ý tưởng hình ảnh và đồ họa.';
+            const paintRes = await callGemini(apiKey, painterSys, isImageTask ? userGoal : assignments.painter, roleModels.painter, activeAttachments);
             await sleep(300);
             const contRes = await callGemini(apiKey, 'Bạn là Content Creator. Trả lời ngắn gọn 2 câu bằng tiếng Việt về nội dung và thông điệp chính.', assignments.content, roleModels.content, activeAttachments);
             await sleep(300);
             const qaRes = await callGemini(apiKey, 'Bạn là QA. Trả lời ngắn gọn 2 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro.', assignments.qa, roleModels.qa, activeAttachments);
+            painterImageBlob = generatedImageBlob;
             outputs = { coder: coderRes, researcher: resRes, painter: paintRes, content: contRes, qa: qaRes };
           } else {
             await sleep(1400);
@@ -3018,7 +3148,7 @@
               `Cả 5 thành viên đã hoàn thành và kiểm tra chéo đạt yêu cầu. Toàn bộ tài liệu, hình ảnh, âm thanh và liên kết đã được đóng gói trong tệp .zip.`;
           }
 
-          await generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport, Boolean(apiKey));
+          await generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport, Boolean(apiKey), painterImageBlob);
           appendLog('👔 Leader', 'Đã hoàn tất đánh giá 5 thành viên, đính kèm ảnh, âm thanh, tài liệu, liên kết và đóng gói .zip ở tab "Báo cáo nộp".', 'done');
           finalReportBox.textContent = finalReport;
           workflowStatusEl.textContent = 'Đã nộp gói .zip';

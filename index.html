@@ -3463,43 +3463,99 @@
       });
 
       let audioCtx = null;
-      let ambientNodes = null;
+      let ambientState = null;
       let ambientOn = false;
       const btnAmbient = document.getElementById('btn-ambient-sound');
-      btnAmbient.addEventListener('click', () => {
-        if (!ambientOn) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          if (!audioCtx) audioCtx = new AudioCtx();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          const master = audioCtx.createGain();
-          master.gain.value = 0.045;
-          master.connect(audioCtx.destination);
-          const osc1 = audioCtx.createOscillator();
-          const osc2 = audioCtx.createOscillator();
-          osc1.type = 'sine';
-          osc2.type = 'triangle';
-          osc1.frequency.value = 220;
-          osc2.frequency.value = 329.63;
-          osc1.connect(master);
-          osc2.connect(master);
-          osc1.start();
-          osc2.start();
-          ambientNodes = { master, osc1, osc2 };
-          ambientOn = true;
-          btnAmbient.classList.add('active');
-        } else {
-          if (ambientNodes) {
-            try {
-              ambientNodes.osc1.stop();
-              ambientNodes.osc2.stop();
-              ambientNodes.master.disconnect();
-            } catch (e) {}
-            ambientNodes = null;
-          }
-          ambientOn = false;
-          btnAmbient.classList.remove('active');
+
+      function stopAmbient() {
+        if (ambientState) {
+          clearInterval(ambientState.timer);
+          try {
+            ambientState.rainSrc.stop();
+            ambientState.master.disconnect();
+          } catch (e) {}
+          ambientState = null;
         }
+        ambientOn = false;
+        btnAmbient.classList.remove('active');
+        btnAmbient.textContent = '🎵 Âm thanh';
+      }
+
+      btnAmbient.addEventListener('click', () => {
+        if (ambientOn) {
+          stopAmbient();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const master = audioCtx.createGain();
+        master.gain.value = 0.14;
+        master.connect(audioCtx.destination);
+
+        // Soft warm rain (brown-ish filtered noise, very gentle)
+        const bufSize = audioCtx.sampleRate * 2;
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = data[i];
+          data[i] *= 1.8;
+        }
+        const rainSrc = audioCtx.createBufferSource();
+        rainSrc.buffer = buf;
+        rainSrc.loop = true;
+
+        const rainFilter = audioCtx.createBiquadFilter();
+        rainFilter.type = 'lowpass';
+        rainFilter.frequency.value = 480;
+
+        const rainGain = audioCtx.createGain();
+        rainGain.gain.value = 0.28;
+        rainSrc.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(master);
+        rainSrc.start();
+
+        // Gentle lo-fi electric piano notes
+        const chords = [
+          [261.63, 329.63, 392.0, 493.88], // Cmaj7
+          [220.0, 261.63, 329.63, 392.0],  // Am7
+          [174.61, 220.0, 261.63, 329.63], // Fmaj7
+          [196.0, 246.94, 293.66, 392.0]   // G6
+        ];
+        let step = 0;
+        function playSoftChord() {
+          if (!ambientOn || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const freqs = chords[step % chords.length];
+          step++;
+          freqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            const start = now + idx * 0.09;
+            g.gain.setValueAtTime(0.0001, start);
+            g.gain.linearRampToValueAtTime(0.08, start + 0.15);
+            g.gain.exponentialRampToValueAtTime(0.0001, start + 2.6);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(start);
+            osc.stop(start + 2.7);
+          });
+        }
+        playSoftChord();
+        const timer = setInterval(playSoftChord, 3000);
+
+        ambientState = { master, rainSrc, timer };
+        ambientOn = true;
+        btnAmbient.classList.add('active');
+        btnAmbient.textContent = '🔊 Đang phát';
       });
 
       function animate() {

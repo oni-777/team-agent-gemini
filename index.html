@@ -750,6 +750,8 @@
       <span class="divider-v"></span>
       <button class="btn" id="btn-open-cmd" type="button" title="Giao việc cho Leader & xem báo cáo">📋 Giao việc</button>
       <button class="btn active" id="btn-toggle-agents" type="button" title="Bật/Tạm dừng di chuyển của các Agent">🤖 Agents</button>
+      <button class="btn" id="btn-auto-tour" type="button" title="Tự động quay tham quan văn phòng">🎥 Tham quan</button>
+      <button class="btn" id="btn-ambient-sound" type="button" title="Bật/Tắt âm thanh thư giãn">🎵 Âm thanh</button>
       <button class="btn" id="btn-reset" type="button" title="Đưa camera về góc mặc định">↺ Đặt lại</button>
       <button class="btn" id="btn-help" type="button" title="Hướng dẫn điều khiển">?</button>
     </div>
@@ -1197,6 +1199,260 @@
         beam.position.set(0, 4.43, zPos);
         scene.add(beam);
       });
+
+      // Warm LED strips under ceiling beams (glow at Sunset/Night)
+      const beamLedMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+      [-3, 0, 3].forEach((zPos) => {
+        const led = new THREE.Mesh(new THREE.BoxGeometry(14.5, 0.03, 0.06), beamLedMat);
+        led.position.set(0, 4.35, zPos);
+        scene.add(led);
+      });
+
+      // --- 0B. Interior Decor: Neon Sign, Wall Art, Meeting TV, Mini Aquarium ---
+      // Glowing "AI STUDIO" Wall Sign on Back Wall
+      const signCanvas = document.createElement('canvas');
+      signCanvas.width = 512;
+      signCanvas.height = 128;
+      const sctx = signCanvas.getContext('2d');
+      sctx.fillStyle = '#0f172a';
+      sctx.fillRect(0, 0, 512, 128);
+      sctx.strokeStyle = '#38bdf8';
+      sctx.lineWidth = 6;
+      sctx.strokeRect(8, 8, 496, 112);
+      sctx.fillStyle = '#38bdf8';
+      sctx.font = 'bold 54px Inter, sans-serif';
+      sctx.textAlign = 'center';
+      sctx.textBaseline = 'middle';
+      sctx.fillText('AI STUDIO 3D', 256, 66);
+      const signTex = new THREE.CanvasTexture(signCanvas);
+      signTex.encoding = THREE.sRGBEncoding;
+      const wallSign = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.65, 0.08),
+        new THREE.MeshBasicMaterial({ map: signTex })
+      );
+      wallSign.position.set(-5.2, 3.1, -5.84);
+      scene.add(wallSign);
+
+      // Framed Minimalist Wall Art on Left Accent Wall
+      const artPalettes = [
+        ['#0284c7', '#38bdf8', '#fde047'],
+        ['#059669', '#34d399', '#f8fafc'],
+        ['#7c3aed', '#f472b6', '#fbbf24']
+      ];
+      artPalettes.forEach((pal, idx) => {
+        const ac = document.createElement('canvas');
+        ac.width = 160;
+        ac.height = 200;
+        const actx = ac.getContext('2d');
+        actx.fillStyle = '#f8fafc';
+        actx.fillRect(0, 0, 160, 200);
+        actx.fillStyle = pal[0];
+        actx.beginPath();
+        actx.arc(80, 88, 46, 0, Math.PI * 2);
+        actx.fill();
+        actx.fillStyle = pal[1];
+        actx.fillRect(28, 124, 104, 44);
+        actx.fillStyle = pal[2];
+        actx.beginPath();
+        actx.arc(106, 64, 18, 0, Math.PI * 2);
+        actx.fill();
+        const atex = new THREE.CanvasTexture(ac);
+        atex.encoding = THREE.sRGBEncoding;
+
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.05, 0.85), darkMetalMat);
+        frame.position.set(-7.86, 2.55, 1.6 + idx * 1.25);
+        scene.add(frame);
+
+        const art = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshStandardMaterial({ map: atex, roughness: 0.5 }));
+        art.rotation.y = Math.PI / 2;
+        art.position.set(-7.83, 2.55, 1.6 + idx * 1.25);
+        scene.add(art);
+      });
+
+      // Interactive Meeting Room Presentation TV
+      function makeTvSlideTexture(slideIdx) {
+        const tc = document.createElement('canvas');
+        tc.width = 512;
+        tc.height = 288;
+        const tctx = tc.getContext('2d');
+        tctx.fillStyle = '#0f172a';
+        tctx.fillRect(0, 0, 512, 288);
+        tctx.fillStyle = '#38bdf8';
+        tctx.font = 'bold 22px Inter, sans-serif';
+        const titles = ['KIẾN TRÚC MULTI-AGENT', 'TĂNG TRƯỞNG HIỆU SUẤT Q4', 'LỘ TRÌNH TRIỂN KHAI 3D'];
+        tctx.fillText(titles[slideIdx % 3], 32, 48);
+        tctx.fillStyle = '#1e293b';
+        tctx.fillRect(32, 72, 448, 184);
+        if (slideIdx % 3 === 0) {
+          ['Leader', 'Coder', 'QA', 'Painter'].forEach((lbl, i) => {
+            tctx.fillStyle = ['#f59e0b', '#38bdf8', '#34d399', '#fbbf24'][i];
+            tctx.fillRect(54 + i * 102, 120, 82, 54);
+            tctx.fillStyle = '#0f172a';
+            tctx.font = 'bold 14px Inter, sans-serif';
+            tctx.fillText(lbl, 66 + i * 102, 152);
+          });
+        } else if (slideIdx % 3 === 1) {
+          [70, 105, 130, 155].forEach((h, i) => {
+            tctx.fillStyle = '#22c55e';
+            tctx.fillRect(72 + i * 95, 236 - h, 48, h);
+          });
+        } else {
+          tctx.strokeStyle = '#c084fc';
+          tctx.lineWidth = 6;
+          tctx.beginPath();
+          tctx.moveTo(60, 210);
+          tctx.lineTo(180, 160);
+          tctx.lineTo(310, 175);
+          tctx.lineTo(440, 105);
+          tctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(tc);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      let tvSlideIdx = 0;
+      const tvGroup = new THREE.Group();
+      tvGroup.position.set(4.5, 2.25, -0.72);
+      const tvBezel = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.2, 0.06), darkMetalMat);
+      tvGroup.add(tvBezel);
+      const tvScreenMat = new THREE.MeshBasicMaterial({ map: makeTvSlideTexture(0) });
+      const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 1.08), tvScreenMat);
+      tvScreen.position.z = -0.035;
+      tvScreen.rotation.y = Math.PI;
+      tvGroup.add(tvScreen);
+      scene.add(tvGroup);
+
+      registerInteractive(tvGroup, {
+        category: 'Phòng họp thông minh',
+        title: 'Màn hình trình chiếu 4K',
+        desc: 'Hiển thị kiến trúc hệ thống, biểu đồ tăng trưởng và lộ trình triển khai dự án.',
+        actionLabel: 'Chuyển slide tiếp theo',
+        focusPos: { x: 4.5, y: 2.2, z: -3.2 },
+        focusTarget: { x: 4.5, y: 2.1, z: -0.7 },
+        onAction: () => {
+          tvSlideIdx = (tvSlideIdx + 1) % 3;
+          tvScreenMat.map = makeTvSlideTexture(tvSlideIdx);
+          tvScreenMat.needsUpdate = true;
+          return 'Đã chuyển sang slide #' + (tvSlideIdx + 1);
+        }
+      });
+
+      // Glowing Mini Aquarium near Lounge
+      const aquaGroup = new THREE.Group();
+      aquaGroup.position.set(7.1, 0, 1.2);
+      const aquaStand = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.8, 1.15), darkMetalMat);
+      aquaStand.position.y = 0.4;
+      aquaStand.castShadow = true;
+      aquaGroup.add(aquaStand);
+      const aquaWater = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.52, 1.05),
+        new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.45, roughness: 0.1 })
+      );
+      aquaWater.position.y = 1.08;
+      aquaGroup.add(aquaWater);
+      const fishMeshes = [];
+      [0xf97316, 0xfacc15, 0x38bdf8].forEach((fCol, i) => {
+        const fish = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: fCol }));
+        fish.scale.set(1, 0.7, 1.7);
+        fish.position.set((i - 1) * 0.1, 1.05 + (i % 2) * 0.1, (i - 1) * 0.25);
+        aquaGroup.add(fish);
+        fishMeshes.push(fish);
+      });
+      scene.add(aquaGroup);
+
+      // --- 0C. Outdoor Scenery: Terrace, Park, City Skyline, Clouds, Sun/Moon ---
+      // Outdoor wooden terrace outside window wall
+      const terraceDeck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 12.2), woodMat);
+      terraceDeck.position.set(9.7, -0.1, 0);
+      terraceDeck.receiveShadow = true;
+      scene.add(terraceDeck);
+      const terraceRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 12.2), glassMat);
+      terraceRail.position.set(11.25, 0.45, 0);
+      scene.add(terraceRail);
+      const terraceTopRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 12.2), darkMetalMat);
+      terraceTopRail.position.set(11.25, 0.92, 0);
+      scene.add(terraceTopRail);
+
+      // Outdoor park grass ground
+      const parkGround = new THREE.Mesh(
+        new THREE.PlaneGeometry(40, 48),
+        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.95 })
+      );
+      parkGround.rotation.x = -Math.PI / 2;
+      parkGround.position.set(22, -0.35, 0);
+      parkGround.receiveShadow = true;
+      scene.add(parkGround);
+
+      // Outdoor stylized trees
+      function createOutdoorTree(x, z, scale) {
+        const tg = new THREE.Group();
+        const trunk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16 * scale, 0.24 * scale, 1.6 * scale, 8),
+          new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 })
+        );
+        trunk.position.y = 0.8 * scale;
+        tg.add(trunk);
+        const crown = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(1.05 * scale, 1),
+          new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 })
+        );
+        crown.position.y = 2.1 * scale;
+        tg.add(crown);
+        tg.position.set(x, -0.35, z);
+        scene.add(tg);
+      }
+      [
+        [13.5, -5.5, 1.1],
+        [14.2, 4.8, 1.25],
+        [16.0, -1.2, 0.95],
+        [15.5, 8.5, 1.15],
+        [13.8, -9.5, 1.0]
+      ].forEach(([tx, tz, ts]) => createOutdoorTree(tx, tz, ts));
+
+      // City Skyline Buildings with night-glowing windows
+      const cityWindowMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
+      const buildings = [
+        { x: 22, z: -10, w: 3.5, h: 10, d: 3.5, c: 0x475569 },
+        { x: 24, z: -4, w: 4.2, h: 14, d: 4.0, c: 0x334155 },
+        { x: 21.5, z: 2.5, w: 3.4, h: 9, d: 3.4, c: 0x64748b },
+        { x: 25, z: 8, w: 4.5, h: 12.5, d: 4.2, c: 0x1e293b },
+        { x: 26, z: -15, w: 4.0, h: 11, d: 4.0, c: 0x334155 }
+      ];
+      buildings.forEach((b) => {
+        const bMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(b.w, b.h, b.d),
+          new THREE.MeshStandardMaterial({ color: b.c, roughness: 0.75 })
+        );
+        bMesh.position.set(b.x, b.h / 2 - 0.35, b.z);
+        scene.add(bMesh);
+        for (let wy = 1.6; wy < b.h - 1; wy += 1.5) {
+          const wStrip = new THREE.Mesh(new THREE.PlaneGeometry(b.d * 0.72, 0.45), cityWindowMat);
+          wStrip.rotation.y = -Math.PI / 2;
+          wStrip.position.set(b.x - b.w / 2 - 0.02, wy - 0.35, b.z);
+          scene.add(wStrip);
+        }
+      });
+
+      // Sun / Moon & Drifting Clouds
+      const celestialMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const celestialBody = new THREE.Mesh(new THREE.SphereGeometry(1.3, 18, 18), celestialMat);
+      celestialBody.position.set(26, 13, -10);
+      scene.add(celestialBody);
+
+      const clouds = [];
+      for (let ci = 0; ci < 5; ci++) {
+        const cg = new THREE.Group();
+        const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.88 });
+        [0, 0.9, -0.8].forEach((ox, k) => {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.85 - k * 0.12, 10, 10), cMat);
+          puff.position.set(ox * 0.5, k === 0 ? 0.2 : 0, ox);
+          cg.add(puff);
+        });
+        cg.position.set(17 + ci * 2.4, 9.5 + (ci % 2) * 1.4, -14 + ci * 7);
+        scene.add(cg);
+        clouds.push(cg);
+      }
 
       // --- Helper Builders ---
       function createChair(colorHex) {
@@ -1737,15 +1993,21 @@
         statusRing.position.y = 0.02;
         g.add(statusRing);
 
-        // Legs
-        const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.44, 0.14), pantsMat);
-        leftLeg.position.set(-0.1, 0.22, 0);
-        leftLeg.castShadow = true;
+        // Legs with proper hip pivots (pivot at y = 0.44)
+        const leftLeg = new THREE.Group();
+        leftLeg.position.set(-0.1, 0.44, 0);
+        const leftLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.44, 0.14), pantsMat);
+        leftLegMesh.position.y = -0.22;
+        leftLegMesh.castShadow = true;
+        leftLeg.add(leftLegMesh);
         g.add(leftLeg);
 
-        const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.44, 0.14), pantsMat);
-        rightLeg.position.set(0.1, 0.22, 0);
-        rightLeg.castShadow = true;
+        const rightLeg = new THREE.Group();
+        rightLeg.position.set(0.1, 0.44, 0);
+        const rightLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.44, 0.14), pantsMat);
+        rightLegMesh.position.y = -0.22;
+        rightLegMesh.castShadow = true;
+        rightLeg.add(rightLegMesh);
         g.add(rightLeg);
 
         // Torso
@@ -1759,15 +2021,21 @@
         badge.position.set(0.08, 0.76, 0.115);
         g.add(badge);
 
-        // Arms
-        const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.4, 0.12), bodyMat);
-        leftArm.position.set(-0.26, 0.68, 0);
-        leftArm.castShadow = true;
+        // Arms with proper shoulder pivots (pivot at y = 0.88)
+        const leftArm = new THREE.Group();
+        leftArm.position.set(-0.26, 0.88, 0);
+        const leftArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.4, 0.12), bodyMat);
+        leftArmMesh.position.y = -0.2;
+        leftArmMesh.castShadow = true;
+        leftArm.add(leftArmMesh);
         g.add(leftArm);
 
-        const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.4, 0.12), bodyMat);
-        rightArm.position.set(0.26, 0.68, 0);
-        rightArm.castShadow = true;
+        const rightArm = new THREE.Group();
+        rightArm.position.set(0.26, 0.88, 0);
+        const rightArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.4, 0.12), bodyMat);
+        rightArmMesh.position.y = -0.2;
+        rightArmMesh.castShadow = true;
+        rightArm.add(rightArmMesh);
         g.add(rightArm);
 
         // Head
@@ -1795,19 +2063,19 @@
         g.add(label);
 
         if (cfg.seated) {
-          leftLeg.rotation.x = -Math.PI / 2.2;
-          leftLeg.position.set(-0.1, 0.45, 0.16);
-          rightLeg.rotation.x = -Math.PI / 2.2;
-          rightLeg.position.set(0.1, 0.45, 0.16);
+          leftLeg.rotation.x = -Math.PI / 2.1;
+          leftLeg.position.set(-0.1, 0.48, 0.02);
+          rightLeg.rotation.x = -Math.PI / 2.1;
+          rightLeg.position.set(0.1, 0.48, 0.02);
           torso.position.y = 0.72;
           head.position.y = 1.13;
           hair.position.y = 1.28;
           visor.position.y = 1.14;
           badge.position.y = 0.8;
           leftArm.rotation.x = -Math.PI / 3;
-          leftArm.position.set(-0.25, 0.72, 0.16);
+          leftArm.position.set(-0.25, 0.9, 0.02);
           rightArm.rotation.x = -Math.PI / 3;
-          rightArm.position.set(0.25, 0.72, 0.16);
+          rightArm.position.set(0.25, 0.9, 0.02);
           label.position.y = 1.62;
         }
 
@@ -2212,7 +2480,7 @@
                 name: file.name,
                 mimeType: file.type || 'text/plain',
                 isBinary: false,
-                textContent: String(reader.result || '').slice(0, 18000),
+                textContent: String(reader.result || '').slice(0, 95000),
                 previewUrl: null
               });
             }
@@ -2517,10 +2785,22 @@
               : blk.lang === 'json' ? 'json' : 'txt';
             fname = `san_pham_${idx + 1}.${ext}`;
           }
+          let qaTag = '';
+          if (isHtml) {
+            const hasEndHtml = /<\/html>/i.test(blk.code);
+            const hasEndScript = /<\/script>/i.test(blk.code);
+            const hasEllipsis = /\/\/\s*\.\.\.|<!--\s*\.\.\./.test(blk.code);
+            if (!hasEndHtml || !hasEndScript || hasEllipsis) {
+              qaTag = ' (⚠️ Chưa hoàn chỉnh)';
+              appendLog('🛡️ QA Tự động', `Cảnh báo: ${fname} có dấu hiệu bị cắt ngắn hoặc thiếu thẻ đóng <\/script>/</html>.`, 'cross');
+            } else {
+              qaTag = ' (✓ Đủ HTML/JS)';
+            }
+          }
           currentBundleFiles.push({
             name: fname,
             blob: new Blob([blk.code], { type: 'text/plain;charset=utf-8' }),
-            label: (isHtml ? '🌐 ' : '💻 ') + fname
+            label: (isHtml ? '🌐 ' : '💻 ') + fname + qaTag
           });
         });
 
@@ -2651,7 +2931,7 @@
 
           let outputs = {};
           if (apiKey) {
-            const coderRes = await callGemini(apiKey, 'Bạn là Coder. Hãy phân tích kỹ thuật và viết mã nguồn HOÀN CHỈNH (đầy đủ từ đầu đến cuối, không cắt bớt, không dùng dấu ...) nằm trong khối ```html ... ``` hoặc ngôn ngữ phù hợp.', assignments.coder, roleModels.coder, activeAttachments);
+            const coderRes = await callGemini(apiKey, 'Bạn là Coder. Viết mã nguồn HTML/CSS/JS HOÀN CHỈNH 100% trong khối ```html ... ``` (không giải thích dài dòng). Bắt buộc: (1) Giữ nguyên toàn bộ nút bấm và addEventListener hoạt động đúng, tuyệt đối không dùng ... hay bỏ qua JS; (2) Nếu dùng Three.js r128, dùng đúng CDN https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js, tự viết hoặc dùng ánh sáng HemisphereLight + DirectionalLight đủ sáng để tránh màn hình tối đen; (3) Đóng đầy đủ <\/script></body></html>.', assignments.coder, roleModels.coder, activeAttachments);
             await sleep(300);
             const resRes = await callGemini(apiKey, 'Bạn là Web Researcher. Trả lời ngắn gọn 2 câu bằng tiếng Việt về thông tin và nguồn tham khảo trên Internet.', assignments.researcher, roleModels.researcher, activeAttachments);
             await sleep(300);
@@ -3135,6 +3415,22 @@
           roomLightMain.intensity = 1.35;
           roomLightMeeting.intensity = 1.35;
         }
+        if (mode === 'day') {
+          cityWindowMat.color.setHex(0x94a3b8);
+          beamLedMat.color.setHex(0xbae6fd);
+          celestialMat.color.setHex(0xfef08a);
+          celestialBody.position.set(26, 13, -10);
+        } else if (mode === 'sunset') {
+          cityWindowMat.color.setHex(0xfde047);
+          beamLedMat.color.setHex(0xfdba74);
+          celestialMat.color.setHex(0xf97316);
+          celestialBody.position.set(27, 6.5, -8);
+        } else {
+          cityWindowMat.color.setHex(0xfef08a);
+          beamLedMat.color.setHex(0x38bdf8);
+          celestialMat.color.setHex(0xe2e8f0);
+          celestialBody.position.set(25, 11.5, -12);
+        }
       }
 
       document.getElementById('btn-mode-day').addEventListener('click', () => setLightingMode('day'));
@@ -3153,6 +3449,59 @@
       const moveRightVec = new THREE.Vector3();
       const upAxis = new THREE.Vector3(0, 1, 0);
 
+      let autoTour = false;
+      const btnAutoTour = document.getElementById('btn-auto-tour');
+      btnAutoTour.addEventListener('click', () => {
+        autoTour = !autoTour;
+        btnAutoTour.classList.toggle('active', autoTour);
+      });
+      domEl.addEventListener('pointerdown', () => {
+        if (autoTour) {
+          autoTour = false;
+          btnAutoTour.classList.remove('active');
+        }
+      });
+
+      let audioCtx = null;
+      let ambientNodes = null;
+      let ambientOn = false;
+      const btnAmbient = document.getElementById('btn-ambient-sound');
+      btnAmbient.addEventListener('click', () => {
+        if (!ambientOn) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!audioCtx) audioCtx = new AudioCtx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const master = audioCtx.createGain();
+          master.gain.value = 0.045;
+          master.connect(audioCtx.destination);
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.value = 220;
+          osc2.frequency.value = 329.63;
+          osc1.connect(master);
+          osc2.connect(master);
+          osc1.start();
+          osc2.start();
+          ambientNodes = { master, osc1, osc2 };
+          ambientOn = true;
+          btnAmbient.classList.add('active');
+        } else {
+          if (ambientNodes) {
+            try {
+              ambientNodes.osc1.stop();
+              ambientNodes.osc2.stop();
+              ambientNodes.master.disconnect();
+            } catch (e) {}
+            ambientNodes = null;
+          }
+          ambientOn = false;
+          btnAmbient.classList.remove('active');
+        }
+      });
+
       function animate() {
         requestAnimationFrame(animate);
 
@@ -3170,6 +3519,21 @@
           if (keys.d || keys.right) camState.desiredTarget.addScaledVector(moveRightVec, moveStep);
           clampTarget();
         }
+
+        if (autoTour) {
+          camState.desiredSpherical.theta += 0.0032;
+        }
+
+        // Drift outdoor clouds & swim aquarium fish
+        const nowSec = performance.now() * 0.001;
+        clouds.forEach((cg, i) => {
+          cg.position.z += 0.006 * (1 + i * 0.12);
+          if (cg.position.z > 20) cg.position.z = -18;
+        });
+        fishMeshes.forEach((f, i) => {
+          f.position.z = Math.sin(nowSec * 1.3 + i * 2) * 0.34;
+          f.position.y = 1.08 + Math.cos(nowSec * 1.8 + i) * 0.08;
+        });
 
         // Smooth damping
         const damp = 0.11;
@@ -3228,11 +3592,11 @@
                   while (diff < -Math.PI) diff += Math.PI * 2;
                   ag.group.rotation.y += diff * 0.12;
 
-                  const swing = Math.sin(t * 7 + idx) * 0.45;
+                  const swing = Math.sin(t * 6.5 + idx) * 0.36;
                   ag.parts.leftLeg.rotation.x = swing;
                   ag.parts.rightLeg.rotation.x = -swing;
-                  ag.parts.leftArm.rotation.x = -swing * 0.7;
-                  ag.parts.rightArm.rotation.x = swing * 0.7;
+                  ag.parts.leftArm.rotation.x = -swing * 0.65;
+                  ag.parts.rightArm.rotation.x = swing * 0.65;
                   ag.parts.head.rotation.y = 0;
                 }
               }

@@ -806,14 +806,14 @@
         <summary style="cursor:pointer;color:#38bdf8;font-weight:600;user-select:none;">⚙️ Model Gemini Free cho từng vai trò</summary>
         <div class="model-grid" id="role-models-grid" style="margin-top:6px;">
           <div class="model-cell"><label for="model-leader">Leader</label><select class="model-select" id="model-leader" data-role="leader"></select></div>
-          <div class="model-cell"><label for="model-coder">Coder</label><select class="model-select" id="model-coder" data-role="coder"></select></div>
-          <div class="model-cell"><label for="model-researcher">Web Researcher</label><select class="model-select" id="model-researcher" data-role="researcher"></select></div>
-          <div class="model-cell"><label for="model-content">Content Creator</label><select class="model-select" id="model-content" data-role="content"></select></div>
+          <div class="model-cell"><label for="model-coder">Coder (x2)</label><select class="model-select" id="model-coder" data-role="coder"></select></div>
+          <div class="model-cell"><label for="model-researcher">Web Researcher (x2)</label><select class="model-select" id="model-researcher" data-role="researcher"></select></div>
+          <div class="model-cell"><label for="model-content">Content Creator (x2)</label><select class="model-select" id="model-content" data-role="content"></select></div>
           <div class="model-cell"><label for="model-qa">QA</label><select class="model-select" id="model-qa" data-role="qa"></select></div>
-          <div class="model-cell"><label for="model-analyst">Data Analyst</label><select class="model-select" id="model-analyst" data-role="analyst"></select></div>
-          <div class="model-cell"><label for="model-uiux">UI/UX Designer</label><select class="model-select" id="model-uiux" data-role="uiux"></select></div>
-          <div class="model-cell"><label for="model-devops">DevOps / Architect</label><select class="model-select" id="model-devops" data-role="devops"></select></div>
-          <div class="model-cell"><label for="model-marketing">Marketing / Strategist</label><select class="model-select" id="model-marketing" data-role="marketing"></select></div>
+          <div class="model-cell"><label for="model-analyst">Data Analyst (x2)</label><select class="model-select" id="model-analyst" data-role="analyst"></select></div>
+          <div class="model-cell"><label for="model-uiux">UI/UX Designer (x2)</label><select class="model-select" id="model-uiux" data-role="uiux"></select></div>
+          <div class="model-cell"><label for="model-devops">DevOps (x2)</label><select class="model-select" id="model-devops" data-role="devops"></select></div>
+          <div class="model-cell"><label for="model-marketing">Marketing (x2)</label><select class="model-select" id="model-marketing" data-role="marketing"></select></div>
         </div>
       </details>
 
@@ -1156,61 +1156,61 @@
       });
 
       // --- Office Architecture (24m x 18m) ---
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(24, 0.2, 18), floorMat);
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(28, 0.2, 20), floorMat);
       floor.position.set(0, -0.1, 0);
       floor.receiveShadow = true;
       scene.add(floor);
 
       // Back wall
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(24, 4.5, 0.25), wallMat);
-      backWall.position.set(0, 2.25, -9);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(28, 4.5, 0.25), wallMat);
+      backWall.position.set(0, 2.25, -10);
       backWall.receiveShadow = true;
       backWall.castShadow = true;
       scene.add(backWall);
 
       // Left accent wall
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.5, 18), accentWallMat);
-      leftWall.position.set(-12, 2.25, 0);
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.5, 20), accentWallMat);
+      leftWall.position.set(-14, 2.25, 0);
       leftWall.receiveShadow = true;
       leftWall.castShadow = true;
       scene.add(leftWall);
 
       // Right Window Wall (with pillars + glass)
-      [-8.7, -3, 3, 8.7].forEach((zPos) => {
+      [-9.7, -3.2, 3.2, 9.7].forEach((zPos) => {
         const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.5, 0.45), darkMetalMat);
-        pillar.position.set(12, 2.25, zPos);
+        pillar.position.set(14, 2.25, zPos);
         pillar.castShadow = true;
         scene.add(pillar);
       });
-      const windowBottom = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.6, 18), wallMat);
-      windowBottom.position.set(12, 0.3, 0);
+      const windowBottom = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.6, 20), wallMat);
+      windowBottom.position.set(14, 0.3, 0);
       scene.add(windowBottom);
-      const windowTop = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.4, 18), darkMetalMat);
-      windowTop.position.set(12, 4.3, 0);
+      const windowTop = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.4, 20), darkMetalMat);
+      windowTop.position.set(14, 4.3, 0);
       scene.add(windowTop);
-      const bigWindowGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.5, 17.6), glassMat);
-      bigWindowGlass.position.set(12, 2.35, 0);
+      const bigWindowGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.5, 19.6), glassMat);
+      bigWindowGlass.position.set(14, 2.35, 0);
       scene.add(bigWindowGlass);
 
       // Meeting Room Glass Partition (Top-right: x from 2.2 to 11.8, z from -8.8 to -1.2)
       const partFrontGlass = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.8, 0.06), glassMat);
-      partFrontGlass.position.set(8.4, 1.9, -1.2);
+      partFrontGlass.position.set(10.4, 1.9, -1.6);
       scene.add(partFrontGlass);
-      const partSideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.8, 7.6), glassMat);
-      partSideGlass.position.set(2.2, 1.9, -5.0);
+      const partSideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.8, 8.4), glassMat);
+      partSideGlass.position.set(4.2, 1.9, -5.8);
       scene.add(partSideGlass);
 
       // Partition frames
       const frameTop1 = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.1, 0.12), darkMetalMat);
-      frameTop1.position.set(7.0, 3.85, -1.2);
+      frameTop1.position.set(9.0, 3.85, -1.6);
       scene.add(frameTop1);
-      const frameTop2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 7.6), darkMetalMat);
-      frameTop2.position.set(2.2, 3.85, -5.0);
+      const frameTop2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 8.4), darkMetalMat);
+      frameTop2.position.set(4.2, 3.85, -5.8);
       scene.add(frameTop2);
 
       // Ceiling beams for architectural depth
       [-5, 0, 5].forEach((zPos) => {
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(24, 0.14, 0.22), darkMetalMat);
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(28, 0.14, 0.22), darkMetalMat);
         beam.position.set(0, 4.43, zPos);
         scene.add(beam);
       });
@@ -1218,7 +1218,7 @@
       // Warm LED strips under ceiling beams (glow at Sunset/Night)
       const beamLedMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
       [-5, 0, 5].forEach((zPos) => {
-        const led = new THREE.Mesh(new THREE.BoxGeometry(22.5, 0.03, 0.06), beamLedMat);
+        const led = new THREE.Mesh(new THREE.BoxGeometry(26.5, 0.03, 0.06), beamLedMat);
         led.position.set(0, 4.35, zPos);
         scene.add(led);
       });
@@ -1245,7 +1245,7 @@
         new THREE.BoxGeometry(2.6, 0.65, 0.08),
         new THREE.MeshBasicMaterial({ map: signTex })
       );
-      wallSign.position.set(-6.5, 3.1, -8.84);
+      wallSign.position.set(-7.5, 3.1, -9.84);
       scene.add(wallSign);
 
       // Framed Minimalist Wall Art on Left Accent Wall
@@ -1275,12 +1275,12 @@
         atex.encoding = THREE.sRGBEncoding;
 
         const frame = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.05, 0.85), darkMetalMat);
-        frame.position.set(-11.86, 2.55, 1.6 + idx * 1.45);
+        frame.position.set(-13.86, 2.55, 1.6 + idx * 1.55);
         scene.add(frame);
 
         const art = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshStandardMaterial({ map: atex, roughness: 0.5 }));
         art.rotation.y = Math.PI / 2;
-        art.position.set(-11.83, 2.55, 1.6 + idx * 1.45);
+        art.position.set(-13.83, 2.55, 1.6 + idx * 1.55);
         scene.add(art);
       });
 
@@ -1328,7 +1328,7 @@
 
       let tvSlideIdx = 0;
       const tvGroup = new THREE.Group();
-      tvGroup.position.set(7.0, 2.25, -1.32);
+      tvGroup.position.set(9.0, 2.25, -1.72);
       const tvBezel = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.2, 0.06), darkMetalMat);
       tvGroup.add(tvBezel);
       const tvScreenMat = new THREE.MeshBasicMaterial({ map: makeTvSlideTexture(0) });
@@ -1355,7 +1355,7 @@
 
       // Glowing Mini Aquarium near Lounge
       const aquaGroup = new THREE.Group();
-      aquaGroup.position.set(11.1, 0, 1.8);
+      aquaGroup.position.set(13.1, 0, 1.8);
       const aquaStand = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.8, 1.15), darkMetalMat);
       aquaStand.position.y = 0.4;
       aquaStand.castShadow = true;
@@ -1379,14 +1379,14 @@
       // --- 0C. Outdoor Scenery: Terrace, Park, City Skyline, Clouds, Sun/Moon ---
       // Outdoor wooden terrace outside window wall
       const terraceDeck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 18.2), woodMat);
-      terraceDeck.position.set(13.8, -0.1, 0);
+      terraceDeck.position.set(15.8, -0.1, 0);
       terraceDeck.receiveShadow = true;
       scene.add(terraceDeck);
       const terraceRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 18.2), glassMat);
-      terraceRail.position.set(15.45, 0.45, 0);
+      terraceRail.position.set(17.45, 0.45, 0);
       scene.add(terraceRail);
       const terraceTopRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 18.2), darkMetalMat);
-      terraceTopRail.position.set(15.45, 0.92, 0);
+      terraceTopRail.position.set(17.45, 0.92, 0);
       scene.add(terraceTopRail);
 
       // Outdoor park grass ground
@@ -1395,7 +1395,7 @@
         new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.95 })
       );
       parkGround.rotation.x = -Math.PI / 2;
-      parkGround.position.set(28, -0.35, 0);
+      parkGround.position.set(30, -0.35, 0);
       parkGround.receiveShadow = true;
       scene.add(parkGround);
 
@@ -1627,26 +1627,36 @@
         return g;
       }
 
-      // 8 Individual Workstations for all 8 Employees (2 rows of 4 desks)
+      // 15 Individual Workstations (3 rows x 5 desks: 2 per department + QA)
       const deskCoords = [
-        { role: 'coder', x: -8.6, z: -5.8, hero: true },
-        { role: 'researcher', x: -8.6, z: -2.4, hero: false },
-        { role: 'analyst', x: -8.6, z: 1.0, hero: false },
-        { role: 'devops', x: -8.6, z: 4.4, hero: false },
-        { role: 'content', x: -3.2, z: -5.8, hero: false },
-        { role: 'uiux', x: -3.2, z: -2.4, hero: false },
-        { role: 'qa', x: -3.2, z: 1.0, hero: false },
-        { role: 'marketing', x: -3.2, z: 4.4, hero: false }
+        // Row 1 (x = -10.8)
+        { role: 'coder1', x: -10.8, z: -6.8, hero: true },
+        { role: 'coder2', x: -10.8, z: -3.6, hero: true },
+        { role: 'researcher1', x: -10.8, z: -0.4, hero: false },
+        { role: 'researcher2', x: -10.8, z: 2.8, hero: false },
+        { role: 'analyst1', x: -10.8, z: 6.0, hero: false },
+        // Row 2 (x = -6.2)
+        { role: 'analyst2', x: -6.2, z: -6.8, hero: false },
+        { role: 'devops1', x: -6.2, z: -3.6, hero: false },
+        { role: 'devops2', x: -6.2, z: -0.4, hero: false },
+        { role: 'content1', x: -6.2, z: 2.8, hero: false },
+        { role: 'content2', x: -6.2, z: 6.0, hero: false },
+        // Row 3 (x = -1.6)
+        { role: 'uiux1', x: -1.6, z: -6.8, hero: false },
+        { role: 'uiux2', x: -1.6, z: -3.6, hero: false },
+        { role: 'marketing1', x: -1.6, z: -0.4, hero: false },
+        { role: 'marketing2', x: -1.6, z: 2.8, hero: false },
+        { role: 'qa', x: -1.6, z: 6.0, hero: false }
       ];
       const desksByRole = {};
       deskCoords.forEach((dc) => {
         desksByRole[dc.role] = createWorkstation(dc.x, dc.z, 0, dc.hero);
       });
-      const heroDesk = desksByRole.coder;
+      const heroDesk = desksByRole.coder1;
 
-      // Desk Lamp on Coder's Desk (Interactive!)
+      // Desk Lamp on Coder 1's Desk (Interactive!)
       const lampGroup = new THREE.Group();
-      lampGroup.position.set(-9.5, 0.8, -6.0);
+      lampGroup.position.set(-11.7, 0.8, -7.0);
       const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.03, 16), darkMetalMat);
       lampGroup.add(lampBase);
       const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.52, 8), darkMetalMat);
@@ -1665,7 +1675,7 @@
       lampBulb.position.set(0.14, 0.45, 0.04);
       lampGroup.add(lampBulb);
       scene.add(lampGroup);
-      deskLampLight.position.set(-9.1, 1.8, -5.5);
+      deskLampLight.position.set(-11.3, 1.8, -6.5);
 
       let isLampOn = true;
       registerInteractive(lampGroup, {
@@ -1673,8 +1683,8 @@
         title: 'Đèn bàn thông minh',
         desc: 'Đèn LED chống chói ánh sáng vàng ấm giúp bảo vệ mắt khi làm việc buổi tối.',
         actionLabel: 'Bật / Tắt đèn bàn',
-        focusPos: { x: -8.2, y: 1.9, z: -4.2 },
-        focusTarget: { x: -9.5, y: 1.1, z: -6.0 },
+        focusPos: { x: -10.2, y: 1.9, z: -5.2 },
+        focusTarget: { x: -11.7, y: 1.1, z: -7.0 },
         onAction: () => {
           isLampOn = !isLampOn;
           deskLampLight.intensity = isLampOn ? 0.85 : 0;
@@ -1685,12 +1695,12 @@
 
       let screenMode = 'code';
       registerInteractive(heroDesk, {
-        category: 'Khu làm việc chính (8 bàn)',
+        category: 'Khu làm việc chính (15 bàn)',
         title: 'Bàn làm việc Dual-Monitor',
-        desc: 'Mỗi nhân viên đều có bàn làm việc riêng trang bị màn hình kép, bàn phím cơ và ghế công thái học.',
+        desc: 'Mỗi bộ phận có 2 nhân viên với bàn làm việc riêng trang bị màn hình kép và ghế công thái học.',
         actionLabel: 'Đổi giao diện màn hình',
-        focusPos: { x: -8.6, y: 2.1, z: -3.6 },
-        focusTarget: { x: -8.6, y: 1.0, z: -5.8 },
+        focusPos: { x: -10.8, y: 2.1, z: -4.6 },
+        focusTarget: { x: -10.8, y: 1.0, z: -6.8 },
         onAction: () => {
           screenMode = screenMode === 'code' ? 'chart' : 'code';
           const nextTex = screenMode === 'code' ? codeTex : chartTex;
@@ -1706,7 +1716,7 @@
 
       // Bookshelf against Left Wall
       const shelfGroup = new THREE.Group();
-      shelfGroup.position.set(-11.5, 0, -2.5);
+      shelfGroup.position.set(-13.5, 0, -2.5);
       const shelfFrame = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.4, 2.2), darkMetalMat);
       shelfFrame.position.y = 1.2;
       shelfFrame.castShadow = true;
@@ -1731,8 +1741,8 @@
 
       // --- 2. CEO Meeting Room (Top-Right Quadrant: x=7.0, z=-5.0) ---
       const meetingGroup = new THREE.Group();
-      meetingGroup.position.set(7.0, 0, -5.0);
-      roomLightMeeting.position.set(7.0, 4.2, -5.0);
+      meetingGroup.position.set(9.0, 0, -5.8);
+      roomLightMeeting.position.set(9.0, 4.2, -5.8);
 
       const confTop = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 1.65), woodMat);
       confTop.position.y = 0.76;
@@ -1780,7 +1790,7 @@
 
       // Whiteboard on Back Wall inside Meeting Room
       const wbGroup = new THREE.Group();
-      wbGroup.position.set(7.0, 2.0, -8.84);
+      wbGroup.position.set(9.0, 2.0, -9.84);
       const wbFrame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.55, 0.06), darkMetalMat);
       wbGroup.add(wbFrame);
       const wbSurface = new THREE.Mesh(
@@ -1806,7 +1816,7 @@
 
       // --- 3. Lounge Area (Bottom-Right Quadrant) ---
       const loungeGroup = new THREE.Group();
-      loungeGroup.position.set(6.2, 0, 4.6);
+      loungeGroup.position.set(8.2, 0, 5.2);
 
       const rug = new THREE.Mesh(
         new THREE.BoxGeometry(5.2, 0.02, 4.0),
@@ -1869,7 +1879,7 @@
 
       // --- 4. Pantry / Coffee Bar (Bottom-Left) ---
       const pantryGroup = new THREE.Group();
-      pantryGroup.position.set(-8.2, 0, 7.2);
+      pantryGroup.position.set(-10.0, 0, 8.6);
 
       const counter = new THREE.Mesh(
         new THREE.BoxGeometry(3.0, 0.92, 0.9),
@@ -1951,7 +1961,7 @@
 
       // --- 6. Wall Clock (Live ticking!) ---
       const clockGroup = new THREE.Group();
-      clockGroup.position.set(-2.5, 2.9, -8.85);
+      clockGroup.position.set(-3.0, 2.9, -9.85);
       const clockBody = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 24), darkMetalMat);
       clockBody.rotation.x = Math.PI / 2;
       clockGroup.add(clockBody);
@@ -2169,212 +2179,132 @@
 
       const agents = [
         createAgent3D({
-          id: 'leader',
-          isLeader: true,
-          shortName: 'CEO / Leader',
-          fullName: 'CEO / Leader — Phòng họp điều phối',
-          shirtColor: 0x1e293b,
-          hairColor: 0x0f172a,
-          accentColor: 0xf59e0b,
-          accentHex: '#f59e0b',
-          x: 7.0,
-          z: -3.2,
-          rotY: -0.5,
-          seated: false,
-          deskSeat: { x: 9.7, z: -5.0, rotY: -Math.PI / 2 },
-          waypoints: [
-            { x: 7.0, z: -3.2 },
-            { x: 4.5, z: -3.2 },
-            { x: 0.4, z: -1.5 },
-            { x: 4.2, z: 2.2 }
-          ],
-          tasks: [
-            'Phòng họp là nơi CEO/Leader phân công công việc, đánh giá nhân viên và tổng hợp báo cáo .zip.'
-          ]
+          id: 'leader', isLeader: true, shortName: 'CEO / Leader', fullName: 'CEO / Leader — Phòng họp điều phối',
+          shirtColor: 0x1e293b, hairColor: 0x0f172a, accentColor: 0xf59e0b, accentHex: '#f59e0b',
+          x: 9.0, z: -4.0, rotY: -0.5, seated: false,
+          deskSeat: { x: 11.7, z: -5.8, rotY: -Math.PI / 2 },
+          waypoints: [{ x: 9.0, z: -4.0 }, { x: 6.0, z: -3.5 }, { x: 2.0, z: -1.0 }, { x: 5.5, z: 3.0 }],
+          tasks: ['Phòng họp là nơi CEO phân công công việc cho 7 bộ phận (14 chuyên viên) và QA.']
         }),
         createAgent3D({
-          id: 'coder',
-          shortName: 'Coder',
-          fullName: 'Coder — Lập trình & Kỹ thuật',
-          shirtColor: 0x0284c7,
-          hairColor: 0x0f172a,
-          accentColor: 0x38bdf8,
-          accentHex: '#38bdf8',
-          x: -8.6,
-          z: -4.95,
-          rotY: Math.PI,
-          seated: true,
-          deskSeat: { x: -8.6, z: -4.95, rotY: Math.PI },
-          waypoints: [
-            { x: -6.2, z: -4.5 },
-            { x: -6.2, z: 2.5 },
-            { x: -7.5, z: 6.2 },
-            { x: 4.8, z: 4.2, sitAtRest: true, rotY: 0 }
-          ],
-          tasks: [
-            'Đang viết mã nguồn, xây dựng tính năng và sửa lỗi tại bàn làm việc riêng.'
-          ]
+          id: 'qa', shortName: 'QA', fullName: 'QA — Kiểm thử & Đảm bảo chất lượng',
+          shirtColor: 0x059669, hairColor: 0x334155, accentColor: 0x34d399, accentHex: '#34d399',
+          x: 1.4, z: 1.5, rotY: -Math.PI / 2, seated: false,
+          deskSeat: { x: -1.6, z: 6.85, rotY: Math.PI },
+          waypoints: [{ x: 1.4, z: 1.5 }, { x: -4.0, z: -3.5 }, { x: -8.5, z: -2.0 }, { x: 7.5, z: -6.9, sitAtRest: true, rotY: 0 }],
+          tasks: ['Đang kiểm thử chức năng, rà soát sai sót và kiểm tra chéo sản phẩm nhóm.']
         }),
         createAgent3D({
-          id: 'researcher',
-          shortName: 'Web Researcher',
-          fullName: 'Web Researcher — Tìm kiếm Internet',
-          shirtColor: 0x7c3aed,
-          hairColor: 0x451a03,
-          accentColor: 0xc084fc,
-          accentHex: '#c084fc',
-          x: -8.6,
-          z: -1.55,
-          rotY: Math.PI,
-          seated: true,
-          deskSeat: { x: -8.6, z: -1.55, rotY: Math.PI },
-          waypoints: [
-            { x: -6.0, z: -1.5 },
-            { x: -1.0, z: 1.2 },
-            { x: 3.5, z: 2.6 },
-            { x: 5.8, z: 5.7, sitAtRest: true, rotY: Math.PI }
-          ],
-          tasks: [
-            'Đang tra cứu thông tin, xu hướng và liên kết tham khảo tại bàn làm việc.'
-          ]
+          id: 'coder1', shortName: 'Coder 1', fullName: 'Coder 1 — Kiến trúc & Giao diện',
+          shirtColor: 0x0284c7, hairColor: 0x0f172a, accentColor: 0x38bdf8, accentHex: '#38bdf8',
+          x: -10.8, z: -5.95, rotY: Math.PI, seated: true,
+          deskSeat: { x: -10.8, z: -5.95, rotY: Math.PI },
+          waypoints: [{ x: -8.5, z: -5.2 }, { x: -8.5, z: 2.0 }, { x: -9.5, z: 7.6, sitAtRest: true, rotY: 0 }, { x: 6.8, z: 4.8, sitAtRest: true, rotY: 0 }],
+          tasks: ['Đang thiết kế khung mã nguồn và giao diện cùng Coder 2.']
         }),
         createAgent3D({
-          id: 'analyst',
-          shortName: 'Data Analyst',
-          fullName: 'Data Analyst — Phân tích dữ liệu & KPI',
-          shirtColor: 0x0ea5e9,
-          hairColor: 0x1e293b,
-          accentColor: 0x7dd3fc,
-          accentHex: '#7dd3fc',
-          x: -8.6,
-          z: 1.85,
-          rotY: Math.PI,
-          seated: true,
-          deskSeat: { x: -8.6, z: 1.85, rotY: Math.PI },
-          waypoints: [
-            { x: -6.0, z: 1.8 },
-            { x: -7.5, z: 6.4 },
-            { x: 0.4, z: 3.5 },
-            { x: 4.45, z: 4.45, sitAtRest: true, rotY: Math.PI / 2.2 }
-          ],
-          tasks: [
-            'Đang phân tích bảng số liệu CSV/JSON và tính toán KPI tại bàn làm việc.'
-          ]
+          id: 'coder2', shortName: 'Coder 2', fullName: 'Coder 2 — Logic & Tối ưu mã',
+          shirtColor: 0x0369a1, hairColor: 0x334155, accentColor: 0x7dd3fc, accentHex: '#7dd3fc',
+          x: -10.8, z: -2.75, rotY: Math.PI, seated: true,
+          deskSeat: { x: -10.8, z: -2.75, rotY: Math.PI },
+          waypoints: [{ x: -8.5, z: -2.5 }, { x: -3.8, z: -2.0 }, { x: 2.5, z: 2.5 }, { x: 7.8, z: 6.3, sitAtRest: true, rotY: Math.PI }],
+          tasks: ['Đang hoàn thiện logic xử lý và tối ưu hiệu năng cùng Coder 1.']
         }),
         createAgent3D({
-          id: 'devops',
-          shortName: 'DevOps',
-          fullName: 'DevOps / Architect — Kiến trúc & Triển khai',
-          shirtColor: 0x4f46e5,
-          hairColor: 0x0f172a,
-          accentColor: 0x818cf8,
-          accentHex: '#818cf8',
-          x: -8.6,
-          z: 5.25,
-          rotY: Math.PI,
-          seated: true,
-          deskSeat: { x: -8.6, z: 5.25, rotY: Math.PI },
-          waypoints: [
-            { x: -6.0, z: 5.0 },
-            { x: -0.8, z: 4.8 },
-            { x: 9.8, z: 2.2 },
-            { x: 5.5, z: -3.9, sitAtRest: true, rotY: Math.PI }
-          ],
-          tasks: [
-            'Đang rà soát kiến trúc hệ thống, hiệu năng và bảo mật triển khai.'
-          ]
+          id: 'researcher1', shortName: 'Researcher 1', fullName: 'Web Researcher 1 — Tài liệu & Xu hướng',
+          shirtColor: 0x7c3aed, hairColor: 0x451a03, accentColor: 0xc084fc, accentHex: '#c084fc',
+          x: -10.8, z: 0.45, rotY: Math.PI, seated: true,
+          deskSeat: { x: -10.8, z: 0.45, rotY: Math.PI },
+          waypoints: [{ x: -8.5, z: 0.5 }, { x: 1.5, z: 1.8 }, { x: 8.6, z: 6.3, sitAtRest: true, rotY: Math.PI }],
+          tasks: ['Đang tìm kiếm tài liệu chuyên sâu cùng Researcher 2.']
         }),
         createAgent3D({
-          id: 'content',
-          shortName: 'Content Creator',
-          fullName: 'Content Creator — Nội dung & Prompt AI',
-          shirtColor: 0xdb2777,
-          hairColor: 0x3f2e21,
-          accentColor: 0xf472b6,
-          accentHex: '#f472b6',
-          x: -3.2,
-          z: -4.95,
-          rotY: Math.PI,
-          seated: true,
-          deskSeat: { x: -3.2, z: -4.95, rotY: Math.PI },
-          waypoints: [
-            { x: -0.6, z: -4.5 },
-            { x: 2.8, z: 2.2 },
-            { x: -8.2, z: 6.4, sitAtRest: true, rotY: 0 },
-            { x: 6.6, z: 5.7, sitAtRest: true, rotY: Math.PI }
-          ],
-          tasks: [
-            'Đang viết nội dung, kịch bản và tối ưu Prompt tạo ảnh tại bàn làm việc.'
-          ]
+          id: 'researcher2', shortName: 'Researcher 2', fullName: 'Web Researcher 2 — Nguồn & Đối chiếu',
+          shirtColor: 0x6d28d9, hairColor: 0x1e293b, accentColor: 0xd8b4fe, accentHex: '#d8b4fe',
+          x: -10.8, z: 3.65, rotY: Math.PI, seated: true,
+          deskSeat: { x: -10.8, z: 3.65, rotY: Math.PI },
+          waypoints: [{ x: -8.5, z: 3.5 }, { x: -10.7, z: 7.6, sitAtRest: true, rotY: 0 }, { x: 4.0, z: 3.5 }],
+          tasks: ['Đang tổng hợp liên kết tham khảo và xác thực số liệu cùng Researcher 1.']
         }),
         createAgent3D({
-          id: 'uiux',
-          shortName: 'UI/UX Designer',
-          fullName: 'UI/UX Designer — Bố cục & Trải nghiệm',
-          shirtColor: 0xd97706,
-          hairColor: 0x78350f,
-          accentColor: 0xfbbf24,
-          accentHex: '#fbbf24',
-          x: 2.8,
-          z: 3.4,
-          rotY: -Math.PI / 3,
-          seated: false,
-          deskSeat: { x: -3.2, z: -1.55, rotY: Math.PI },
-          waypoints: [
-            { x: 2.8, z: 3.4 },
-            { x: -0.6, z: -1.6 },
-            { x: 6.2, z: 5.7, sitAtRest: true, rotY: Math.PI },
-            { x: 9.5, z: 3.8 }
-          ],
-          tasks: [
-            'Đang thiết kế bố cục giao diện, bảng màu CSS và trải nghiệm người dùng.'
-          ]
+          id: 'analyst1', shortName: 'Analyst 1', fullName: 'Data Analyst 1 — Thống kê & KPI',
+          shirtColor: 0x0ea5e9, hairColor: 0x1e293b, accentColor: 0x38bdf8, accentHex: '#38bdf8',
+          x: -10.8, z: 6.85, rotY: Math.PI, seated: true,
+          deskSeat: { x: -10.8, z: 6.85, rotY: Math.PI },
+          waypoints: [{ x: -8.5, z: 6.5 }, { x: 1.8, z: 4.5 }, { x: 6.45, z: 5.05, sitAtRest: true, rotY: Math.PI / 2.2 }],
+          tasks: ['Đang đo lường KPI và xử lý bảng dữ liệu cùng Analyst 2.']
         }),
         createAgent3D({
-          id: 'qa',
-          shortName: 'QA',
-          fullName: 'QA — Kiểm thử & Đảm bảo chất lượng',
-          shirtColor: 0x059669,
-          hairColor: 0x334155,
-          accentColor: 0x34d399,
-          accentHex: '#34d399',
-          x: -0.5,
-          z: 0.6,
-          rotY: -Math.PI / 2,
-          seated: false,
-          deskSeat: { x: -3.2, z: 1.85, rotY: Math.PI },
-          waypoints: [
-            { x: -0.5, z: 0.6 },
-            { x: -5.8, z: -4.2 },
-            { x: -5.8, z: 2.0 },
-            { x: 5.5, z: -6.1, sitAtRest: true, rotY: 0 }
-          ],
-          tasks: [
-            'Đang kiểm thử chức năng, rà soát sai sót và kiểm tra chéo sản phẩm nhóm.'
-          ]
+          id: 'analyst2', shortName: 'Analyst 2', fullName: 'Data Analyst 2 — Mô hình & Dự báo',
+          shirtColor: 0x0284c7, hairColor: 0x451a03, accentColor: 0xbae6fd, accentHex: '#bae6fd',
+          x: -6.2, z: -5.95, rotY: Math.PI, seated: true,
+          deskSeat: { x: -6.2, z: -5.95, rotY: Math.PI },
+          waypoints: [{ x: -3.9, z: -5.5 }, { x: 2.0, z: 0.5 }, { x: 7.5, z: -4.7, sitAtRest: true, rotY: Math.PI }],
+          tasks: ['Đang phân tích xu hướng và đối chiếu kết quả cùng Analyst 1.']
         }),
         createAgent3D({
-          id: 'marketing',
-          shortName: 'Marketing',
-          fullName: 'Marketing / Strategist — Chiến lược & Tiếp thị',
-          shirtColor: 0xe11d48,
-          hairColor: 0x451a03,
-          accentColor: 0xfb7185,
-          accentHex: '#fb7185',
-          x: 8.6,
-          z: 3.6,
-          rotY: -Math.PI / 2,
-          seated: false,
-          deskSeat: { x: -3.2, z: 5.25, rotY: Math.PI },
-          waypoints: [
-            { x: 8.6, z: 3.6 },
-            { x: 4.0, z: 2.4 },
-            { x: -7.5, z: 6.4, sitAtRest: true, rotY: 0 },
-            { x: 8.5, z: -6.1, sitAtRest: true, rotY: 0 }
-          ],
-          tasks: [
-            'Đang lập kế hoạch ra mắt, định vị khách hàng mục tiêu và kênh truyền thông.'
-          ]
+          id: 'devops1', shortName: 'DevOps 1', fullName: 'DevOps 1 — Kiến trúc & Hệ thống',
+          shirtColor: 0x4f46e5, hairColor: 0x0f172a, accentColor: 0x818cf8, accentHex: '#818cf8',
+          x: -6.2, z: -2.75, rotY: Math.PI, seated: true,
+          deskSeat: { x: -6.2, z: -2.75, rotY: Math.PI },
+          waypoints: [{ x: -3.9, z: -2.5 }, { x: 11.2, z: 2.5 }, { x: 9.0, z: -4.7, sitAtRest: true, rotY: Math.PI }],
+          tasks: ['Đang thiết kế kiến trúc hệ thống và tối ưu hiệu năng cùng DevOps 2.']
+        }),
+        createAgent3D({
+          id: 'devops2', shortName: 'DevOps 2', fullName: 'DevOps 2 — Bảo mật & Triển khai',
+          shirtColor: 0x4338ca, hairColor: 0x334155, accentColor: 0xa5b4fc, accentHex: '#a5b4fc',
+          x: -6.2, z: 0.45, rotY: Math.PI, seated: true,
+          deskSeat: { x: -6.2, z: 0.45, rotY: Math.PI },
+          waypoints: [{ x: -3.9, z: 0.5 }, { x: 1.5, z: 4.0 }, { x: 10.5, z: -4.7, sitAtRest: true, rotY: Math.PI }],
+          tasks: ['Đang kiểm tra bảo mật và cấu hình triển khai cùng DevOps 1.']
+        }),
+        createAgent3D({
+          id: 'content1', shortName: 'Content 1', fullName: 'Content Creator 1 — Biên tập nội dung',
+          shirtColor: 0xdb2777, hairColor: 0x3f2e21, accentColor: 0xf472b6, accentHex: '#f472b6',
+          x: -6.2, z: 3.65, rotY: Math.PI, seated: true,
+          deskSeat: { x: -6.2, z: 3.65, rotY: Math.PI },
+          waypoints: [{ x: -3.9, z: 3.6 }, { x: 3.2, z: 3.0 }, { x: 9.2, z: 6.3, sitAtRest: true, rotY: Math.PI }],
+          tasks: ['Đang viết nội dung chính và tài liệu hướng dẫn cùng Content 2.']
+        }),
+        createAgent3D({
+          id: 'content2', shortName: 'Content 2', fullName: 'Content Creator 2 — Kịch bản & Prompt AI',
+          shirtColor: 0xbe185d, hairColor: 0x0f172a, accentColor: 0xf9a8d4, accentHex: '#f9a8d4',
+          x: -6.2, z: 6.85, rotY: Math.PI, seated: true,
+          deskSeat: { x: -6.2, z: 6.85, rotY: Math.PI },
+          waypoints: [{ x: -3.9, z: 6.6 }, { x: -9.3, z: 7.6, sitAtRest: true, rotY: 0 }, { x: 4.8, z: 1.8 }],
+          tasks: ['Đang sáng tạo kịch bản và tối ưu Prompt AI cùng Content 1.']
+        }),
+        createAgent3D({
+          id: 'uiux1', shortName: 'UI/UX 1', fullName: 'UI/UX Designer 1 — Bố cục & Wireframe',
+          shirtColor: 0xd97706, hairColor: 0x78350f, accentColor: 0xfbbf24, accentHex: '#fbbf24',
+          x: 4.5, z: 3.8, rotY: -Math.PI / 3, seated: false,
+          deskSeat: { x: -1.6, z: -5.95, rotY: Math.PI },
+          waypoints: [{ x: 4.5, z: 3.8 }, { x: 1.0, z: -1.5 }, { x: 7.0, z: 6.3, sitAtRest: true, rotY: Math.PI }],
+          tasks: ['Đang thiết kế bố cục giao diện cùng UI/UX 2.']
+        }),
+        createAgent3D({
+          id: 'uiux2', shortName: 'UI/UX 2', fullName: 'UI/UX Designer 2 — Màu sắc & Trải nghiệm',
+          shirtColor: 0xb45309, hairColor: 0x1e293b, accentColor: 0xfde047, accentHex: '#fde047',
+          x: 10.5, z: 3.2, rotY: -Math.PI / 2, seated: false,
+          deskSeat: { x: -1.6, z: -2.75, rotY: Math.PI },
+          waypoints: [{ x: 10.5, z: 3.2 }, { x: 2.5, z: 1.5 }, { x: 10.5, z: -6.9, sitAtRest: true, rotY: 0 }],
+          tasks: ['Đang tinh chỉnh bảng màu CSS và trải nghiệm người dùng cùng UI/UX 1.']
+        }),
+        createAgent3D({
+          id: 'marketing1', shortName: 'Marketing 1', fullName: 'Marketing 1 — Chiến lược & Định vị',
+          shirtColor: 0xe11d48, hairColor: 0x451a03, accentColor: 0xfb7185, accentHex: '#fb7185',
+          x: 9.8, z: 2.0, rotY: -Math.PI / 2, seated: false,
+          deskSeat: { x: -1.6, z: 0.45, rotY: Math.PI },
+          waypoints: [{ x: 9.8, z: 2.0 }, { x: 5.0, z: 2.2 }, { x: 9.0, z: -6.9, sitAtRest: true, rotY: 0 }],
+          tasks: ['Đang xây dựng chiến lược định vị sản phẩm cùng Marketing 2.']
+        }),
+        createAgent3D({
+          id: 'marketing2', shortName: 'Marketing 2', fullName: 'Marketing 2 — Kênh truyền thông',
+          shirtColor: 0xbe123c, hairColor: 0x0f172a, accentColor: 0xfda4af, accentHex: '#fda4af',
+          x: 3.4, z: 2.6, rotY: 0.4, seated: false,
+          deskSeat: { x: -1.6, z: 3.65, rotY: Math.PI },
+          waypoints: [{ x: 3.4, z: 2.6 }, { x: 11.4, z: 5.5 }, { x: -10.5, z: 7.6, sitAtRest: true, rotY: 0 }],
+          tasks: ['Đang lập kế hoạch kênh truyền thông cùng Marketing 1.']
         })
       ];
 
@@ -3124,21 +3054,23 @@
         switchCmdTab('log');
 
         const leader = getAgent('leader');
-        const coder = getAgent('coder');
-        const researcher = getAgent('researcher');
-        const contentAg = getAgent('content');
         const qa = getAgent('qa');
-        const analyst = getAgent('analyst');
-        const uiux = getAgent('uiux');
-        const devops = getAgent('devops');
-        const marketing = getAgent('marketing');
+        const deptPairs = {
+          coder: [getAgent('coder1'), getAgent('coder2')],
+          researcher: [getAgent('researcher1'), getAgent('researcher2')],
+          content: [getAgent('content1'), getAgent('content2')],
+          analyst: [getAgent('analyst1'), getAgent('analyst2')],
+          uiux: [getAgent('uiux1'), getAgent('uiux2')],
+          devops: [getAgent('devops1'), getAgent('devops2')],
+          marketing: [getAgent('marketing1'), getAgent('marketing2')]
+        };
 
         try {
-          workflowStatusEl.textContent = apiKey ? 'AI Thật: Leader giao việc' : 'Mô phỏng: Leader giao việc';
+          workflowStatusEl.textContent = apiKey ? 'AI Thật: CEO họp giao việc' : 'Mô phỏng: CEO họp giao việc';
           setAgentRing('leader', 0xf59e0b, 0.95);
-          leader.overrideTarget = { x: 7.0, z: -3.2 };
+          leader.overrideTarget = { x: 9.0, z: -4.0 };
           leader.overrideSeatedRotY = Math.PI;
-          appendLog('👔 CEO / Leader', 'Đang tập hợp tại Phòng họp kính để phân công công việc...', 'leader');
+          appendLog('👔 CEO / Leader', 'Đang tập hợp tại Phòng họp kính để phân công công việc cho 7 bộ phận (mỗi bộ phận 2 nhân viên) và QA...', 'leader');
 
           const isPromptOrContentTask = /tạo ảnh|vẽ ảnh|bức ảnh|prompt|viết bài|content|kịch bản|marketing/i.test(userGoal) && !/html|trang web|website|code|index|lập trình/i.test(userGoal);
 
@@ -3166,8 +3098,8 @@
 
           if (apiKey) {
             const leaderSys =
-              'Bạn là Leader điều phối công ty gồm 8 nhân viên: Coder, Web Researcher, Content Creator, QA, Data Analyst, UI/UX Designer, DevOps, Marketing. ' +
-              'Hãy phân công đúng người đúng việc (ai không cần thiết thì ghi "Không cần tham gia"). ' +
+              'Bạn là CEO/Leader điều phối công ty gồm 7 bộ phận (mỗi bộ phận 2 nhân viên: Coder, Web Researcher, Content Creator, Data Analyst, UI/UX Designer, DevOps, Marketing) và 1 QA. ' +
+              'Hãy phân công đúng bộ phận (bộ phận nào không cần thiết thì ghi "Không cần tham gia"). ' +
               'Trả lời đúng 8 dòng bắt đầu bằng: CODER:, RESEARCHER:, CONTENT:, QA:, ANALYST:, UIUX:, DEVOPS:, MARKETING:.';
             const planText = await callGemini(
               apiKey,
@@ -3188,173 +3120,524 @@
             });
           }
 
-          appendLog('👔 Leader', `Đã nhận yêu cầu: "${userGoal}". Đang phân công cho đội ngũ 8 chuyên viên...`, 'leader');
-          ['coder', 'researcher', 'content', 'qa', 'analyst', 'uiux', 'devops', 'marketing'].forEach((id) => {
-            if (!/không cần tham gia/i.test(assignments[id] || '')) {
-              showInteractionBeam('leader', id, 0xf59e0b, 2600);
+          Object.keys(deptPairs).forEach((dept) => {
+            if (!/không cần tham gia/i.test(assignments[dept] || '')) {
+              deptPairs[dept].forEach((ag) => {
+                if (ag) showInteractionBeam('leader', ag.id, 0xf59e0b, 2600);
+              });
             }
           });
+          showInteractionBeam('leader', 'qa', 0xf59e0b, 2600);
           await sleep(1400);
 
-          // PHASE 2: Employees execute
-          workflowStatusEl.textContent = 'Nhân viên về bàn làm việc';
-          [coder, researcher, contentAg, qa, analyst, uiux, devops, marketing].forEach((ag) => {
-            if (!/không cần tham gia/i.test(assignments[ag.id] || '') && ag.cfg.deskSeat) {
-              ag.overrideTarget = { x: ag.cfg.deskSeat.x, z: ag.cfg.deskSeat.z };
-              ag.overrideSeatedRotY = ag.cfg.deskSeat.rotY;
+          // PHASE 2: Both employees per active department sit at their desks & collaborate
+          workflowStatusEl.textContent = 'Các cặp nhân viên về bàn làm việc';
+          Object.keys(deptPairs).forEach((dept) => {
+            const active = !/không cần tham gia/i.test(assignments[dept] || '');
+            deptPairs[dept].forEach((ag) => {
+              if (!ag) return;
+              setAgentRing(ag.id, 0x38bdf8, active ? 0.85 : 0.2);
+              ag.currentTaskText = assignments[dept];
+              if (active && ag.cfg.deskSeat) {
+                ag.overrideTarget = { x: ag.cfg.deskSeat.x, z: ag.cfg.deskSeat.z };
+                ag.overrideSeatedRotY = ag.cfg.deskSeat.rotY;
+              }
+            });
+            if (active && deptPairs[dept][0] && deptPairs[dept][1]) {
+              showInteractionBeam(deptPairs[dept][0].id, deptPairs[dept][1].id, 0x38bdf8, 3600);
             }
           });
-          setAgentRing('coder', 0x38bdf8, 0.85);
-          setAgentRing('researcher', 0xc084fc, 0.85);
-          setAgentRing('content', 0xf472b6, 0.85);
-          setAgentRing('qa', 0x34d399, 0.85);
-          setAgentRing('analyst', 0x7dd3fc, 0.85);
-          setAgentRing('uiux', 0xfbbf24, 0.85);
-          setAgentRing('devops', 0x818cf8, 0.85);
-          setAgentRing('marketing', 0xfb7185, 0.85);
-
-          coder.currentTaskText = assignments.coder;
-          researcher.currentTaskText = assignments.researcher;
-          contentAg.currentTaskText = assignments.content;
-          qa.currentTaskText = assignments.qa;
-          analyst.currentTaskText = assignments.analyst;
-          uiux.currentTaskText = assignments.uiux;
-          devops.currentTaskText = assignments.devops;
-          marketing.currentTaskText = assignments.marketing;
+          if (qa && qa.cfg.deskSeat) {
+            setAgentRing('qa', 0x34d399, 0.85);
+            qa.currentTaskText = assignments.qa;
+            qa.overrideTarget = { x: qa.cfg.deskSeat.x, z: qa.cfg.deskSeat.z };
+            qa.overrideSeatedRotY = qa.cfg.deskSeat.rotY;
+          }
 
           let outputs = {};
           if (apiKey) {
-            async function runRole(roleKey, sysPrompt, taskText) {
+            async function runPair(roleKey, roleTitle, sysPrompt1, sysPrompt2, taskText) {
               if (!taskText || /không cần tham gia/i.test(taskText)) {
                 return 'Không cần tham gia tác vụ này.';
               }
-              await sleep(280);
-              return callGemini(apiKey, sysPrompt, taskText, roleModels[roleKey], activeAttachments);
+              await sleep(260);
+              const part1 = await callGemini(apiKey, sysPrompt1, taskText, roleModels[roleKey], activeAttachments);
+              await sleep(260);
+              const part2 = await callGemini(
+                apiKey,
+                sysPrompt2,
+                `Nhiệm vụ: ${taskText}\n\nPhần của ${roleTitle} 1 đã làm:\n${part1}`,
+                roleModels[roleKey],
+                roleKey === 'coder' ? activeAttachments : undefined
+              );
+              return `**[${roleTitle} 1]:** ${part1}\n\n**[${roleTitle} 2 - Phối hợp & Hoàn thiện]:** ${part2}`;
             }
-            outputs.coder = await runRole('coder', 'Bạn là Coder. Viết mã nguồn HTML/CSS/JS HOÀN CHỈNH 100% trong khối ```html ... ``` (không giải thích dài dòng). Bắt buộc: (1) Giữ nguyên toàn bộ nút bấm và addEventListener hoạt động đúng, tuyệt đối không dùng ... hay bỏ qua JS; (2) Nếu dùng Three.js r128, dùng đúng CDN https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js, thêm HemisphereLight + DirectionalLight đủ sáng; (3) Đóng đầy đủ <\/script></body></html>.', assignments.coder);
-            outputs.researcher = await runRole('researcher', 'Bạn là Web Researcher. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về thông tin, tiêu chuẩn và nguồn tham khảo.', assignments.researcher);
-            outputs.content = await runRole('content', 'Bạn là Content Creator. Hãy viết nội dung hoàn chỉnh (hoặc Prompt tạo ảnh tiếng Anh chi tiết cho PixAI/Midjourney nếu sếp yêu cầu tạo ảnh) bằng tiếng Việt/Anh rõ ràng.', assignments.content);
-            outputs.analyst = await runRole('analyst', 'Bạn là Data Analyst. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về số liệu, KPI hoặc phân tích dữ liệu.', assignments.analyst);
-            outputs.uiux = await runRole('uiux', 'Bạn là UI/UX Designer. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về bố cục, bảng màu và trải nghiệm người dùng.', assignments.uiux);
-            outputs.devops = await runRole('devops', 'Bạn là DevOps / System Architect. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về kiến trúc, hiệu năng, bảo mật và triển khai.', assignments.devops);
-            outputs.marketing = await runRole('marketing', 'Bạn là Marketing / Strategist. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về đối tượng mục tiêu và chiến lược truyền thông.', assignments.marketing);
-            outputs.qa = await runRole('qa', 'Bạn là QA. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro cần lưu ý.', assignments.qa);
+
+            outputs.coder = await runPair(
+              'coder',
+              'Coder',
+              'Bạn là Coder 1. Hãy phân tích kiến trúc, cấu trúc giao diện/chức năng cốt lõi (ngắn gọn 3-4 gạch đầu dòng) để Coder 2 viết mã hoàn chỉnh.',
+              'Bạn là Coder 2. Dựa trên thiết kế của Coder 1 và tệp đính kèm, hãy viết mã nguồn HTML/CSS/JS HOÀN CHỈNH 100% trong khối ```html ... ``` (không cắt bớt, giữ nguyên toàn bộ addEventListener, thêm ánh sáng Three.js nếu là 3D, đóng đầy đủ <\/script></body></html>).',
+              assignments.coder
+            );
+            outputs.researcher = await runPair(
+              'researcher',
+              'Web Researcher',
+              'Bạn là Web Researcher 1. Nêu ngắn gọn 2 câu về thông tin & tiêu chuẩn chính.',
+              'Bạn là Web Researcher 2. Bổ sung 1-2 câu đối chiếu số liệu và nguồn tham khảo cụ thể.',
+              assignments.researcher
+            );
+            outputs.content = await runPair(
+              'content',
+              'Content Creator',
+              'Bạn là Content Creator 1. Soạn phần nội dung chính hoặc dàn ý chi tiết bằng tiếng Việt.',
+              'Bạn là Content Creator 2. Hoàn thiện văn phong, thông điệp (hoặc viết Prompt tiếng Anh tối ưu cho PixAI/Midjourney nếu sếp yêu cầu tạo ảnh).',
+              assignments.content
+            );
+            outputs.analyst = await runPair(
+              'analyst',
+              'Data Analyst',
+              'Bạn là Data Analyst 1. Nêu các chỉ số KPI định lượng chính (2 câu).',
+              'Bạn là Data Analyst 2. Bổ sung phân tích rủi ro hoặc công thức đo lường cụ thể (2 câu).',
+              assignments.analyst
+            );
+            outputs.uiux = await runPair(
+              'uiux',
+              'UI/UX Designer',
+              'Bạn là UI/UX Designer 1. Đề xuất bố cục layout và luồng thao tác (2 câu).',
+              'Bạn là UI/UX Designer 2. Bổ sung bảng màu, độ tương phản và phản hồi tương tác (2 câu).',
+              assignments.uiux
+            );
+            outputs.devops = await runPair(
+              'devops',
+              'DevOps',
+              'Bạn là DevOps 1. Đề xuất kiến trúc hệ thống và hiệu năng tải trang (2 câu).',
+              'Bạn là DevOps 2. Bổ sung lưu ý bảo mật và triển khai GitHub/Cloud (2 câu).',
+              assignments.devops
+            );
+            outputs.marketing = await runPair(
+              'marketing',
+              'Marketing',
+              'Bạn là Marketing 1. Xác định chân dung người dùng mục tiêu (2 câu).',
+              'Bạn là Marketing 2. Đề xuất kênh tiếp cận và thông điệp ra mắt (2 câu).',
+              assignments.marketing
+            );
+            await sleep(260);
+            outputs.qa = await callGemini(apiKey, 'Bạn là QA. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro cần lưu ý.', assignments.qa, roleModels.qa, activeAttachments);
           } else {
             await sleep(1400);
             outputs = {
-              coder: isPromptOrContentTask ? 'Không cần tham gia tác vụ này.' : `Hoàn thiện cấu trúc mã nguồn cho "${userGoal}" với đầy đủ sự kiện nút bấm và tối ưu hiệu năng.`,
-              researcher: `Tổng hợp tài liệu chuẩn và các thông lệ tốt nhất trên Internet cho "${userGoal}".`,
-              content: `Biên tập nội dung hoàn chỉnh và bộ thông điệp/Prompt tối ưu cho "${userGoal}".`,
-              analyst: `Thiết lập bộ 3 chỉ số KPI theo dõi hiệu quả và phân tích định lượng cho "${userGoal}".`,
-              uiux: `Đề xuất bố cục trực quan, độ tương phản cao và luồng thao tác mượt mà trên mọi thiết bị.`,
-              devops: `Đảm bảo kiến trúc gọn nhẹ, chạy ổn định trên GitHub Pages/Cloud và không lộ khóa bảo mật.`,
-              marketing: `Xác định nhóm người dùng mục tiêu và kế hoạch truyền thông ra mắt theo từng giai đoạn.`,
+              coder: isPromptOrContentTask ? 'Không cần tham gia tác vụ này.' : `**[Coder 1]:** Thiết kế cấu trúc module và giao diện chuẩn cho "${userGoal}".\n**[Coder 2]:** Hoàn thiện toàn bộ mã xử lý sự kiện, ánh sáng 3D và tối ưu hiệu năng.`,
+              researcher: `**[Researcher 1]:** Tổng hợp tài liệu và xu hướng mới nhất.\n**[Researcher 2]:** Xác thực nguồn trích dẫn và chuẩn kỹ thuật.`,
+              content: `**[Content 1]:** Biên tập nội dung cốt lõi cho "${userGoal}".\n**[Content 2]:** Tối ưu thông điệp và câu lệnh Prompt chuẩn.`,
+              analyst: `**[Analyst 1]:** Thiết lập 3 chỉ số KPI cốt lõi.\n**[Analyst 2]:** Phân tích định lượng và ngưỡng cảnh báo.`,
+              uiux: `**[UI/UX 1]:** Phác thảo bố cục lưới và luồng thao tác.\n**[UI/UX 2]:** Hoàn thiện bảng màu tương phản cao và hiệu ứng mượt mà.`,
+              devops: `**[DevOps 1]:** Tối ưu cấu trúc chạy nhẹ trên trình duyệt.\n**[DevOps 2]:** Kiểm tra bảo mật API Key và triển khai GitHub Pages.`,
+              marketing: `**[Marketing 1]:** Định vị tệp khách hàng mục tiêu.\n**[Marketing 2]:** Đề xuất kế hoạch truyền thông ra mắt.`,
               qa: `Xây dựng checklist kiểm thử chức năng, kiểm tra lỗi hiển thị và rà soát tính nhất quán.`
             };
           }
 
-          if (!/không cần tham gia/i.test(outputs.coder)) appendLog('💻 Coder', outputs.coder);
-          if (!/không cần tham gia/i.test(outputs.researcher)) appendLog('🌐 Web Researcher', outputs.researcher);
-          if (!/không cần tham gia/i.test(outputs.content)) appendLog('✍️ Content Creator', outputs.content);
-          if (!/không cần tham gia/i.test(outputs.analyst)) appendLog('📈 Data Analyst', outputs.analyst);
-          if (!/không cần tham gia/i.test(outputs.uiux)) appendLog('🎨 UI/UX Designer', outputs.uiux);
-          if (!/không cần tham gia/i.test(outputs.devops)) appendLog('⚙️ DevOps', outputs.devops);
-          if (!/không cần tham gia/i.test(outputs.marketing)) appendLog('📣 Marketing', outputs.marketing);
+          if (!/không cần tham gia/i.test(outputs.coder)) appendLog('💻 Coder (x2)', outputs.coder);
+          if (!/không cần tham gia/i.test(outputs.researcher)) appendLog('🌐 Web Researcher (x2)', outputs.researcher);
+          if (!/không cần tham gia/i.test(outputs.content)) appendLog('✍️ Content Creator (x2)', outputs.content);
+          if (!/không cần tham gia/i.test(outputs.analyst)) appendLog('📈 Data Analyst (x2)', outputs.analyst);
+          if (!/không cần tham gia/i.test(outputs.uiux)) appendLog('🎨 UI/UX Designer (x2)', outputs.uiux);
+          if (!/không cần tham gia/i.test(outputs.devops)) appendLog('⚙️ DevOps (x2)', outputs.devops);
+          if (!/không cần tham gia/i.test(outputs.marketing)) appendLog('📣 Marketing (x2)', outputs.marketing);
           appendLog('🛡️ QA', outputs.qa);
 
           // PHASE 3: Cross-check
           workflowStatusEl.textContent = 'Đang kiểm tra chéo';
-          qa.overrideTarget = { x: -2.6, z: -1.8 };
-          uiux.overrideTarget = { x: -2.2, z: -0.6 };
-          marketing.overrideTarget = { x: -1.6, z: 2.2 };
-          showInteractionBeam('coder', 'qa', 0xa855f7, 3000);
-          showInteractionBeam('uiux', 'coder', 0xa855f7, 3000);
-          showInteractionBeam('devops', 'coder', 0xa855f7, 3000);
-          showInteractionBeam('researcher', 'analyst', 0xa855f7, 3000);
-          showInteractionBeam('content', 'marketing', 0xa855f7, 3000);
+          showInteractionBeam('coder2', 'qa', 0xa855f7, 3000);
+          showInteractionBeam('uiux1', 'coder1', 0xa855f7, 3000);
+          showInteractionBeam('devops2', 'coder2', 0xa855f7, 3000);
+          showInteractionBeam('researcher2', 'analyst1', 0xa855f7, 3000);
+          showInteractionBeam('content2', 'marketing1', 0xa855f7, 3000);
 
           let crossNotes = '';
           if (apiKey) {
             crossNotes = await callGemini(
               apiKey,
-              'Hãy đóng vai các thành viên kiểm tra chéo lẫn nhau (QA ↔ Coder/UIUX, Data Analyst ↔ Web Researcher, Marketing ↔ Content Creator, DevOps ↔ Coder). Viết 4 gạch đầu dòng ngắn gọn bằng tiếng Việt.',
-              `Coder: ${outputs.coder}\nResearcher: ${outputs.researcher}\nContent: ${outputs.content}\nAnalyst: ${outputs.analyst}\nUIUX: ${outputs.uiux}\nDevOps: ${outputs.devops}\nMarketing: ${outputs.marketing}\nQA: ${outputs.qa}`,
+              'Hãy đóng vai các cặp nhân viên và QA kiểm tra chéo lẫn nhau. Viết 4 gạch đầu dòng ngắn gọn bằng tiếng Việt.',
+              `Coder: ${outputs.coder.slice(0, 800)}\nResearcher: ${outputs.researcher}\nContent: ${outputs.content}\nAnalyst: ${outputs.analyst}\nUIUX: ${outputs.uiux}\nDevOps: ${outputs.devops}\nMarketing: ${outputs.marketing}\nQA: ${outputs.qa}`,
               roleModels.qa
             );
           } else {
-            await sleep(1600);
+            await sleep(1400);
             crossNotes =
-              '• QA ↔ Coder & UI/UX: Đã rà soát logic xử lý, bố cục hiển thị và xác nhận không lỗi biên.\n' +
-              '• Data Analyst ↔ Web Researcher: Đã đối chiếu số liệu và nguồn tham khảo đảm bảo tính xác thực.\n' +
-              '• Marketing ↔ Content Creator: Đã thống nhất thông điệp cốt lõi và đối tượng mục tiêu.\n' +
-              '• DevOps ↔ Coder: Đã kiểm tra tính ổn định và khả năng triển khai trực tiếp.';
+              '• QA ↔ Coder (x2) & UI/UX (x2): Đã rà soát logic xử lý, bố cục hiển thị và xác nhận không lỗi biên.\n' +
+              '• Data Analyst (x2) ↔ Web Researcher (x2): Đã đối chiếu số liệu và nguồn tham khảo.\n' +
+              '• Marketing (x2) ↔ Content Creator (x2): Đã thống nhất thông điệp cốt lõi.\n' +
+              '• DevOps (x2) ↔ Coder (x2): Đã kiểm tra tính ổn định triển khai.';
           }
 
           appendLog('🔄 Kiểm tra chéo nội bộ', crossNotes, 'cross');
 
-          // PHASE 4: Leader evaluates & bundles .zip
-          workflowStatusEl.textContent = 'Leader đánh giá & đóng gói .zip';
-          leader.overrideTarget = { x: 3.0, z: -2.4 };
+          // PHASE 4: CEO evaluates in Meeting Room & bundles .zip
+          workflowStatusEl.textContent = 'CEO đánh giá & đóng gói .zip';
           showInteractionBeam('leader', 'qa', 0x22c55e, 2400);
-          showInteractionBeam('leader', 'content', 0x22c55e, 2400);
+          showInteractionBeam('leader', 'content1', 0x22c55e, 2400);
 
           let finalReport = '';
           if (apiKey) {
             finalReport = await callGemini(
               apiKey,
-              'Bạn là Leader. Hãy kiểm tra, chấm điểm đánh giá những nhân viên đã tham gia (trên thang 10), tổng hợp đầy đủ kết quả và đề xuất hành động cụ thể bằng tiếng Việt để nộp cho sếp.',
-              `Yêu cầu gốc: ${userGoal}\n\nKết quả:\n- Coder: ${outputs.coder}\n- Web Researcher: ${outputs.researcher}\n- Content Creator: ${outputs.content}\n- Data Analyst: ${outputs.analyst}\n- UI/UX Designer: ${outputs.uiux}\n- DevOps: ${outputs.devops}\n- Marketing: ${outputs.marketing}\n- QA: ${outputs.qa}\n\nKiểm tra chéo:\n${crossNotes}`,
+              'Bạn là CEO/Leader tại Phòng họp. Hãy kiểm tra, chấm điểm đánh giá các bộ phận đã tham gia (trên thang 10), tổng hợp đầy đủ kết quả và đề xuất hành động cụ thể bằng tiếng Việt để nộp cho sếp.',
+              `Yêu cầu gốc: ${userGoal}\n\nKết quả:\n- Coder (x2): ${outputs.coder.slice(0, 1200)}\n- Web Researcher (x2): ${outputs.researcher}\n- Content Creator (x2): ${outputs.content}\n- Data Analyst (x2): ${outputs.analyst}\n- UI/UX Designer (x2): ${outputs.uiux}\n- DevOps (x2): ${outputs.devops}\n- Marketing (x2): ${outputs.marketing}\n- QA: ${outputs.qa}\n\nKiểm tra chéo:\n${crossNotes}`,
               roleModels.leader
             );
           } else {
-            await sleep(1400);
+            await sleep(1200);
             finalReport =
-              `BÁO CÁO TỔNG HỢP TỪ LEADER\n` +
-              `Nhiệm vụ: ${userGoal}\n` +
-              `Chế độ chạy: Mô phỏng quy trình 9 Agent\n\n` +
-              `1. TỔNG HỢP ĐÓNG GÓP\n` +
-              `• Content Creator: ${outputs.content}\n` +
-              `• Web Researcher: ${outputs.researcher}\n` +
-              `• Data Analyst: ${outputs.analyst}\n` +
-              `• UI/UX Designer: ${outputs.uiux}\n` +
-              `• DevOps: ${outputs.devops}\n` +
-              `• Marketing: ${outputs.marketing}\n` +
+              `BÁO CÁO TỔNG HỢP TỪ CEO / LEADER (PHÒNG HỌP)\n` +
+              `Nhiệm vụ: ${userGoal}\n\n` +
+              `1. TỔNG HỢP ĐÓNG GÓP CÁC BỘ PHẬN (2 NHÂN VIÊN / BỘ PHẬN)\n` +
+              `• Content Creator (x2): ${outputs.content}\n` +
+              `• Web Researcher (x2): ${outputs.researcher}\n` +
+              `• Data Analyst (x2): ${outputs.analyst}\n` +
+              `• UI/UX Designer (x2): ${outputs.uiux}\n` +
+              `• DevOps (x2): ${outputs.devops}\n` +
+              `• Marketing (x2): ${outputs.marketing}\n` +
               `• QA: ${outputs.qa}\n\n` +
               `2. KIỂM TRA CHÉO\n${crossNotes}`;
           }
 
           await generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport);
-          appendLog('👔 Leader', 'Đã hoàn tất đánh giá và đóng gói sản phẩm riêng của từng nhân viên vào tệp .zip ở tab "Báo cáo nộp".', 'done');
+          appendLog('👔 CEO / Leader', 'Đã hoàn tất đánh giá và đóng gói sản phẩm vào tệp .zip! Các nhân viên đang đứng dậy nghỉ ngơi.', 'done');
           finalReportBox.textContent = finalReport;
           workflowStatusEl.textContent = 'Đã nộp gói .zip';
           switchCmdTab('report');
         } catch (err) {
-          appendLog('⚠️ Hệ thống', 'Không thể gọi API (' + err.message + '). Vui lòng kiểm tra lại API Key hoặc để trống key để chạy mô phỏng.', 'leader');
-          workflowStatusEl.textContent = 'Lỗi API';
-        } finally {
-          agents.forEach((ag) => {
-            ag.overrideTarget = null;
-            ag.overrideSeatedRotY = null;
-            if (!ag.cfg.isLeader && ag.waypoints.length > 0) {
-              ag.isSeatedNow = false;
-              ag.applyPose(false);
-              ag.pauseTimer = 0;
-            }
-          });
-          setAgentRing('leader', 0xf59e0b, 0.35);
-          setAgentRing('coder', 0x38bdf8, 0.35);
-          setAgentRing('researcher', 0xc084fc, 0.35);
-          setAgentRing('content', 0xf472b6, 0.35);
-          setAgentRing('qa', 0x34d399, 0.35);
-          setAgentRing('analyst', 0x7dd3fc, 0.35);
-          setAgentRing('uiux', 0xfbbf24, 0.35);
-          setAgentRing('devops', 0x818cf8, 0.35);
-          setAgentRing('marketing', 0xfb7185, 0.35);
-          isWorkflowRunning = false;
-          btnRunWorkflow.disabled = false;
-          btnRunWorkflow.textContent = '▶ Giao việc cho Leader';
+          btnSpeakReport.textContent = '🗣️ Đọc tóm tắt';
         }
       });
+
+      function buildKpiChartPngBlob(goal, scores) {
+        return new Promise((resolve) => {
+          const c = document.createElement('canvas');
+          c.width = 900;
+          c.height = 520;
+          const ctx = c.getContext('2d');
+
+          // Dark gradient background
+          const grad = ctx.createLinearGradient(0, 0, 900, 520);
+          grad.addColorStop(0, '#0f172a');
+          grad.addColorStop(1, '#1e293b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 900, 520);
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 24px Inter, sans-serif';
+          ctx.fillText('BÁO CÁO ĐÁNH GIÁ HIỆU SUẤT ĐA AGENT', 40, 52);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '16px Inter, sans-serif';
+          ctx.fillText('Nhiệm vụ: ' + goal.slice(0, 72), 40, 86);
+
+          const items = [
+            { name: 'Coder', score: scores.coder, color: '#38bdf8' },
+            { name: 'Web Researcher', score: scores.researcher, color: '#c084fc' },
+            { name: 'Painter', score: scores.painter, color: '#fbbf24' },
+            { name: 'Content Creator', score: scores.content, color: '#f472b6' },
+            { name: 'QA', score: scores.qa, color: '#34d399' }
+          ];
+
+          items.forEach((it, idx) => {
+            const y = 130 + idx * 68;
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 18px Inter, sans-serif';
+            ctx.fillText(it.name, 40, y + 24);
+
+            // Bar track
+            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            ctx.fillRect(210, y, 560, 34);
+
+            // Bar fill
+            ctx.fillStyle = it.color;
+            ctx.fillRect(210, y, (it.score / 10) * 560, 34);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 18px Inter, sans-serif';
+            ctx.fillText(it.score.toFixed(1) + ' / 10', 790, y + 24);
+          });
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '14px Inter, sans-serif';
+          ctx.fillText('Tổng hợp bởi Leader (PM) • Kiểm tra chéo nội bộ hoàn tất', 40, 485);
+
+          c.toBlob((blob) => resolve(blob), 'image/png');
+        });
+      }
+
+      function buildSceneSnapshotBlob() {
+        return new Promise((resolve) => {
+          renderer.render(scene, camera);
+          renderer.domElement.toBlob((blob) => resolve(blob), 'image/png');
+        });
+      }
+
+      function buildBriefingWavBlob() {
+        const sampleRate = 22050;
+        const duration = 1.6;
+        const numSamples = Math.floor(sampleRate * duration);
+        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const view = new DataView(buffer);
+
+        function writeStr(offset, str) {
+          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        }
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, numSamples * 2, true);
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        for (let i = 0; i < numSamples; i++) {
+          const t = i / sampleRate;
+          const noteIdx = Math.min(3, Math.floor(t / 0.35));
+          const freq = notes[noteIdx];
+          const env = Math.exp(-((t % 0.35) * 4.5));
+          const sample = Math.sin(2 * Math.PI * freq * t) * 0.35 * env;
+          view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+        }
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      async function tryGenerateImageWithGemini(apiKey, prompt) {
+        let lastErr = '';
+        // 1. Try Imagen 3 predict endpoint
+        try {
+          const imUrl = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=' + encodeURIComponent(apiKey);
+          const ir = await fetch(imUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1 } })
+          });
+          if (ir.ok) {
+            const idata = await ir.json();
+            const b64 = idata.predictions && idata.predictions[0] && idata.predictions[0].bytesBase64Encoded;
+            if (b64) {
+              const bin = atob(b64);
+              const arr = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              return { blob: new Blob([arr], { type: 'image/png' }), error: '' };
+            }
+          } else {
+            const ej = await ir.json().catch(() => null);
+            lastErr = 'Imagen 3: HTTP ' + ir.status + (ej && ej.error ? ' - ' + ej.error.message : '');
+          }
+        } catch (e) {
+          lastErr = e.message;
+        }
+
+        // 2. Try Gemini native image generation models
+        const imgModels = ['gemini-2.5-flash-image', 'gemini-2.0-flash-exp-image-generation'];
+        for (const mdl of imgModels) {
+          try {
+            const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':generateContent?key=' + encodeURIComponent(apiKey);
+            const r = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+              })
+            });
+            if (!r.ok) {
+              const ej = await r.json().catch(() => null);
+              lastErr = mdl + ': HTTP ' + r.status + (ej && ej.error ? ' - ' + ej.error.message : '');
+              continue;
+            }
+            const d = await r.json();
+            const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+            const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
+            if (imgPart) {
+              const bin = atob(imgPart.inlineData.data);
+              const arr = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              return { blob: new Blob([arr], { type: imgPart.inlineData.mimeType || 'image/png' }), error: '' };
+            }
+          } catch (e) {
+            lastErr = e.message;
+          }
+        }
+        return { blob: null, error: lastErr || 'API Key chưa hỗ trợ tạo ảnh.' };
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function extractScore(text, roleName, fallback) {
+        const re = new RegExp(roleName + '[^\\d]{0,25}(\\d+(?:\\.\\d+)?)\\s*(?:/\\s*10|điểm)', 'i');
+        const m = String(text || '').match(re);
+        if (m) {
+          const v = parseFloat(m[1]);
+          if (!isNaN(v) && v >= 0 && v <= 10) return v;
+        }
+        return fallback;
+      }
+
+      function extractRealUrls(texts) {
+        const found = new Set();
+        const urlRe = /https?:\/\/[^\s)"'<>\]]+/g;
+        texts.forEach((t) => {
+          const matches = String(t || '').match(urlRe);
+          if (matches) {
+            matches.forEach((u) => found.add(u.replace(/[.,;!?]+$/, '')));
+          }
+        });
+        return Array.from(found);
+      }
+
+      function extractCodeBlocks(text) {
+        const blocks = [];
+        const src = String(text || '');
+        const re = /```([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)```/g;
+        let lastEnd = 0;
+        let m;
+        while ((m = re.exec(src)) !== null) {
+          blocks.push({ lang: (m[1] || 'txt').toLowerCase(), code: m[2].trim() });
+          lastEnd = re.lastIndex;
+        }
+        // Fallback: if a code block was opened but not closed
+        const tail = src.slice(lastEnd);
+        const openMatch = tail.match(/```([a-zA-Z0-9_-]*)\s*\n([\s\S]+)$/);
+        if (openMatch && openMatch[2].trim().length > 40) {
+          blocks.push({ lang: (openMatch[1] || 'txt').toLowerCase(), code: openMatch[2].trim() });
+        }
+        return blocks;
+      }
+
+      async function generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport) {
+        const fullReportMd =
+          `# BÁO CÁO TỔNG HỢP TỪ LEADER\n` +
+          `**Nhiệm vụ:** ${userGoal}\n\n` +
+          `## Đánh giá & Kết luận của Leader\n${finalReport}\n\n` +
+          `## Tóm tắt kiểm tra chéo\n${crossNotes}\n`;
+
+        currentBundleFiles = [
+          { name: 'bao_cao_leader.md', blob: new Blob([fullReportMd], { type: 'text/markdown;charset=utf-8' }), label: '👔 bao_cao_leader.md' }
+        ];
+
+        // 1. Coder -> native code file (.html / .js / .py / .css / .txt)
+        const coderIdle = !outputs.coder || /không cần tham gia|không cần viết mã/i.test(outputs.coder);
+        const codeBlocks = coderIdle ? [] : extractCodeBlocks(outputs.coder + '\n' + finalReport);
+        let htmlCount = 0;
+        codeBlocks.forEach((blk, idx) => {
+          const isHtml = blk.lang === 'html' || /<!doctype\s+html|<html/i.test(blk.code);
+          let fname;
+          if (isHtml) {
+            htmlCount++;
+            fname = htmlCount === 1 ? 'index.html' : `index_${htmlCount}.html`;
+          } else {
+            const ext = blk.lang === 'javascript' || blk.lang === 'js' ? 'js'
+              : blk.lang === 'python' || blk.lang === 'py' ? 'py'
+              : blk.lang === 'css' ? 'css'
+              : blk.lang === 'json' ? 'json' : 'txt';
+            fname = `coder_san_pham_${idx + 1}.${ext}`;
+          }
+          let qaTag = '';
+          if (isHtml) {
+            const hasEndHtml = /<\/html>/i.test(blk.code);
+            const hasEndScript = /<\/script>/i.test(blk.code);
+            const hasEllipsis = /\/\/\s*\.\.\.|<!--\s*\.\.\./.test(blk.code);
+            if (!hasEndHtml || !hasEndScript || hasEllipsis) {
+              qaTag = ' (⚠️ Chưa hoàn chỉnh)';
+              appendLog('🛡️ QA Tự động', `Cảnh báo: ${fname} có dấu hiệu bị cắt ngắn hoặc thiếu thẻ đóng <\/script>/</html>.`, 'cross');
+            } else {
+              qaTag = ' (✓ Đủ HTML/JS)';
+            }
+          }
+          currentBundleFiles.push({
+            name: fname,
+            blob: new Blob([blk.code], { type: 'text/plain;charset=utf-8' }),
+            label: (isHtml ? '🌐 ' : '💻 ') + fname + qaTag
+          });
+        });
+
+        // 2. Specialized Markdown deliverables for each active role
+        const roleDocs = [
+          { key: 'content', file: 'content_creator_noi_dung.md', title: 'NỘI DUNG & PROMPT TỪ CONTENT CREATOR', icon: '✍️' },
+          { key: 'analyst', file: 'data_analyst_phan_tich.md', title: 'PHÂN TÍCH DỮ LIỆU TỪ DATA ANALYST', icon: '📈' },
+          { key: 'uiux', file: 'uiux_designer_giao_dien.md', title: 'THIẾT KẾ GIAO DIỆN TỪ UI/UX DESIGNER', icon: '🎨' },
+          { key: 'devops', file: 'devops_kien_truc.md', title: 'KIẾN TRÚC & TRIỂN KHAI TỪ DEVOPS', icon: '⚙️' },
+          { key: 'marketing', file: 'marketing_chien_luoc.md', title: 'CHIẾN LƯỢC TỪ MARKETING', icon: '📣' },
+          { key: 'researcher', file: 'web_researcher_tai_lieu.md', title: 'NGHIÊN CỨU TỪ WEB RESEARCHER', icon: '🌐' }
+        ];
+        roleDocs.forEach((rd) => {
+          const val = outputs[rd.key];
+          if (val && val.trim() && !/không cần tham gia/i.test(val)) {
+            const doc = `# ${rd.title}\n**Chủ đề:** ${userGoal}\n\n${val}\n`;
+            currentBundleFiles.push({
+              name: rd.file,
+              blob: new Blob([doc], { type: 'text/markdown;charset=utf-8' }),
+              label: `${rd.icon} ${rd.file}`
+            });
+          }
+        });
+
+        // 3. Links JSON if real URLs were cited
+        const realUrls = extractRealUrls([outputs.researcher, outputs.coder, outputs.content, outputs.marketing, finalReport]);
+        if (realUrls.length > 0) {
+          currentBundleFiles.push({
+            name: 'lien_ket_tham_khao.json',
+            blob: new Blob([JSON.stringify(realUrls, null, 2)], { type: 'application/json;charset=utf-8' }),
+            label: '🔗 lien_ket_tham_khao.json'
+          });
+        }
+
+        // 4. QA report
+        if (outputs.qa && outputs.qa.trim()) {
+          const qaDoc = `# BIÊN BẢN KIỂM THỬ & KIỂM TRA CHÉO TỪ QA\n**Nhiệm vụ:** ${userGoal}\n\n## Đánh giá QA\n${outputs.qa}\n\n## Kết quả kiểm tra chéo\n${crossNotes}\n`;
+          currentBundleFiles.push({
+            name: 'qa_bien_ban_kiem_thu.md',
+            blob: new Blob([qaDoc], { type: 'text/markdown;charset=utf-8' }),
+            label: '🛡️ qa_bien_ban_kiem_thu.md'
+          });
+        }
+
+        currentSummarySpeech = `Leader xin báo cáo hoàn tất nhiệm vụ ${userGoal}. ${finalReport.slice(0, 350)}`;
+
+        bundleAssetsBox.innerHTML = '';
+        currentBundleFiles.forEach((f) => {
+          const row = document.createElement('div');
+          row.className = 'bundle-item';
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = f.label;
+          const dlBtn = document.createElement('a');
+          dlBtn.href = '#';
+          dlBtn.textContent = 'Tải';
+          dlBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            triggerBlobDownload(f.blob, f.name.split('/').pop());
+          });
+          row.appendChild(nameSpan);
+          row.appendChild(dlBtn);
+          bundleAssetsBox.appendChild(row);
+        });
+
+        btnDownloadZip.style.display = 'flex';
+      }
+
+      
 
             // --- Camera Orbit / Zoom / Move State ---
       const camState = {
@@ -3370,7 +3653,7 @@
 
       const presets = {
         overview: {
-          pos: { x: 14.5, y: 12.0, z: 15.5 },
+          pos: { x: 17.0, y: 14.0, z: 18.0 },
           target: { x: 0, y: 1.0, z: 0 }
         },
         workspace: {
@@ -3378,16 +3661,16 @@
           target: { x: -5.8, y: 1.0, z: -1.0 }
         },
         meeting: {
-          pos: { x: 3.2, y: 2.9, z: -0.2 },
-          target: { x: 7.0, y: 1.1, z: -5.0 }
+          pos: { x: 4.8, y: 3.1, z: -0.6 },
+          target: { x: 9.0, y: 1.1, z: -5.8 }
         },
         lounge: {
           pos: { x: 2.2, y: 2.4, z: 1.8 },
-          target: { x: 6.2, y: 0.7, z: 4.6 }
+          target: { x: 8.2, y: 0.7, z: 5.2 }
         },
         pantry: {
           pos: { x: -4.6, y: 2.4, z: 4.2 },
-          target: { x: -8.2, y: 1.0, z: 7.2 }
+          target: { x: -10.0, y: 1.0, z: 8.6 }
         }
       };
 
@@ -3528,8 +3811,8 @@
       }
 
       function clampTarget() {
-        camState.desiredTarget.x = THREE.MathUtils.clamp(camState.desiredTarget.x, -10.8, 10.8);
-        camState.desiredTarget.z = THREE.MathUtils.clamp(camState.desiredTarget.z, -8.2, 8.2);
+        camState.desiredTarget.x = THREE.MathUtils.clamp(camState.desiredTarget.x, -12.8, 12.8);
+        camState.desiredTarget.z = THREE.MathUtils.clamp(camState.desiredTarget.z, -9.2, 9.2);
         camState.desiredTarget.y = THREE.MathUtils.clamp(camState.desiredTarget.y, 0.4, 2.8);
       }
 

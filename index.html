@@ -410,17 +410,26 @@
     /* Multi-Agent Command & Report Drawer */
     .cmd-drawer {
       position: fixed;
-      top: 66px;
+      top: 64px;
       left: 12px;
       z-index: 24;
-      width: 370px;
+      width: 450px;
       max-width: calc(100vw - 24px);
-      max-height: calc(100vh - 150px);
+      max-height: calc(100vh - 92px);
       border-radius: 16px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease, width 0.22s ease;
+    }
+
+    .cmd-drawer.expanded {
+      width: 720px;
+      max-height: calc(100vh - 84px);
+    }
+
+    .cmd-drawer.expanded .report-box {
+      max-height: 360px !important;
     }
 
     .cmd-drawer.hidden {
@@ -767,7 +776,10 @@
           <div style="font-size:11px;color:#94a3b8;">Leader giao việc • Kiểm tra chéo • Báo cáo</div>
         </div>
       </div>
-      <button class="close-btn" id="btn-close-cmd" type="button">✕</button>
+      <div style="display:flex;gap:6px;">
+        <button class="close-btn" id="btn-expand-cmd" type="button" title="Mở rộng / Thu gọn bảng">⤢</button>
+        <button class="close-btn" id="btn-close-cmd" type="button" title="Đóng bảng">✕</button>
+      </div>
     </div>
 
     <div class="cmd-body">
@@ -824,8 +836,8 @@
         </div>
       </div>
 
-      <div id="tab-panel-report" style="display:none;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto;">
-        <div class="report-box" id="final-report-box" style="max-height:150px;">Chưa có báo cáo nào. Hãy giao việc cho Leader để thu thập kết quả từ các nhân viên.</div>
+      <div id="tab-panel-report" style="display:none;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto;padding-right:2px;">
+        <div class="report-box" id="final-report-box" style="min-height:160px;max-height:260px;font-size:13px;">Chưa có báo cáo nào. Hãy giao việc cho Leader để thu thập kết quả từ các nhân viên.</div>
         <div style="display:flex;gap:6px;">
           <button class="btn" id="btn-copy-report" type="button" style="flex:1;background:rgba(255,255,255,0.1);justify-content:center;">📋 Sao chép báo cáo</button>
           <button class="btn" id="btn-speak-report" type="button" style="flex:1;background:rgba(255,255,255,0.1);justify-content:center;">🗣️ Đọc tóm tắt</button>
@@ -2709,20 +2721,49 @@
       let currentBundleFiles = [];
       let currentSummarySpeech = '';
 
+      document.getElementById('btn-expand-cmd').addEventListener('click', (e) => {
+        const drawer = document.getElementById('cmd-drawer');
+        const expanded = drawer.classList.toggle('expanded');
+        e.currentTarget.textContent = expanded ? '⤡' : '⤢';
+      });
+
       btnSpeakReport.addEventListener('click', () => {
-        if (!('speechSynthesis' in window)) return;
-        if (window.speechSynthesis.speaking) {
+        if (!('speechSynthesis' in window)) {
+          appendLog('⚠️ Âm thanh', 'Trình duyệt hiện tại không hỗ trợ đọc giọng nói.', 'leader');
+          return;
+        }
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
           window.speechSynthesis.cancel();
           btnSpeakReport.textContent = '🗣️ Đọc tóm tắt';
           return;
         }
-        const text = currentSummarySpeech || finalReportBox.textContent || '';
+        const text = (currentSummarySpeech || finalReportBox.textContent || '').replace(/[#*`]/g, '');
         if (!text) return;
+        window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text.slice(0, 600));
-        utter.lang = 'vi-VN';
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const viVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('vi'));
+        if (viVoice) {
+          utter.voice = viVoice;
+          utter.lang = viVoice.lang;
+        } else if (voices.length > 0) {
+          utter.voice = voices[0];
+          utter.lang = 'vi-VN';
+        } else {
+          utter.lang = 'vi-VN';
+        }
+        utter.rate = 1.0;
         utter.onend = () => { btnSpeakReport.textContent = '🗣️ Đọc tóm tắt'; };
+        utter.onerror = () => {
+          btnSpeakReport.textContent = '🗣️ Đọc tóm tắt';
+          appendLog('⚠️ Giọng đọc', 'Trình duyệt hoặc khung xem trước đang chặn phát giọng nói hệ thống; bạn có thể tải tệp .md/.zip để đọc trực tiếp.', 'leader');
+        };
         btnSpeakReport.textContent = '⏹️ Dừng đọc';
-        window.speechSynthesis.speak(utter);
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          btnSpeakReport.textContent = '🗣️ Đọc tóm tắt';
+        }
       });
 
       function buildKpiChartPngBlob(goal, scores) {

@@ -899,10 +899,12 @@
   <!-- Bottom Camera Presets -->
   <nav class="hud-panel bottom-bar" aria-label="Góc nhìn văn phòng">
     <button class="btn active" data-preset="overview" type="button">🏢 Toàn cảnh</button>
-    <button class="btn" data-preset="workspace" type="button">💻 Bàn làm việc</button>
+    <button class="btn" data-preset="center" type="button">☕ Trung tâm</button>
+    <button class="btn" data-preset="ceo" type="button">👔 Phòng CEO</button>
     <button class="btn" data-preset="meeting" type="button">📊 Phòng họp</button>
-    <button class="btn" data-preset="lounge" type="button">🛋️ Khu Lounge</button>
-    <button class="btn" data-preset="pantry" type="button">☕ Quầy cà phê</button>
+    <button class="btn" data-preset="tech" type="button">💻 P. Kỹ thuật</button>
+    <button class="btn" data-preset="data" type="button">📈 P. Dữ liệu</button>
+    <button class="btn" data-preset="creative" type="button">🎨 P. Sáng tạo</button>
   </nav>
 
   <script>
@@ -1155,76 +1157,127 @@
         metalness: 0.1
       });
 
-      // --- Office Architecture (24m x 18m) ---
-      const floor = new THREE.Mesh(new THREE.BoxGeometry(28, 0.2, 20), floorMat);
+      // --- Office Architecture (32m x 24m) ---
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(32, 0.2, 24), floorMat);
       floor.position.set(0, -0.1, 0);
       floor.receiveShadow = true;
       scene.add(floor);
 
-      // Back wall
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(28, 4.5, 0.25), wallMat);
-      backWall.position.set(0, 2.25, -10);
+      // Back wall (z = -12)
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(32, 4.5, 0.25), wallMat);
+      backWall.position.set(0, 2.25, -12);
       backWall.receiveShadow = true;
       backWall.castShadow = true;
       scene.add(backWall);
 
-      // Left accent wall
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.5, 20), accentWallMat);
-      leftWall.position.set(-14, 2.25, 0);
+      // Left accent wall (x = -16)
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.5, 24), accentWallMat);
+      leftWall.position.set(-16, 2.25, 0);
       leftWall.receiveShadow = true;
       leftWall.castShadow = true;
       scene.add(leftWall);
 
-      // Right Window Wall (with pillars + glass)
-      [-9.7, -3.2, 3.2, 9.7].forEach((zPos) => {
+      // Right Window Wall (x = 16)
+      [-11.7, -4, 4, 11.7].forEach((zPos) => {
         const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.5, 0.45), darkMetalMat);
-        pillar.position.set(14, 2.25, zPos);
+        pillar.position.set(16, 2.25, zPos);
         pillar.castShadow = true;
         scene.add(pillar);
       });
-      const windowBottom = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.6, 20), wallMat);
-      windowBottom.position.set(14, 0.3, 0);
+      const windowBottom = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.6, 24), wallMat);
+      windowBottom.position.set(16, 0.3, 0);
       scene.add(windowBottom);
-      const windowTop = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.4, 20), darkMetalMat);
-      windowTop.position.set(14, 4.3, 0);
+      const windowTop = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.4, 24), darkMetalMat);
+      windowTop.position.set(16, 4.3, 0);
       scene.add(windowTop);
-      const bigWindowGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.5, 19.6), glassMat);
-      bigWindowGlass.position.set(14, 2.35, 0);
+      const bigWindowGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.5, 23.6), glassMat);
+      bigWindowGlass.position.set(16, 2.35, 0);
       scene.add(bigWindowGlass);
 
-      // Meeting Room Glass Partition (Top-right: x from 2.2 to 11.8, z from -8.8 to -1.2)
-      const partFrontGlass = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.8, 0.06), glassMat);
-      partFrontGlass.position.set(10.4, 1.9, -1.6);
-      scene.add(partFrontGlass);
-      const partSideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.8, 8.4), glassMat);
-      partSideGlass.position.set(4.2, 1.9, -5.8);
-      scene.add(partSideGlass);
-
-      // Partition frames
-      const frameTop1 = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.1, 0.12), darkMetalMat);
-      frameTop1.position.set(9.0, 3.85, -1.6);
-      scene.add(frameTop1);
-      const frameTop2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 8.4), darkMetalMat);
-      frameTop2.position.set(4.2, 3.85, -5.8);
-      scene.add(frameTop2);
-
-      // Ceiling beams for architectural depth
-      [-5, 0, 5].forEach((zPos) => {
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(28, 0.14, 0.22), darkMetalMat);
+      // Ceiling beams & LED strips
+      [-7, 0, 7].forEach((zPos) => {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(32, 0.14, 0.22), darkMetalMat);
         beam.position.set(0, 4.43, zPos);
         scene.add(beam);
       });
-
-      // Warm LED strips under ceiling beams (glow at Sunset/Night)
       const beamLedMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
-      [-5, 0, 5].forEach((zPos) => {
-        const led = new THREE.Mesh(new THREE.BoxGeometry(26.5, 0.03, 0.06), beamLedMat);
+      [-7, 0, 7].forEach((zPos) => {
+        const led = new THREE.Mesh(new THREE.BoxGeometry(30, 0.03, 0.06), beamLedMat);
         led.position.set(0, 4.35, zPos);
         scene.add(led);
       });
 
-      // --- 0B. Interior Decor: Neon Sign, Wall Art, Meeting TV, Mini Aquarium ---
-      // Glowing "AI STUDIO" Wall Sign on Back Wall
+      // Helper for glass room partitions (leaving doorways open)
+      function addPartitionWall(x1, z1, x2, z2) {
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const ang = Math.atan2(x2 - x1, z2 - z1);
+        const mx = (x1 + x2) / 2;
+        const mz = (z1 + z2) / 2;
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.8, len), glassMat);
+        glass.position.set(mx, 1.9, mz);
+        glass.rotation.y = ang;
+        scene.add(glass);
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, len), darkMetalMat);
+        topBar.position.set(mx, 3.85, mz);
+        topBar.rotation.y = ang;
+        scene.add(topBar);
+      }
+
+      // Helper for floating 3D Room Sign
+      function addRoomSign(title, x, z, colorHex) {
+        const c = document.createElement('canvas');
+        c.width = 320;
+        c.height = 64;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(8, 8, 304, 48, 14);
+        ctx.fill();
+        ctx.strokeStyle = colorHex;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 21px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(title, 160, 33);
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+        sp.position.set(x, 4.0, z);
+        sp.scale.set(3.2, 0.64, 1);
+        scene.add(sp);
+      }
+
+      // --- ROOM PARTITIONS & SIGNS ---
+      // 1. Tech Lab (Top-Left: x -16..-5.5, z -12..-3.5)
+      addPartitionWall(-5.5, -12, -5.5, -6.2);
+      addPartitionWall(-16, -3.5, -8.0, -3.5);
+      addRoomSign('💻 PHÒNG KỸ THUẬT', -10.8, -4.0, '#38bdf8');
+
+      // 2. Data & Research Lab (Bottom-Left: x -16..-5.5, z 3.5..12)
+      addPartitionWall(-5.5, 6.2, -5.5, 12);
+      addPartitionWall(-16, 3.5, -8.0, 3.5);
+      addRoomSign('📈 PHÒNG DỮ LIỆU', -10.8, 4.0, '#c084fc');
+
+      // 3. Meeting Room (Top-Center: x -4.5..5.5, z -12..-5.2)
+      addPartitionWall(-4.5, -12, -4.5, -5.2);
+      addPartitionWall(5.5, -12, 5.5, -5.2);
+      addPartitionWall(-4.5, -5.2, -1.2, -5.2);
+      addPartitionWall(1.8, -5.2, 5.5, -5.2);
+      addRoomSign('📊 PHÒNG HỌP', 0.5, -5.2, '#34d399');
+
+      // 4. CEO Private Office (Top-Right: x 6.5..16, z -12..-4.5)
+      addPartitionWall(6.5, -12, 6.5, -4.5);
+      addPartitionWall(9.2, -4.5, 16, -4.5);
+      addRoomSign('👔 PHÒNG QUẢN LÝ (CEO)', 11.2, -4.5, '#f59e0b');
+
+      // 5. Creative & Marketing Studio (Bottom-Right: x 5.5..16, z 3.5..12)
+      addPartitionWall(5.5, 6.2, 5.5, 12);
+      addPartitionWall(8.2, 3.5, 16, 3.5);
+      addRoomSign('🎨 PHÒNG SÁNG TẠO', 10.8, 4.0, '#f472b6');
+
+      // --- 0B. Interior Decor & Central Hub (Sofas, Fish Tank, Coffee Bar) ---
       const signCanvas = document.createElement('canvas');
       signCanvas.width = 512;
       signCanvas.height = 128;
@@ -1242,13 +1295,13 @@
       const signTex = new THREE.CanvasTexture(signCanvas);
       signTex.encoding = THREE.sRGBEncoding;
       const wallSign = new THREE.Mesh(
-        new THREE.BoxGeometry(2.6, 0.65, 0.08),
+        new THREE.BoxGeometry(2.8, 0.7, 0.08),
         new THREE.MeshBasicMaterial({ map: signTex })
       );
-      wallSign.position.set(-7.5, 3.1, -9.84);
+      wallSign.position.set(-10.8, 3.1, -11.84);
       scene.add(wallSign);
 
-      // Framed Minimalist Wall Art on Left Accent Wall
+      // Framed Minimalist Wall Art on Left Wall
       const artPalettes = [
         ['#0284c7', '#38bdf8', '#fde047'],
         ['#059669', '#34d399', '#f8fafc'],
@@ -1273,18 +1326,16 @@
         actx.fill();
         const atex = new THREE.CanvasTexture(ac);
         atex.encoding = THREE.sRGBEncoding;
-
         const frame = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.05, 0.85), darkMetalMat);
-        frame.position.set(-13.86, 2.55, 1.6 + idx * 1.55);
+        frame.position.set(-15.86, 2.55, -2.0 + idx * 1.8);
         scene.add(frame);
-
         const art = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshStandardMaterial({ map: atex, roughness: 0.5 }));
         art.rotation.y = Math.PI / 2;
-        art.position.set(-13.83, 2.55, 1.6 + idx * 1.55);
+        art.position.set(-15.83, 2.55, -2.0 + idx * 1.8);
         scene.add(art);
       });
 
-      // Interactive Meeting Room Presentation TV
+      // Meeting Room 4K Presentation TV (inside Meeting Room at x=0.5, z=-5.35)
       function makeTvSlideTexture(slideIdx) {
         const tc = document.createElement('canvas');
         tc.width = 512;
@@ -1299,8 +1350,8 @@
         tctx.fillStyle = '#1e293b';
         tctx.fillRect(32, 72, 448, 184);
         if (slideIdx % 3 === 0) {
-          ['Leader', 'Coder', 'UI/UX', 'QA'].forEach((lbl, i) => {
-            tctx.fillStyle = ['#f59e0b', '#38bdf8', '#34d399', '#fbbf24'][i];
+          ['CEO', 'Coder', 'UI/UX', 'QA'].forEach((lbl, i) => {
+            tctx.fillStyle = ['#f59e0b', '#38bdf8', '#fbbf24', '#34d399'][i];
             tctx.fillRect(54 + i * 102, 120, 82, 54);
             tctx.fillStyle = '#0f172a';
             tctx.font = 'bold 14px Inter, sans-serif';
@@ -1328,23 +1379,22 @@
 
       let tvSlideIdx = 0;
       const tvGroup = new THREE.Group();
-      tvGroup.position.set(9.0, 2.25, -1.72);
-      const tvBezel = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.2, 0.06), darkMetalMat);
+      tvGroup.position.set(0.5, 2.25, -11.82);
+      const tvBezel = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.3, 0.06), darkMetalMat);
       tvGroup.add(tvBezel);
       const tvScreenMat = new THREE.MeshBasicMaterial({ map: makeTvSlideTexture(0) });
-      const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.96, 1.08), tvScreenMat);
-      tvScreen.position.z = -0.035;
-      tvScreen.rotation.y = Math.PI;
+      const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(2.26, 1.18), tvScreenMat);
+      tvScreen.position.z = 0.035;
       tvGroup.add(tvScreen);
       scene.add(tvGroup);
 
       registerInteractive(tvGroup, {
-        category: 'Phòng họp thông minh',
+        category: 'Phòng họp riêng',
         title: 'Màn hình trình chiếu 4K',
         desc: 'Hiển thị kiến trúc hệ thống, biểu đồ tăng trưởng và lộ trình triển khai dự án.',
         actionLabel: 'Chuyển slide tiếp theo',
-        focusPos: { x: 7.0, y: 2.2, z: -4.2 },
-        focusTarget: { x: 7.0, y: 2.1, z: -1.3 },
+        focusPos: { x: 0.5, y: 2.3, z: -7.2 },
+        focusTarget: { x: 0.5, y: 2.1, z: -11.8 },
         onAction: () => {
           tvSlideIdx = (tvSlideIdx + 1) % 3;
           tvScreenMat.map = makeTvSlideTexture(tvSlideIdx);
@@ -1353,53 +1403,144 @@
         }
       });
 
-      // Glowing Mini Aquarium near Lounge
+      // --- CENTRAL RELAXATION HUB (x: 0, z: 0) ---
+      // Central Rug
+      const centralRug = new THREE.Mesh(
+        new THREE.BoxGeometry(8.2, 0.02, 7.2),
+        new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 })
+      );
+      centralRug.position.set(0, 0.01, 0.2);
+      centralRug.receiveShadow = true;
+      scene.add(centralRug);
+
+      // Central Large Glowing Aquarium (x: 0, z: -2.2)
       const aquaGroup = new THREE.Group();
-      aquaGroup.position.set(13.1, 0, 1.8);
-      const aquaStand = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.8, 1.15), darkMetalMat);
-      aquaStand.position.y = 0.4;
+      aquaGroup.position.set(0, 0, -2.2);
+      const aquaStand = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.78, 0.85), darkMetalMat);
+      aquaStand.position.y = 0.39;
       aquaStand.castShadow = true;
       aquaGroup.add(aquaStand);
       const aquaWater = new THREE.Mesh(
-        new THREE.BoxGeometry(0.56, 0.52, 1.05),
-        new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.45, roughness: 0.1 })
+        new THREE.BoxGeometry(2.26, 0.72, 0.75),
+        new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.48, roughness: 0.1 })
       );
-      aquaWater.position.y = 1.08;
+      aquaWater.position.y = 1.16;
       aquaGroup.add(aquaWater);
       const fishMeshes = [];
-      [0xf97316, 0xfacc15, 0x38bdf8].forEach((fCol, i) => {
-        const fish = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: fCol }));
-        fish.scale.set(1, 0.7, 1.7);
-        fish.position.set((i - 1) * 0.1, 1.05 + (i % 2) * 0.1, (i - 1) * 0.25);
+      [0xf97316, 0xfacc15, 0x38bdf8, 0xf472b6].forEach((fCol, i) => {
+        const fish = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshBasicMaterial({ color: fCol }));
+        fish.scale.set(1.8, 0.7, 0.9);
+        fish.position.set((i - 1.5) * 0.45, 1.12 + (i % 2) * 0.14, (i % 2 === 0 ? 0.14 : -0.14));
         aquaGroup.add(fish);
         fishMeshes.push(fish);
       });
       scene.add(aquaGroup);
 
+      // Central Lounge Sofas & Coffee Table (x: 0.8, z: 0.8)
+      const loungeGroup = new THREE.Group();
+      loungeGroup.position.set(1.1, 0, 0.8);
+      const sofaMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.75 });
+      const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.38, 0.96), sofaMat);
+      sofaBase.position.set(0, 0.24, 1.35);
+      sofaBase.castShadow = true;
+      loungeGroup.add(sofaBase);
+      const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.55, 0.22), sofaMat);
+      sofaBack.position.set(0, 0.62, 1.72);
+      sofaBack.castShadow = true;
+      loungeGroup.add(sofaBack);
+      [-1.3, 1.3].forEach((ax) => {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.46, 0.96), sofaMat);
+        arm.position.set(ax, 0.45, 1.35);
+        loungeGroup.add(arm);
+      });
+
+      // Second facing sofa
+      const sofa2Base = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.38, 2.2), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.75 }));
+      sofa2Base.position.set(1.85, 0.24, 0.0);
+      sofa2Base.castShadow = true;
+      loungeGroup.add(sofa2Base);
+      const sofa2Back = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.55, 2.2), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.75 }));
+      sofa2Back.position.set(2.22, 0.62, 0.0);
+      loungeGroup.add(sofa2Back);
+
+      const cTableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 24), woodMat);
+      cTableTop.position.set(0, 0.44, 0);
+      cTableTop.castShadow = true;
+      loungeGroup.add(cTableTop);
+      const cTableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.26, 0.42, 16), darkMetalMat);
+      cTableLeg.position.set(0, 0.22, 0);
+      loungeGroup.add(cTableLeg);
+
+      const armChair = createChair(0xd97706);
+      armChair.position.set(-1.55, 0, 0);
+      armChair.rotation.y = Math.PI / 2;
+      loungeGroup.add(armChair);
+      scene.add(loungeGroup);
+
+      registerInteractive(loungeGroup, {
+        category: 'Trung tâm văn phòng',
+        title: 'Khu Nghỉ ngơi, Sofa & Hồ cá',
+        desc: 'Khu vực trung tâm văn phòng với ghế sofa êm ái, hồ cá cảnh và quầy cà phê cho nhân viên thư giãn.',
+        actionLabel: 'Tới khu Trung tâm',
+        focusPos: { x: 0.0, y: 3.4, z: 6.2 },
+        focusTarget: { x: 0.0, y: 0.8, z: 0.0 },
+        onAction: () => {
+          animateCameraTo({ x: 0.0, y: 3.4, z: 6.2 }, { x: 0.0, y: 0.8, z: 0.0 });
+          return 'Đã chuyển tới khu vực Trung tâm.';
+        }
+      });
+
+      // Central Coffee Bar / Pantry (x: -2.5, z: 2.2)
+      const pantryGroup = new THREE.Group();
+      pantryGroup.position.set(-2.5, 0, 2.2);
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.92, 0.82), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+      counter.position.y = 0.46;
+      counter.castShadow = true;
+      counter.receiveShadow = true;
+      pantryGroup.add(counter);
+      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.06, 0.88), woodMat);
+      counterTop.position.y = 0.94;
+      pantryGroup.add(counterTop);
+      const espresso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.38), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.25 }));
+      espresso.position.set(-0.45, 1.18, 0);
+      espresso.castShadow = true;
+      pantryGroup.add(espresso);
+      [0.35, 0.52].forEach((cx) => {
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.11, 14), whiteMat);
+        cup.position.set(cx, 1.02, 0.1);
+        pantryGroup.add(cup);
+      });
+      [-0.55, 0.55].forEach((sx) => {
+        const stoolBase = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.18, 0.68, 12), darkMetalMat);
+        stoolBase.position.set(sx, 0.34, -0.78);
+        pantryGroup.add(stoolBase);
+        const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 16), woodMat);
+        stoolSeat.position.set(sx, 0.7, -0.78);
+        pantryGroup.add(stoolSeat);
+      });
+      scene.add(pantryGroup);
+
       // --- 0C. Outdoor Scenery: Terrace, Park, City Skyline, Clouds, Sun/Moon ---
-      // Outdoor wooden terrace outside window wall
-      const terraceDeck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 18.2), woodMat);
-      terraceDeck.position.set(15.8, -0.1, 0);
+      const terraceDeck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 24.2), woodMat);
+      terraceDeck.position.set(17.8, -0.1, 0);
       terraceDeck.receiveShadow = true;
       scene.add(terraceDeck);
-      const terraceRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 18.2), glassMat);
-      terraceRail.position.set(17.45, 0.45, 0);
+      const terraceRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 24.2), glassMat);
+      terraceRail.position.set(19.45, 0.45, 0);
       scene.add(terraceRail);
-      const terraceTopRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 18.2), darkMetalMat);
-      terraceTopRail.position.set(17.45, 0.92, 0);
+      const terraceTopRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 24.2), darkMetalMat);
+      terraceTopRail.position.set(19.45, 0.92, 0);
       scene.add(terraceTopRail);
 
-      // Outdoor park grass ground
       const parkGround = new THREE.Mesh(
-        new THREE.PlaneGeometry(40, 48),
+        new THREE.PlaneGeometry(45, 56),
         new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.95 })
       );
       parkGround.rotation.x = -Math.PI / 2;
-      parkGround.position.set(30, -0.35, 0);
+      parkGround.position.set(34, -0.35, 0);
       parkGround.receiveShadow = true;
       scene.add(parkGround);
 
-      // Outdoor stylized trees
       function createOutdoorTree(x, z, scale) {
         const tg = new THREE.Group();
         const trunk = new THREE.Mesh(
@@ -1418,21 +1559,20 @@
         scene.add(tg);
       }
       [
-        [17.5, -6.5, 1.1],
-        [18.2, 5.8, 1.25],
-        [20.0, -1.2, 0.95],
-        [19.5, 10.5, 1.15],
-        [17.8, -11.5, 1.0]
+        [21.5, -7.5, 1.1],
+        [22.2, 6.8, 1.25],
+        [24.0, -1.2, 0.95],
+        [23.5, 11.5, 1.15],
+        [21.8, -12.5, 1.0]
       ].forEach(([tx, tz, ts]) => createOutdoorTree(tx, tz, ts));
 
-      // City Skyline Buildings with night-glowing windows
       const cityWindowMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
       const buildings = [
-        { x: 27, z: -12, w: 3.5, h: 10, d: 3.5, c: 0x475569 },
-        { x: 29, z: -4, w: 4.2, h: 14, d: 4.0, c: 0x334155 },
-        { x: 26.5, z: 3.5, w: 3.4, h: 9, d: 3.4, c: 0x64748b },
-        { x: 30, z: 10, w: 4.5, h: 12.5, d: 4.2, c: 0x1e293b },
-        { x: 31, z: -17, w: 4.0, h: 11, d: 4.0, c: 0x334155 }
+        { x: 31, z: -13, w: 3.5, h: 10, d: 3.5, c: 0x475569 },
+        { x: 33, z: -4, w: 4.2, h: 14, d: 4.0, c: 0x334155 },
+        { x: 30.5, z: 4.5, w: 3.4, h: 9, d: 3.4, c: 0x64748b },
+        { x: 34, z: 11, w: 4.5, h: 12.5, d: 4.2, c: 0x1e293b },
+        { x: 35, z: -18, w: 4.0, h: 11, d: 4.0, c: 0x334155 }
       ];
       buildings.forEach((b) => {
         const bMesh = new THREE.Mesh(
@@ -1449,10 +1589,9 @@
         }
       });
 
-      // Sun / Moon & Drifting Clouds
       const celestialMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
       const celestialBody = new THREE.Mesh(new THREE.SphereGeometry(1.3, 18, 18), celestialMat);
-      celestialBody.position.set(31, 14, -12);
+      celestialBody.position.set(35, 14, -12);
       scene.add(celestialBody);
 
       const clouds = [];
@@ -1464,7 +1603,7 @@
           puff.position.set(ox * 0.5, k === 0 ? 0.2 : 0, ox);
           cg.add(puff);
         });
-        cg.position.set(21 + ci * 2.4, 9.5 + (ci % 2) * 1.4, -14 + ci * 7);
+        cg.position.set(25 + ci * 2.4, 9.5 + (ci % 2) * 1.4, -14 + ci * 7);
         scene.add(cg);
         clouds.push(cg);
       }
@@ -1473,7 +1612,6 @@
       function createChair(colorHex) {
         const g = new THREE.Group();
         const seatMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.65 });
-        // Base star
         const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 12), darkMetalMat);
         stem.position.y = 0.24;
         g.add(stem);
@@ -1484,18 +1622,15 @@
           leg.rotation.y = ang;
           g.add(leg);
         }
-        // Seat
         const seat = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.08, 0.52), seatMat);
         seat.position.y = 0.48;
         seat.castShadow = true;
         g.add(seat);
-        // Backrest
         const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.62, 0.07), seatMat);
         back.position.set(0, 0.84, -0.24);
         back.rotation.x = -0.08;
         back.castShadow = true;
         g.add(back);
-        // Armrests
         [-0.29, 0.29].forEach((ax) => {
           const arm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.34), darkMetalMat);
           arm.position.set(ax, 0.62, -0.02);
@@ -1513,14 +1648,12 @@
         pot.position.y = 0.24 * scale;
         pot.castShadow = true;
         g.add(pot);
-
         const soil = new THREE.Mesh(
           new THREE.CylinderGeometry(0.25 * scale, 0.25 * scale, 0.04 * scale, 16),
           new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.9 })
         );
         soil.position.y = 0.47 * scale;
         g.add(soil);
-
         const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.55 });
         const stem = new THREE.Mesh(
           new THREE.CylinderGeometry(0.03 * scale, 0.04 * scale, 0.9 * scale, 8),
@@ -1528,7 +1661,6 @@
         );
         stem.position.y = 0.85 * scale;
         g.add(stem);
-
         for (let i = 0; i < 7; i++) {
           const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 10, 8), leafMat);
           leaf.scale.set(1.2, 0.45, 0.9);
@@ -1542,7 +1674,7 @@
         return g;
       }
 
-      // --- 1. Main Workstation Desks (Left Zone) ---
+      // --- 1. Workstations inside Functional Rooms ---
       const codeTex = makeScreenTexture('code');
       const chartTex = makeScreenTexture('chart');
 
@@ -1550,103 +1682,72 @@
         const g = new THREE.Group();
         g.position.set(x, 0, z);
         g.rotation.y = rotY;
-
-        // Desk top
         const top = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.07, 1.05), woodMat);
         top.position.y = 0.76;
         top.castShadow = true;
         top.receiveShadow = true;
         g.add(top);
-
-        // Metal legs
-        [
-          [-1.1, -0.45],
-          [1.1, -0.45],
-          [-1.1, 0.45],
-          [1.1, 0.45]
-        ].forEach(([lx, lz]) => {
+        [[-1.1, -0.45], [1.1, -0.45], [-1.1, 0.45], [1.1, 0.45]].forEach(([lx, lz]) => {
           const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.74, 0.06), darkMetalMat);
           leg.position.set(lx, 0.37, lz);
           leg.castShadow = true;
           g.add(leg);
         });
-
-        // Desk mat
-        const mat = new THREE.Mesh(
-          new THREE.BoxGeometry(0.95, 0.01, 0.42),
-          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
-        );
+        const mat = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.01, 0.42), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 }));
         mat.position.set(0, 0.8, 0.14);
         g.add(mat);
-
-        // Dual Monitors
         [-0.44, 0.44].forEach((mx, idx) => {
           const stand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.06), darkMetalMat);
           stand.position.set(mx, 0.92, -0.28);
           g.add(stand);
-
           const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.48, 0.04), darkMetalMat);
           bezel.position.set(mx, 1.12, -0.26);
           bezel.rotation.y = idx === 0 ? 0.12 : -0.12;
           bezel.castShadow = true;
           g.add(bezel);
-
-          const screen = new THREE.Mesh(
-            new THREE.PlaneGeometry(0.77, 0.43),
-            new THREE.MeshBasicMaterial({ map: idx === 0 ? codeTex : chartTex })
-          );
+          const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.77, 0.43), new THREE.MeshBasicMaterial({ map: idx === 0 ? codeTex : chartTex }));
           screen.position.set(mx, 1.12, -0.238);
           screen.rotation.y = idx === 0 ? 0.12 : -0.12;
           g.add(screen);
         });
-
-        // Keyboard & Mouse
         const kb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.15), darkMetalMat);
         kb.position.set(-0.08, 0.815, 0.14);
         g.add(kb);
         const mouse = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 0.11), whiteMat);
         mouse.position.set(0.28, 0.815, 0.14);
         g.add(mouse);
-
-        // Coffee mug
-        const mug = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.045, 0.045, 0.1, 14),
-          new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
-        );
+        const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.1, 14), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 }));
         mug.position.set(0.78, 0.85, 0.18);
         mug.castShadow = true;
         g.add(mug);
-
-        // Chair
         const chair = createChair(isHero ? 0x0284c7 : 0x475569);
         chair.position.set(0, 0, 0.85);
         chair.rotation.y = Math.PI + (isHero ? 0.18 : -0.15);
         g.add(chair);
-
         scene.add(g);
         return g;
       }
 
-      // 15 Individual Workstations (3 rows x 5 desks: 2 per department + QA)
+      // 15 Desks grouped inside the 3 functional rooms + CEO Desk in CEO Office
       const deskCoords = [
-        // Row 1 (x = -10.8)
-        { role: 'coder1', x: -10.8, z: -6.8, hero: true },
-        { role: 'coder2', x: -10.8, z: -3.6, hero: true },
-        { role: 'researcher1', x: -10.8, z: -0.4, hero: false },
-        { role: 'researcher2', x: -10.8, z: 2.8, hero: false },
-        { role: 'analyst1', x: -10.8, z: 6.0, hero: false },
-        // Row 2 (x = -6.2)
-        { role: 'analyst2', x: -6.2, z: -6.8, hero: false },
-        { role: 'devops1', x: -6.2, z: -3.6, hero: false },
-        { role: 'devops2', x: -6.2, z: -0.4, hero: false },
-        { role: 'content1', x: -6.2, z: 2.8, hero: false },
-        { role: 'content2', x: -6.2, z: 6.0, hero: false },
-        // Row 3 (x = -1.6)
-        { role: 'uiux1', x: -1.6, z: -6.8, hero: false },
-        { role: 'uiux2', x: -1.6, z: -3.6, hero: false },
-        { role: 'marketing1', x: -1.6, z: -0.4, hero: false },
-        { role: 'marketing2', x: -1.6, z: 2.8, hero: false },
-        { role: 'qa', x: -1.6, z: 6.0, hero: false }
+        // Tech Lab (x: -16..-5.5, z: -12..-3.5)
+        { role: 'coder1', x: -13.2, z: -9.8, hero: true },
+        { role: 'coder2', x: -10.0, z: -9.8, hero: true },
+        { role: 'devops1', x: -13.2, z: -6.4, hero: false },
+        { role: 'devops2', x: -10.0, z: -6.4, hero: false },
+        { role: 'qa', x: -7.0, z: -9.8, hero: false },
+        // Data & Research Lab (x: -16..-5.5, z: 3.5..12)
+        { role: 'researcher1', x: -13.2, z: 6.0, hero: false },
+        { role: 'researcher2', x: -10.0, z: 6.0, hero: false },
+        { role: 'analyst1', x: -13.2, z: 9.6, hero: false },
+        { role: 'analyst2', x: -10.0, z: 9.6, hero: false },
+        // Creative & Marketing Studio (x: 5.5..16, z: 3.5..12)
+        { role: 'content1', x: 8.0, z: 6.0, hero: false },
+        { role: 'content2', x: 11.4, z: 6.0, hero: false },
+        { role: 'uiux1', x: 8.0, z: 9.6, hero: false },
+        { role: 'uiux2', x: 11.4, z: 9.6, hero: false },
+        { role: 'marketing1', x: 14.2, z: 6.0, hero: false },
+        { role: 'marketing2', x: 14.2, z: 9.6, hero: false }
       ];
       const desksByRole = {};
       deskCoords.forEach((dc) => {
@@ -1654,19 +1755,25 @@
       });
       const heroDesk = desksByRole.coder1;
 
-      // Desk Lamp on Coder 1's Desk (Interactive!)
+      // Server Rack in Tech Lab
+      const serverRack = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.8), darkMetalMat);
+      serverRack.position.set(-15.1, 1.1, -6.4);
+      serverRack.castShadow = true;
+      scene.add(serverRack);
+
+      // CEO Executive Desk in CEO Private Office (x: 11.4, z: -8.8)
+      createWorkstation(11.4, -8.8, 0, true);
+
+      // Desk Lamp on Coder 1's Desk
       const lampGroup = new THREE.Group();
-      lampGroup.position.set(-11.7, 0.8, -7.0);
+      lampGroup.position.set(-14.1, 0.8, -10.0);
       const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.03, 16), darkMetalMat);
       lampGroup.add(lampBase);
       const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.52, 8), darkMetalMat);
       lampArm.position.set(0, 0.26, 0);
       lampArm.rotation.z = -0.25;
       lampGroup.add(lampArm);
-      const lampHead = new THREE.Mesh(
-        new THREE.ConeGeometry(0.11, 0.16, 16),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
-      );
+      const lampHead = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
       lampHead.position.set(0.12, 0.5, 0.04);
       lampHead.rotation.z = 0.5;
       lampGroup.add(lampHead);
@@ -1675,16 +1782,16 @@
       lampBulb.position.set(0.14, 0.45, 0.04);
       lampGroup.add(lampBulb);
       scene.add(lampGroup);
-      deskLampLight.position.set(-11.3, 1.8, -6.5);
+      deskLampLight.position.set(-13.6, 1.8, -9.5);
 
       let isLampOn = true;
       registerInteractive(lampGroup, {
-        category: 'Thiết bị chiếu sáng',
+        category: 'Phòng Kỹ thuật',
         title: 'Đèn bàn thông minh',
-        desc: 'Đèn LED chống chói ánh sáng vàng ấm giúp bảo vệ mắt khi làm việc buổi tối.',
+        desc: 'Đèn LED chống chói ánh sáng vàng ấm.',
         actionLabel: 'Bật / Tắt đèn bàn',
-        focusPos: { x: -10.2, y: 1.9, z: -5.2 },
-        focusTarget: { x: -11.7, y: 1.1, z: -7.0 },
+        focusPos: { x: -12.6, y: 1.9, z: -8.0 },
+        focusTarget: { x: -14.1, y: 1.1, z: -10.0 },
         onAction: () => {
           isLampOn = !isLampOn;
           deskLampLight.intensity = isLampOn ? 0.85 : 0;
@@ -1693,275 +1800,52 @@
         }
       });
 
-      let screenMode = 'code';
-      registerInteractive(heroDesk, {
-        category: 'Khu làm việc chính (15 bàn)',
-        title: 'Bàn làm việc Dual-Monitor',
-        desc: 'Mỗi bộ phận có 2 nhân viên với bàn làm việc riêng trang bị màn hình kép và ghế công thái học.',
-        actionLabel: 'Đổi giao diện màn hình',
-        focusPos: { x: -10.8, y: 2.1, z: -4.6 },
-        focusTarget: { x: -10.8, y: 1.0, z: -6.8 },
-        onAction: () => {
-          screenMode = screenMode === 'code' ? 'chart' : 'code';
-          const nextTex = screenMode === 'code' ? codeTex : chartTex;
-          heroDesk.traverse((c) => {
-            if (c.isMesh && c.material && c.material.map) {
-              c.material.map = nextTex;
-              c.material.needsUpdate = true;
-            }
-          });
-          return 'Đã chuyển chế độ hiển thị màn hình.';
-        }
-      });
-
-      // Bookshelf against Left Wall
-      const shelfGroup = new THREE.Group();
-      shelfGroup.position.set(-13.5, 0, -2.5);
-      const shelfFrame = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.4, 2.2), darkMetalMat);
-      shelfFrame.position.y = 1.2;
-      shelfFrame.castShadow = true;
-      shelfGroup.add(shelfFrame);
-      [0.4, 1.0, 1.6, 2.2].forEach((sy) => {
-        const plank = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.05, 2.16), woodMat);
-        plank.position.y = sy;
-        shelfGroup.add(plank);
-      });
-      const bookCols = [0x0284c7, 0xef4444, 0xf59e0b, 0x10b981, 0x8b5cf6];
-      for (let b = 0; b < 14; b++) {
-        const bh = 0.24 + (b % 3) * 0.05;
-        const book = new THREE.Mesh(
-          new THREE.BoxGeometry(0.28, bh, 0.08),
-          new THREE.MeshStandardMaterial({ color: bookCols[b % bookCols.length], roughness: 0.6 })
-        );
-        const row = b < 7 ? 1.02 : 1.62;
-        book.position.set(0.05, row + bh / 2, -0.8 + (b % 7) * 0.14);
-        shelfGroup.add(book);
-      }
-      scene.add(shelfGroup);
-
-      // --- 2. CEO Meeting Room (Top-Right Quadrant: x=7.0, z=-5.0) ---
+      // Meeting Room Conference Table (x: 0.5, z: -8.6)
       const meetingGroup = new THREE.Group();
-      meetingGroup.position.set(9.0, 0, -5.8);
-      roomLightMeeting.position.set(9.0, 4.2, -5.8);
-
-      const confTop = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 1.65), woodMat);
+      meetingGroup.position.set(0.5, 0, -8.6);
+      roomLightMeeting.position.set(0.5, 4.2, -8.6);
+      const confTop = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.08, 1.65), woodMat);
       confTop.position.y = 0.76;
       confTop.castShadow = true;
       confTop.receiveShadow = true;
       meetingGroup.add(confTop);
-
       [-1.7, 1.7].forEach((lx) => {
         const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.74, 1.0), darkMetalMat);
         leg.position.set(lx, 0.37, 0);
-        leg.castShadow = true;
         meetingGroup.add(leg);
       });
-
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 16), darkMetalMat);
-      hub.position.y = 0.82;
-      meetingGroup.add(hub);
-
-      // 8 Meeting Chairs (CEO at head + 6 along sides)
       [-1.5, 0, 1.5].forEach((cx) => {
         const c1 = createChair(0x334155);
         c1.position.set(cx, 0, -1.1);
         meetingGroup.add(c1);
-
         const c2 = createChair(0x334155);
         c2.position.set(cx, 0, 1.1);
         c2.rotation.y = Math.PI;
         meetingGroup.add(c2);
       });
-      const ceoChair = createChair(0xf59e0b);
-      ceoChair.position.set(2.7, 0, 0);
-      ceoChair.rotation.y = -Math.PI / 2;
-      meetingGroup.add(ceoChair);
-
-      [-1.1, 1.1].forEach((px) => {
-        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.6, 8), darkMetalMat);
-        cord.position.set(px, 3.6, 0);
-        meetingGroup.add(cord);
-        const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.18, 16), darkMetalMat);
-        shade.position.set(px, 2.75, 0);
-        meetingGroup.add(shade);
-      });
-
+      const ceoMeetChair = createChair(0xf59e0b);
+      ceoMeetChair.position.set(2.8, 0, 0);
+      ceoMeetChair.rotation.y = -Math.PI / 2;
+      meetingGroup.add(ceoMeetChair);
       scene.add(meetingGroup);
 
-      // Whiteboard on Back Wall inside Meeting Room
-      const wbGroup = new THREE.Group();
-      wbGroup.position.set(9.0, 2.0, -9.84);
-      const wbFrame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.55, 0.06), darkMetalMat);
-      wbGroup.add(wbFrame);
-      const wbSurface = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.05, 1.4),
-        new THREE.MeshStandardMaterial({ map: makeWhiteboardTexture(), roughness: 0.3 })
-      );
-      wbSurface.position.z = 0.035;
-      wbGroup.add(wbSurface);
-      scene.add(wbGroup);
-
-      registerInteractive(wbGroup, {
-        category: 'Phòng họp CEO / Leader',
-        title: 'Phòng họp điều phối & Bảng Sprint',
-        desc: 'Nơi CEO/Leader họp bàn, phân công nhiệm vụ cho 8 nhân viên và nghiệm thu kết quả.',
-        actionLabel: 'Vào phòng họp CEO',
-        focusPos: { x: 3.4, y: 2.6, z: -0.6 },
-        focusTarget: { x: 7.0, y: 1.2, z: -5.0 },
-        onAction: () => {
-          animateCameraTo({ x: 3.4, y: 2.6, z: -0.6 }, { x: 7.0, y: 1.2, z: -5.0 });
-          return 'Đã di chuyển tới phòng họp CEO.';
-        }
-      });
-
-      // --- 3. Lounge Area (Bottom-Right Quadrant) ---
-      const loungeGroup = new THREE.Group();
-      loungeGroup.position.set(8.2, 0, 5.2);
-
-      const rug = new THREE.Mesh(
-        new THREE.BoxGeometry(5.2, 0.02, 4.0),
-        new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 })
-      );
-      rug.position.y = 0.01;
-      rug.receiveShadow = true;
-      loungeGroup.add(rug);
-
-      const sofaMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.75 });
-      const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.38, 0.96), sofaMat);
-      sofaBase.position.set(0, 0.24, 1.1);
-      sofaBase.castShadow = true;
-      loungeGroup.add(sofaBase);
-      const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.55, 0.22), sofaMat);
-      sofaBack.position.set(0, 0.62, 1.48);
-      sofaBack.castShadow = true;
-      loungeGroup.add(sofaBack);
-      [-1.2, 1.2].forEach((ax) => {
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.46, 0.96), sofaMat);
-        arm.position.set(ax, 0.45, 1.1);
-        loungeGroup.add(arm);
-      });
-
-      const cTableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.06, 24), woodMat);
-      cTableTop.position.set(0, 0.44, -0.15);
-      cTableTop.castShadow = true;
-      loungeGroup.add(cTableTop);
-      const cTableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.26, 0.42, 16), darkMetalMat);
-      cTableLeg.position.set(0, 0.22, -0.15);
-      loungeGroup.add(cTableLeg);
-
-      const mag = new THREE.Mesh(
-        new THREE.BoxGeometry(0.28, 0.02, 0.36),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
-      );
-      mag.position.set(-0.12, 0.48, -0.12);
-      mag.rotation.y = 0.35;
-      loungeGroup.add(mag);
-
-      const armChair = createChair(0xd97706);
-      armChair.position.set(-1.75, 0, -0.15);
-      armChair.rotation.y = Math.PI / 2.2;
-      loungeGroup.add(armChair);
-
-      scene.add(loungeGroup);
-
-      registerInteractive(loungeGroup, {
-        category: 'Khu vực nghỉ ngơi',
-        title: 'Khu Lounge & Thư giãn',
-        desc: 'Sau khi hoàn thành công việc, nhân viên có thể đứng dậy ra đây ngồi nghỉ hoặc trao đổi thoải mái.',
-        actionLabel: 'Tới khu Lounge',
-        focusPos: { x: 2.6, y: 2.3, z: 1.8 },
-        focusTarget: { x: 6.2, y: 0.7, z: 4.6 },
-        onAction: () => {
-          animateCameraTo({ x: 2.6, y: 2.3, z: 1.8 }, { x: 6.2, y: 0.7, z: 4.6 });
-          return 'Đã chuyển tới khu Lounge.';
-        }
-      });
-
-      // --- 4. Pantry / Coffee Bar (Bottom-Left) ---
-      const pantryGroup = new THREE.Group();
-      pantryGroup.position.set(-10.0, 0, 8.6);
-
-      const counter = new THREE.Mesh(
-        new THREE.BoxGeometry(3.0, 0.92, 0.9),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
-      );
-      counter.position.y = 0.46;
-      counter.castShadow = true;
-      counter.receiveShadow = true;
-      pantryGroup.add(counter);
-
-      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(3.08, 0.06, 0.96), woodMat);
-      counterTop.position.y = 0.94;
-      pantryGroup.add(counterTop);
-
-      const espresso = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 0.44, 0.38),
-        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.25 })
-      );
-      espresso.position.set(-0.5, 1.18, 0);
-      espresso.castShadow = true;
-      pantryGroup.add(espresso);
-
-      [0.35, 0.52].forEach((cx) => {
-        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.11, 14), whiteMat);
-        cup.position.set(cx, 1.02, 0.1);
-        pantryGroup.add(cup);
-      });
-
-      [-0.7, 0.7].forEach((sx) => {
-        const stoolBase = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.18, 0.68, 12), darkMetalMat);
-        stoolBase.position.set(sx, 0.34, -0.8);
-        pantryGroup.add(stoolBase);
-        const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 16), woodMat);
-        stoolSeat.position.set(sx, 0.7, -0.8);
-        pantryGroup.add(stoolSeat);
-      });
-
-      scene.add(pantryGroup);
-
-      registerInteractive(pantryGroup, {
-        category: 'Tiện ích văn phòng',
-        title: 'Quầy Pantry & Pha chế Cà phê',
-        desc: 'Trang bị máy pha espresso tự động, ly sứ và ghế bar để nhân viên thư giãn sau giờ làm.',
-        actionLabel: 'Tới quầy cà phê',
-        focusPos: { x: -4.8, y: 2.2, z: 4.5 },
-        focusTarget: { x: -8.2, y: 1.0, z: 7.2 },
-        onAction: () => {
-          animateCameraTo({ x: -4.8, y: 2.2, z: 4.5 }, { x: -8.2, y: 1.0, z: 7.2 });
-          return 'Đã tới quầy cà phê.';
-        }
-      });
-
-      // --- 5. Potted Plants ---
+      // Plants around the campus
       [
-        { x: -11.0, z: -8.0, s: 1.2 },
-        { x: 1.4, z: -8.1, s: 1.05 },
-        { x: 11.0, z: 7.8, s: 1.25 },
-        { x: -2.0, z: 7.6, s: 1.0 },
-        { x: 1.6, z: 4.2, s: 0.95 }
-      ].forEach((p, idx) => {
+        { x: -15.0, z: -11.0, s: 1.15 },
+        { x: 15.0, z: -11.0, s: 1.15 },
+        { x: 15.0, z: 11.0, s: 1.2 },
+        { x: -15.0, z: 11.0, s: 1.15 },
+        { x: -4.2, z: -2.2, s: 1.0 },
+        { x: 4.2, z: -2.2, s: 1.0 }
+      ].forEach((p) => {
         const plant = createPlant(p.s);
         plant.position.set(p.x, 0, p.z);
         scene.add(plant);
-        if (idx === 0) {
-          registerInteractive(plant, {
-            category: 'Không gian xanh',
-            title: 'Cây xanh thanh lọc không khí',
-            desc: 'Các chậu cây nội thất bố trí quanh văn phòng giúp giảm căng thẳng và tăng sự tập trung.',
-            actionLabel: 'Xem góc cây xanh',
-            focusPos: { x: -9.0, y: 1.9, z: -6.0 },
-            focusTarget: { x: -11.0, y: 0.9, z: -8.0 },
-            onAction: () => {
-              animateCameraTo({ x: -9.0, y: 1.9, z: -6.0 }, { x: -11.0, y: 0.9, z: -8.0 });
-              return 'Đã phóng tới góc cây xanh.';
-            }
-          });
-        }
       });
 
-      // --- 6. Wall Clock (Live ticking!) ---
+      // Wall Clock in Central Hub
       const clockGroup = new THREE.Group();
-      clockGroup.position.set(-3.0, 2.9, -9.85);
+      clockGroup.position.set(11.4, 2.9, -11.85);
       const clockBody = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 24), darkMetalMat);
       clockBody.rotation.x = Math.PI / 2;
       clockGroup.add(clockBody);
@@ -2179,132 +2063,132 @@
 
       const agents = [
         createAgent3D({
-          id: 'leader', isLeader: true, shortName: 'CEO / Leader', fullName: 'CEO / Leader — Phòng họp điều phối',
+          id: 'leader', isLeader: true, shortName: 'CEO / Leader', fullName: 'CEO / Leader — Phòng Quản lý riêng',
           shirtColor: 0x1e293b, hairColor: 0x0f172a, accentColor: 0xf59e0b, accentHex: '#f59e0b',
-          x: 9.0, z: -4.0, rotY: -0.5, seated: false,
-          deskSeat: { x: 11.7, z: -5.8, rotY: -Math.PI / 2 },
-          waypoints: [{ x: 9.0, z: -4.0 }, { x: 6.0, z: -3.5 }, { x: 2.0, z: -1.0 }, { x: 5.5, z: 3.0 }],
-          tasks: ['Phòng họp là nơi CEO phân công công việc cho 7 bộ phận (14 chuyên viên) và QA.']
+          x: 11.4, z: -7.95, rotY: Math.PI, seated: true,
+          deskSeat: { x: 11.4, z: -7.95, rotY: Math.PI },
+          waypoints: [{ x: 11.4, z: -7.95, sitAtRest: true, rotY: Math.PI }, { x: 7.5, z: -3.0 }, { x: 0.5, z: -3.2 }, { x: 2.0, z: -6.8 }],
+          tasks: ['Làm việc tại Phòng Quản lý riêng; sang Phòng họp để phân công công việc cho các phòng.']
         }),
         createAgent3D({
-          id: 'qa', shortName: 'QA', fullName: 'QA — Kiểm thử & Đảm bảo chất lượng',
+          id: 'qa', shortName: 'QA', fullName: 'QA — Phòng Kỹ thuật',
           shirtColor: 0x059669, hairColor: 0x334155, accentColor: 0x34d399, accentHex: '#34d399',
-          x: 1.4, z: 1.5, rotY: -Math.PI / 2, seated: false,
-          deskSeat: { x: -1.6, z: 6.85, rotY: Math.PI },
-          waypoints: [{ x: 1.4, z: 1.5 }, { x: -4.0, z: -3.5 }, { x: -8.5, z: -2.0 }, { x: 7.5, z: -6.9, sitAtRest: true, rotY: 0 }],
-          tasks: ['Đang kiểm thử chức năng, rà soát sai sót và kiểm tra chéo sản phẩm nhóm.']
+          x: -7.0, z: -8.95, rotY: Math.PI, seated: true,
+          deskSeat: { x: -7.0, z: -8.95, rotY: Math.PI },
+          waypoints: [{ x: -6.5, z: -3.2 }, { x: -1.5, z: 0.8 }, { x: -0.45, z: 0.8, sitAtRest: true, rotY: Math.PI / 2 }, { x: 2.0, z: -7.5, sitAtRest: true, rotY: Math.PI }],
+          tasks: ['Kiểm thử tại Phòng Kỹ thuật; nghỉ ngơi tại khu Trung tâm khi hoàn tất.']
         }),
         createAgent3D({
-          id: 'coder1', shortName: 'Coder 1', fullName: 'Coder 1 — Kiến trúc & Giao diện',
+          id: 'coder1', shortName: 'Coder 1', fullName: 'Coder 1 — Phòng Kỹ thuật',
           shirtColor: 0x0284c7, hairColor: 0x0f172a, accentColor: 0x38bdf8, accentHex: '#38bdf8',
-          x: -10.8, z: -5.95, rotY: Math.PI, seated: true,
-          deskSeat: { x: -10.8, z: -5.95, rotY: Math.PI },
-          waypoints: [{ x: -8.5, z: -5.2 }, { x: -8.5, z: 2.0 }, { x: -9.5, z: 7.6, sitAtRest: true, rotY: 0 }, { x: 6.8, z: 4.8, sitAtRest: true, rotY: 0 }],
-          tasks: ['Đang thiết kế khung mã nguồn và giao diện cùng Coder 2.']
+          x: -13.2, z: -8.95, rotY: Math.PI, seated: true,
+          deskSeat: { x: -13.2, z: -8.95, rotY: Math.PI },
+          waypoints: [{ x: -6.8, z: -3.2 }, { x: -2.0, z: 1.4, sitAtRest: true, rotY: 0 }, { x: 0.4, z: 2.1, sitAtRest: true, rotY: Math.PI }],
+          tasks: ['Lập trình tại Phòng Kỹ thuật cùng Coder 2.']
         }),
         createAgent3D({
-          id: 'coder2', shortName: 'Coder 2', fullName: 'Coder 2 — Logic & Tối ưu mã',
+          id: 'coder2', shortName: 'Coder 2', fullName: 'Coder 2 — Phòng Kỹ thuật',
           shirtColor: 0x0369a1, hairColor: 0x334155, accentColor: 0x7dd3fc, accentHex: '#7dd3fc',
-          x: -10.8, z: -2.75, rotY: Math.PI, seated: true,
-          deskSeat: { x: -10.8, z: -2.75, rotY: Math.PI },
-          waypoints: [{ x: -8.5, z: -2.5 }, { x: -3.8, z: -2.0 }, { x: 2.5, z: 2.5 }, { x: 7.8, z: 6.3, sitAtRest: true, rotY: Math.PI }],
-          tasks: ['Đang hoàn thiện logic xử lý và tối ưu hiệu năng cùng Coder 1.']
+          x: -10.0, z: -8.95, rotY: Math.PI, seated: true,
+          deskSeat: { x: -10.0, z: -8.95, rotY: Math.PI },
+          waypoints: [{ x: -6.8, z: -3.2 }, { x: -0.2, z: -1.3 }, { x: 1.4, z: 2.1, sitAtRest: true, rotY: Math.PI }],
+          tasks: ['Hoàn thiện logic và tối ưu mã nguồn tại Phòng Kỹ thuật.']
         }),
         createAgent3D({
-          id: 'researcher1', shortName: 'Researcher 1', fullName: 'Web Researcher 1 — Tài liệu & Xu hướng',
-          shirtColor: 0x7c3aed, hairColor: 0x451a03, accentColor: 0xc084fc, accentHex: '#c084fc',
-          x: -10.8, z: 0.45, rotY: Math.PI, seated: true,
-          deskSeat: { x: -10.8, z: 0.45, rotY: Math.PI },
-          waypoints: [{ x: -8.5, z: 0.5 }, { x: 1.5, z: 1.8 }, { x: 8.6, z: 6.3, sitAtRest: true, rotY: Math.PI }],
-          tasks: ['Đang tìm kiếm tài liệu chuyên sâu cùng Researcher 2.']
-        }),
-        createAgent3D({
-          id: 'researcher2', shortName: 'Researcher 2', fullName: 'Web Researcher 2 — Nguồn & Đối chiếu',
-          shirtColor: 0x6d28d9, hairColor: 0x1e293b, accentColor: 0xd8b4fe, accentHex: '#d8b4fe',
-          x: -10.8, z: 3.65, rotY: Math.PI, seated: true,
-          deskSeat: { x: -10.8, z: 3.65, rotY: Math.PI },
-          waypoints: [{ x: -8.5, z: 3.5 }, { x: -10.7, z: 7.6, sitAtRest: true, rotY: 0 }, { x: 4.0, z: 3.5 }],
-          tasks: ['Đang tổng hợp liên kết tham khảo và xác thực số liệu cùng Researcher 1.']
-        }),
-        createAgent3D({
-          id: 'analyst1', shortName: 'Analyst 1', fullName: 'Data Analyst 1 — Thống kê & KPI',
-          shirtColor: 0x0ea5e9, hairColor: 0x1e293b, accentColor: 0x38bdf8, accentHex: '#38bdf8',
-          x: -10.8, z: 6.85, rotY: Math.PI, seated: true,
-          deskSeat: { x: -10.8, z: 6.85, rotY: Math.PI },
-          waypoints: [{ x: -8.5, z: 6.5 }, { x: 1.8, z: 4.5 }, { x: 6.45, z: 5.05, sitAtRest: true, rotY: Math.PI / 2.2 }],
-          tasks: ['Đang đo lường KPI và xử lý bảng dữ liệu cùng Analyst 2.']
-        }),
-        createAgent3D({
-          id: 'analyst2', shortName: 'Analyst 2', fullName: 'Data Analyst 2 — Mô hình & Dự báo',
-          shirtColor: 0x0284c7, hairColor: 0x451a03, accentColor: 0xbae6fd, accentHex: '#bae6fd',
-          x: -6.2, z: -5.95, rotY: Math.PI, seated: true,
-          deskSeat: { x: -6.2, z: -5.95, rotY: Math.PI },
-          waypoints: [{ x: -3.9, z: -5.5 }, { x: 2.0, z: 0.5 }, { x: 7.5, z: -4.7, sitAtRest: true, rotY: Math.PI }],
-          tasks: ['Đang phân tích xu hướng và đối chiếu kết quả cùng Analyst 1.']
-        }),
-        createAgent3D({
-          id: 'devops1', shortName: 'DevOps 1', fullName: 'DevOps 1 — Kiến trúc & Hệ thống',
+          id: 'devops1', shortName: 'DevOps 1', fullName: 'DevOps 1 — Phòng Kỹ thuật',
           shirtColor: 0x4f46e5, hairColor: 0x0f172a, accentColor: 0x818cf8, accentHex: '#818cf8',
-          x: -6.2, z: -2.75, rotY: Math.PI, seated: true,
-          deskSeat: { x: -6.2, z: -2.75, rotY: Math.PI },
-          waypoints: [{ x: -3.9, z: -2.5 }, { x: 11.2, z: 2.5 }, { x: 9.0, z: -4.7, sitAtRest: true, rotY: Math.PI }],
-          tasks: ['Đang thiết kế kiến trúc hệ thống và tối ưu hiệu năng cùng DevOps 2.']
+          x: -13.2, z: -5.55, rotY: Math.PI, seated: true,
+          deskSeat: { x: -13.2, z: -5.55, rotY: Math.PI },
+          waypoints: [{ x: -6.8, z: -3.2 }, { x: -3.0, z: 1.4, sitAtRest: true, rotY: 0 }, { x: 0.8, z: -1.4 }],
+          tasks: ['Quản trị hệ thống và kiến trúc tại Phòng Kỹ thuật.']
         }),
         createAgent3D({
-          id: 'devops2', shortName: 'DevOps 2', fullName: 'DevOps 2 — Bảo mật & Triển khai',
+          id: 'devops2', shortName: 'DevOps 2', fullName: 'DevOps 2 — Phòng Kỹ thuật',
           shirtColor: 0x4338ca, hairColor: 0x334155, accentColor: 0xa5b4fc, accentHex: '#a5b4fc',
-          x: -6.2, z: 0.45, rotY: Math.PI, seated: true,
-          deskSeat: { x: -6.2, z: 0.45, rotY: Math.PI },
-          waypoints: [{ x: -3.9, z: 0.5 }, { x: 1.5, z: 4.0 }, { x: 10.5, z: -4.7, sitAtRest: true, rotY: Math.PI }],
-          tasks: ['Đang kiểm tra bảo mật và cấu hình triển khai cùng DevOps 1.']
+          x: -10.0, z: -5.55, rotY: Math.PI, seated: true,
+          deskSeat: { x: -10.0, z: -5.55, rotY: Math.PI },
+          waypoints: [{ x: -6.8, z: -3.2 }, { x: 2.95, z: 0.8, sitAtRest: true, rotY: -Math.PI / 2 }, { x: -1.0, z: -1.4 }],
+          tasks: ['Kiểm tra bảo mật và triển khai tại Phòng Kỹ thuật.']
         }),
         createAgent3D({
-          id: 'content1', shortName: 'Content 1', fullName: 'Content Creator 1 — Biên tập nội dung',
+          id: 'researcher1', shortName: 'Researcher 1', fullName: 'Web Researcher 1 — Phòng Dữ liệu',
+          shirtColor: 0x7c3aed, hairColor: 0x451a03, accentColor: 0xc084fc, accentHex: '#c084fc',
+          x: -13.2, z: 6.85, rotY: Math.PI, seated: true,
+          deskSeat: { x: -13.2, z: 6.85, rotY: Math.PI },
+          waypoints: [{ x: -6.8, z: 3.2 }, { x: -2.0, z: 1.4, sitAtRest: true, rotY: 0 }, { x: 0.5, z: -1.4 }],
+          tasks: ['Nghiên cứu tài liệu tại Phòng Dữ liệu.']
+        }),
+        createAgent3D({
+          id: 'researcher2', shortName: 'Researcher 2', fullName: 'Web Researcher 2 — Phòng Dữ liệu',
+          shirtColor: 0x6d28d9, hairColor: 0x1e293b, accentColor: 0xd8b4fe, accentHex: '#d8b4fe',
+          x: -10.0, z: 6.85, rotY: Math.PI, seated: true,
+          deskSeat: { x: -10.0, z: 6.85, rotY: Math.PI },
+          waypoints: [{ x: -6.8, z: 3.2 }, { x: 2.1, z: 2.1, sitAtRest: true, rotY: Math.PI }, { x: -1.2, z: 0.2 }],
+          tasks: ['Đối chiếu nguồn và liên kết tại Phòng Dữ liệu.']
+        }),
+        createAgent3D({
+          id: 'analyst1', shortName: 'Analyst 1', fullName: 'Data Analyst 1 — Phòng Dữ liệu',
+          shirtColor: 0x0ea5e9, hairColor: 0x1e293b, accentColor: 0x38bdf8, accentHex: '#38bdf8',
+          x: -13.2, z: 10.45, rotY: Math.PI, seated: true,
+          deskSeat: { x: -13.2, z: 10.45, rotY: Math.PI },
+          waypoints: [{ x: -6.8, z: 3.2 }, { x: -0.45, z: 0.8, sitAtRest: true, rotY: Math.PI / 2 }, { x: 1.2, z: -1.5 }],
+          tasks: ['Phân tích số liệu KPI tại Phòng Dữ liệu.']
+        }),
+        createAgent3D({
+          id: 'analyst2', shortName: 'Analyst 2', fullName: 'Data Analyst 2 — Phòng Dữ liệu',
+          shirtColor: 0x0284c7, hairColor: 0x451a03, accentColor: 0xbae6fd, accentHex: '#bae6fd',
+          x: -10.0, z: 10.45, rotY: Math.PI, seated: true,
+          deskSeat: { x: -10.0, z: 10.45, rotY: Math.PI },
+          waypoints: [{ x: -6.8, z: 3.2 }, { x: -3.0, z: 1.4, sitAtRest: true, rotY: 0 }, { x: 2.95, z: 1.5, sitAtRest: true, rotY: -Math.PI / 2 }],
+          tasks: ['Lập mô hình dữ liệu tại Phòng Dữ liệu.']
+        }),
+        createAgent3D({
+          id: 'content1', shortName: 'Content 1', fullName: 'Content Creator 1 — Phòng Sáng tạo',
           shirtColor: 0xdb2777, hairColor: 0x3f2e21, accentColor: 0xf472b6, accentHex: '#f472b6',
-          x: -6.2, z: 3.65, rotY: Math.PI, seated: true,
-          deskSeat: { x: -6.2, z: 3.65, rotY: Math.PI },
-          waypoints: [{ x: -3.9, z: 3.6 }, { x: 3.2, z: 3.0 }, { x: 9.2, z: 6.3, sitAtRest: true, rotY: Math.PI }],
-          tasks: ['Đang viết nội dung chính và tài liệu hướng dẫn cùng Content 2.']
+          x: 8.0, z: 6.85, rotY: Math.PI, seated: true,
+          deskSeat: { x: 8.0, z: 6.85, rotY: Math.PI },
+          waypoints: [{ x: 6.8, z: 3.2 }, { x: 0.4, z: 2.1, sitAtRest: true, rotY: Math.PI }, { x: -0.5, z: -1.4 }],
+          tasks: ['Biên tập nội dung tại Phòng Sáng tạo.']
         }),
         createAgent3D({
-          id: 'content2', shortName: 'Content 2', fullName: 'Content Creator 2 — Kịch bản & Prompt AI',
+          id: 'content2', shortName: 'Content 2', fullName: 'Content Creator 2 — Phòng Sáng tạo',
           shirtColor: 0xbe185d, hairColor: 0x0f172a, accentColor: 0xf9a8d4, accentHex: '#f9a8d4',
-          x: -6.2, z: 6.85, rotY: Math.PI, seated: true,
-          deskSeat: { x: -6.2, z: 6.85, rotY: Math.PI },
-          waypoints: [{ x: -3.9, z: 6.6 }, { x: -9.3, z: 7.6, sitAtRest: true, rotY: 0 }, { x: 4.8, z: 1.8 }],
-          tasks: ['Đang sáng tạo kịch bản và tối ưu Prompt AI cùng Content 1.']
+          x: 11.4, z: 6.85, rotY: Math.PI, seated: true,
+          deskSeat: { x: 11.4, z: 6.85, rotY: Math.PI },
+          waypoints: [{ x: 6.8, z: 3.2 }, { x: -2.0, z: 1.4, sitAtRest: true, rotY: 0 }, { x: 1.5, z: -1.4 }],
+          tasks: ['Sáng tạo kịch bản và Prompt AI tại Phòng Sáng tạo.']
         }),
         createAgent3D({
-          id: 'uiux1', shortName: 'UI/UX 1', fullName: 'UI/UX Designer 1 — Bố cục & Wireframe',
+          id: 'uiux1', shortName: 'UI/UX 1', fullName: 'UI/UX Designer 1 — Phòng Sáng tạo',
           shirtColor: 0xd97706, hairColor: 0x78350f, accentColor: 0xfbbf24, accentHex: '#fbbf24',
-          x: 4.5, z: 3.8, rotY: -Math.PI / 3, seated: false,
-          deskSeat: { x: -1.6, z: -5.95, rotY: Math.PI },
-          waypoints: [{ x: 4.5, z: 3.8 }, { x: 1.0, z: -1.5 }, { x: 7.0, z: 6.3, sitAtRest: true, rotY: Math.PI }],
-          tasks: ['Đang thiết kế bố cục giao diện cùng UI/UX 2.']
+          x: 8.0, z: 10.45, rotY: Math.PI, seated: true,
+          deskSeat: { x: 8.0, z: 10.45, rotY: Math.PI },
+          waypoints: [{ x: 6.8, z: 3.2 }, { x: 2.95, z: 0.1, sitAtRest: true, rotY: -Math.PI / 2 }, { x: -0.2, z: -1.3 }],
+          tasks: ['Thiết kế bố cục UI tại Phòng Sáng tạo.']
         }),
         createAgent3D({
-          id: 'uiux2', shortName: 'UI/UX 2', fullName: 'UI/UX Designer 2 — Màu sắc & Trải nghiệm',
+          id: 'uiux2', shortName: 'UI/UX 2', fullName: 'UI/UX Designer 2 — Phòng Sáng tạo',
           shirtColor: 0xb45309, hairColor: 0x1e293b, accentColor: 0xfde047, accentHex: '#fde047',
-          x: 10.5, z: 3.2, rotY: -Math.PI / 2, seated: false,
-          deskSeat: { x: -1.6, z: -2.75, rotY: Math.PI },
-          waypoints: [{ x: 10.5, z: 3.2 }, { x: 2.5, z: 1.5 }, { x: 10.5, z: -6.9, sitAtRest: true, rotY: 0 }],
-          tasks: ['Đang tinh chỉnh bảng màu CSS và trải nghiệm người dùng cùng UI/UX 1.']
+          x: 11.4, z: 10.45, rotY: Math.PI, seated: true,
+          deskSeat: { x: 11.4, z: 10.45, rotY: Math.PI },
+          waypoints: [{ x: 6.8, z: 3.2 }, { x: 1.4, z: 2.1, sitAtRest: true, rotY: Math.PI }, { x: -1.5, z: 0.8 }],
+          tasks: ['Hoàn thiện màu sắc và trải nghiệm tại Phòng Sáng tạo.']
         }),
         createAgent3D({
-          id: 'marketing1', shortName: 'Marketing 1', fullName: 'Marketing 1 — Chiến lược & Định vị',
+          id: 'marketing1', shortName: 'Marketing 1', fullName: 'Marketing 1 — Phòng Sáng tạo',
           shirtColor: 0xe11d48, hairColor: 0x451a03, accentColor: 0xfb7185, accentHex: '#fb7185',
-          x: 9.8, z: 2.0, rotY: -Math.PI / 2, seated: false,
-          deskSeat: { x: -1.6, z: 0.45, rotY: Math.PI },
-          waypoints: [{ x: 9.8, z: 2.0 }, { x: 5.0, z: 2.2 }, { x: 9.0, z: -6.9, sitAtRest: true, rotY: 0 }],
-          tasks: ['Đang xây dựng chiến lược định vị sản phẩm cùng Marketing 2.']
+          x: 14.2, z: 6.85, rotY: Math.PI, seated: true,
+          deskSeat: { x: 14.2, z: 6.85, rotY: Math.PI },
+          waypoints: [{ x: 6.8, z: 3.2 }, { x: -3.0, z: 1.4, sitAtRest: true, rotY: 0 }, { x: 0.6, z: -1.4 }],
+          tasks: ['Lập chiến lược sản phẩm tại Phòng Sáng tạo.']
         }),
         createAgent3D({
-          id: 'marketing2', shortName: 'Marketing 2', fullName: 'Marketing 2 — Kênh truyền thông',
+          id: 'marketing2', shortName: 'Marketing 2', fullName: 'Marketing 2 — Phòng Sáng tạo',
           shirtColor: 0xbe123c, hairColor: 0x0f172a, accentColor: 0xfda4af, accentHex: '#fda4af',
-          x: 3.4, z: 2.6, rotY: 0.4, seated: false,
-          deskSeat: { x: -1.6, z: 3.65, rotY: Math.PI },
-          waypoints: [{ x: 3.4, z: 2.6 }, { x: 11.4, z: 5.5 }, { x: -10.5, z: 7.6, sitAtRest: true, rotY: 0 }],
-          tasks: ['Đang lập kế hoạch kênh truyền thông cùng Marketing 1.']
+          x: 14.2, z: 10.45, rotY: Math.PI, seated: true,
+          deskSeat: { x: 14.2, z: 10.45, rotY: Math.PI },
+          waypoints: [{ x: 6.8, z: 3.2 }, { x: 2.1, z: 2.1, sitAtRest: true, rotY: Math.PI }, { x: -1.0, z: -1.4 }],
+          tasks: ['Lập kế hoạch truyền thông tại Phòng Sáng tạo.']
         })
       ];
 
@@ -3068,8 +2952,8 @@
         try {
           workflowStatusEl.textContent = apiKey ? 'AI Thật: CEO họp giao việc' : 'Mô phỏng: CEO họp giao việc';
           setAgentRing('leader', 0xf59e0b, 0.95);
-          leader.overrideTarget = { x: 9.0, z: -4.0 };
-          leader.overrideSeatedRotY = Math.PI;
+          leader.overrideTarget = { x: 3.3, z: -8.6 };
+          leader.overrideSeatedRotY = -Math.PI / 2;
           appendLog('👔 CEO / Leader', 'Đang tập hợp tại Phòng họp kính để phân công công việc cho 7 bộ phận (mỗi bộ phận 2 nhân viên) và QA...', 'leader');
 
           const isPromptOrContentTask = /tạo ảnh|vẽ ảnh|bức ảnh|prompt|viết bài|content|kịch bản|marketing/i.test(userGoal) && !/html|trang web|website|code|index|lập trình/i.test(userGoal);
@@ -3646,31 +3530,39 @@
         desiredTarget: new THREE.Vector3(0, 1.1, 0),
         desiredSpherical: new THREE.Spherical(15.5, Math.PI / 3.1, Math.PI / 5),
         minRadius: 2.6,
-        maxRadius: 38,
+        maxRadius: 46,
         minPhi: 0.18,
         maxPhi: Math.PI / 2 - 0.05
       };
 
       const presets = {
         overview: {
-          pos: { x: 17.0, y: 14.0, z: 18.0 },
+          pos: { x: 20.0, y: 16.5, z: 21.0 },
           target: { x: 0, y: 1.0, z: 0 }
         },
-        workspace: {
-          pos: { x: -5.8, y: 3.4, z: 7.5 },
-          target: { x: -5.8, y: 1.0, z: -1.0 }
+        center: {
+          pos: { x: 0.0, y: 4.5, z: 8.2 },
+          target: { x: 0.0, y: 0.8, z: 0.0 }
+        },
+        ceo: {
+          pos: { x: 7.5, y: 3.2, z: -3.2 },
+          target: { x: 11.4, y: 1.0, z: -8.6 }
         },
         meeting: {
-          pos: { x: 4.8, y: 3.1, z: -0.6 },
-          target: { x: 9.0, y: 1.1, z: -5.8 }
+          pos: { x: 0.5, y: 3.4, z: -2.8 },
+          target: { x: 0.5, y: 1.1, z: -8.6 }
         },
-        lounge: {
-          pos: { x: 2.2, y: 2.4, z: 1.8 },
-          target: { x: 8.2, y: 0.7, z: 5.2 }
+        tech: {
+          pos: { x: -5.2, y: 4.2, z: -2.2 },
+          target: { x: -10.8, y: 1.0, z: -8.0 }
         },
-        pantry: {
-          pos: { x: -4.6, y: 2.4, z: 4.2 },
-          target: { x: -10.0, y: 1.0, z: 8.6 }
+        data: {
+          pos: { x: -5.2, y: 4.2, z: 2.5 },
+          target: { x: -11.5, y: 1.0, z: 8.0 }
+        },
+        creative: {
+          pos: { x: 5.2, y: 4.2, z: 2.5 },
+          target: { x: 11.2, y: 1.0, z: 8.0 }
         }
       };
 
@@ -3811,8 +3703,8 @@
       }
 
       function clampTarget() {
-        camState.desiredTarget.x = THREE.MathUtils.clamp(camState.desiredTarget.x, -12.8, 12.8);
-        camState.desiredTarget.z = THREE.MathUtils.clamp(camState.desiredTarget.z, -9.2, 9.2);
+        camState.desiredTarget.x = THREE.MathUtils.clamp(camState.desiredTarget.x, -15.0, 15.0);
+        camState.desiredTarget.z = THREE.MathUtils.clamp(camState.desiredTarget.z, -11.0, 11.0);
         camState.desiredTarget.y = THREE.MathUtils.clamp(camState.desiredTarget.y, 0.4, 2.8);
       }
 

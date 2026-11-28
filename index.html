@@ -2707,6 +2707,33 @@
       }
 
       async function tryGenerateImageWithGemini(apiKey, prompt) {
+        let lastErr = '';
+        // 1. Try Imagen 3 predict endpoint
+        try {
+          const imUrl = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=' + encodeURIComponent(apiKey);
+          const ir = await fetch(imUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1 } })
+          });
+          if (ir.ok) {
+            const idata = await ir.json();
+            const b64 = idata.predictions && idata.predictions[0] && idata.predictions[0].bytesBase64Encoded;
+            if (b64) {
+              const bin = atob(b64);
+              const arr = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              return { blob: new Blob([arr], { type: 'image/png' }), error: '' };
+            }
+          } else {
+            const ej = await ir.json().catch(() => null);
+            lastErr = 'Imagen 3: HTTP ' + ir.status + (ej && ej.error ? ' - ' + ej.error.message : '');
+          }
+        } catch (e) {
+          lastErr = e.message;
+        }
+
+        // 2. Try Gemini native image generation models
         const imgModels = ['gemini-2.5-flash-image', 'gemini-2.0-flash-exp-image-generation'];
         for (const mdl of imgModels) {
           try {
@@ -2719,7 +2746,11 @@
                 generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
               })
             });
-            if (!r.ok) continue;
+            if (!r.ok) {
+              const ej = await r.json().catch(() => null);
+              lastErr = mdl + ': HTTP ' + r.status + (ej && ej.error ? ' - ' + ej.error.message : '');
+              continue;
+            }
             const d = await r.json();
             const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
             const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
@@ -2727,11 +2758,13 @@
               const bin = atob(imgPart.inlineData.data);
               const arr = new Uint8Array(bin.length);
               for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-              return new Blob([arr], { type: imgPart.inlineData.mimeType || 'image/png' });
+              return { blob: new Blob([arr], { type: imgPart.inlineData.mimeType || 'image/png' }), error: '' };
             }
-          } catch (e) {}
+          } catch (e) {
+            lastErr = e.message;
+          }
         }
-        return null;
+        return { blob: null, error: lastErr || 'API Key chưa hỗ trợ tạo ảnh.' };
       }
 
       function triggerBlobDownload(blob, filename) {
@@ -3059,12 +3092,18 @@
             await sleep(300);
             let generatedImageBlob = null;
             if (isImageTask) {
-              generatedImageBlob = await tryGenerateImageWithGemini(apiKey, userGoal);
+              const imgResult = await tryGenerateImageWithGemini(apiKey, userGoal);
+              generatedImageBlob = imgResult.blob;
+              if (!generatedImageBlob && imgResult.error) {
+                appendLog('🎨 Painter', 'Không gọi được model tạo ảnh thật trên API Key này (' + imgResult.error + '). Painter chuyển sang xuất bản thiết kế & Prompt chuẩn thay vì vẽ SVG thô.', 'leader');
+              }
             }
             const painterSys = isImageTask && !generatedImageBlob
-              ? 'Bạn là Painter. Hãy vẽ một bức tranh minh họa SVG nghệ thuật, chi tiết, màu sắc đẹp đúng theo yêu cầu của người dùng, đặt trọn vẹn trong khối ```svg ... ``` (kích thước viewBox="0 0 800 500").'
+              ? 'Bạn là Painter chuyên nghiệp. Vì API Key hiện tại chưa bật model tạo ảnh (Imagen/Image-Gen), KHÔNG vẽ SVG thô; thay vào đó hãy viết bản mô tả bố cục ánh sáng, bảng màu và Prompt tiếng Anh + tiếng Việt chi tiết để tạo bức ảnh đẹp nhất.'
               : 'Bạn là Painter. Trả lời ngắn gọn 2 câu bằng tiếng Việt về ý tưởng hình ảnh và đồ họa.';
-            const paintRes = await callGemini(apiKey, painterSys, isImageTask ? userGoal : assignments.painter, roleModels.painter, activeAttachments);
+            const paintRes = generatedImageBlob
+              ? 'Đã tạo thành công tệp hình ảnh PNG bằng model tạo ảnh AI.'
+              : await callGemini(apiKey, painterSys, isImageTask ? userGoal : assignments.painter, roleModels.painter, activeAttachments);
             await sleep(300);
             const contRes = await callGemini(apiKey, 'Bạn là Content Creator. Trả lời ngắn gọn 2 câu bằng tiếng Việt về nội dung và thông điệp chính.', assignments.content, roleModels.content, activeAttachments);
             await sleep(300);

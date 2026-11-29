@@ -3193,7 +3193,22 @@
           workflowStatusEl.textContent = 'Đã nộp gói .zip';
           switchCmdTab('report');
         } catch (err) {
-          btnSpeakReport.textContent = '🗣️ Đọc tóm tắt';
+          appendLog('⚠️ Hệ thống', 'Không thể gọi API (' + err.message + '). Vui lòng kiểm tra lại API Key hoặc để trống key để chạy mô phỏng.', 'leader');
+          workflowStatusEl.textContent = 'Lỗi API';
+        } finally {
+          agents.forEach((ag) => {
+            ag.overrideTarget = null;
+            ag.overrideSeatedRotY = null;
+            setAgentRing(ag.id, ag.cfg.accentColor, 0.35);
+            if (!ag.cfg.isLeader && ag.waypoints.length > 0) {
+              ag.isSeatedNow = false;
+              ag.applyPose(false);
+              ag.pauseTimer = 0;
+            }
+          });
+          isWorkflowRunning = false;
+          btnRunWorkflow.disabled = false;
+          btnRunWorkflow.textContent = '▶ Giao việc cho Leader';
         }
       });
 

@@ -1624,6 +1624,169 @@
         }
       });
 
+      // --- GIANT 3D COMMAND CENTER JUMBOTRON SCREEN (Behind the Office, facing viewer) ---
+      const jumboCanvas = document.createElement('canvas');
+      jumboCanvas.width = 1280;
+      jumboCanvas.height = 560;
+      const jctx = jumboCanvas.getContext('2d');
+      const jumboTex = new THREE.CanvasTexture(jumboCanvas);
+      jumboTex.encoding = THREE.sRGBEncoding;
+
+      const jumboState = {
+        modeLabel: 'SẴN SÀNG',
+        modeColor: '#00f5ff',
+        taskTitle: 'Chờ lệnh từ CEO / Sếp...',
+        depts: [
+          { id: 'leader', name: 'CEO / Leader', color: '#f59e0b', progress: 0, status: 'Sẵn sàng' },
+          { id: 'coder', name: 'Coder (x2)', color: '#38bdf8', progress: 0, status: 'Nghỉ ngơi' },
+          { id: 'researcher', name: 'Web Researcher (x2)', color: '#c084fc', progress: 0, status: 'Nghỉ ngơi' },
+          { id: 'content', name: 'Content Creator (x2)', color: '#f472b6', progress: 0, status: 'Nghỉ ngơi' },
+          { id: 'analyst', name: 'Data Analyst (x2)', color: '#7dd3fc', progress: 0, status: 'Nghỉ ngơi' },
+          { id: 'uiux', name: 'UI/UX Designer (x2)', color: '#fbbf24', progress: 0, status: 'Nghỉ ngơi' },
+          { id: 'devops', name: 'DevOps (x2)', color: '#818cf8', progress: 0, status: 'Nghỉ ngơi' },
+          { id: 'marketing', name: 'Marketing (x2)', color: '#fb7185', progress: 0, status: 'Nghỉ ngơi' },
+          { id: 'qa', name: 'QA Inspector', color: '#34d399', progress: 0, status: 'Nghỉ ngơi' }
+        ],
+        logs: [
+          { who: 'SYSTEM', msg: 'Cyber AI Studio 2 tầng đã khởi động thành công.', color: '#00f5ff' },
+          { who: 'CEO', msg: 'Bấm "Giao việc" để theo dõi tiến trình trực tiếp tại đây.', color: '#f59e0b' }
+        ]
+      };
+
+      function renderJumbotron() {
+        jctx.fillStyle = '#070b14';
+        jctx.fillRect(0, 0, 1280, 560);
+
+        // Top Header Bar
+        jctx.fillStyle = '#0f172a';
+        jctx.fillRect(0, 0, 1280, 68);
+        jctx.fillStyle = '#f43f5e';
+        jctx.fillRect(24, 22, 14, 24);
+        jctx.fillStyle = '#f8fafc';
+        jctx.font = 'bold 26px Inter, sans-serif';
+        jctx.fillText('AI COMMAND CENTER // LIVE TELEMETRY', 52, 43);
+
+        jctx.fillStyle = '#38bdf8';
+        jctx.font = 'bold 20px Inter, sans-serif';
+        const shortTask = jumboState.taskTitle.length > 44 ? jumboState.taskTitle.slice(0, 41) + '...' : jumboState.taskTitle;
+        jctx.fillText(shortTask, 640, 42);
+
+        // Status pill top-right (supports all states + dynamic color)
+        const pillCol = jumboState.modeColor || '#00f5ff';
+        jctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        jctx.fillRect(1054, 16, 206, 36);
+        jctx.strokeStyle = pillCol;
+        jctx.lineWidth = 2;
+        jctx.strokeRect(1054, 16, 206, 36);
+        jctx.fillStyle = pillCol;
+        jctx.font = 'bold 15px Inter, sans-serif';
+        jctx.fillText(jumboState.modeLabel.slice(0, 18), 1068, 40);
+
+        // Divider line
+        jctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        jctx.lineWidth = 2;
+        jctx.beginPath();
+        jctx.moveTo(640, 84);
+        jctx.lineTo(640, 540);
+        jctx.stroke();
+
+        // Left Column: Department Progress Bars
+        jctx.fillStyle = '#94a3b8';
+        jctx.font = 'bold 16px Inter, sans-serif';
+        jctx.fillText('TIẾN ĐỘ CÁC BỘ PHẬN (16 AI AGENTS)', 28, 102);
+
+        jumboState.depts.forEach((d, idx) => {
+          const y = 120 + idx * 46;
+          jctx.fillStyle = d.color;
+          jctx.fillRect(28, y + 6, 8, 22);
+          jctx.fillStyle = '#f8fafc';
+          jctx.font = 'bold 17px Inter, sans-serif';
+          jctx.fillText(d.name, 46, y + 23);
+
+          // Progress bar track
+          jctx.fillStyle = 'rgba(255,255,255,0.08)';
+          jctx.fillRect(250, y + 8, 220, 18);
+          jctx.fillStyle = d.color;
+          jctx.fillRect(250, y + 8, Math.max(0, Math.min(1, d.progress)) * 220, 18);
+
+          jctx.fillStyle = '#cbd5e1';
+          jctx.font = '15px Inter, sans-serif';
+          jctx.fillText(d.status, 484, y + 23);
+        });
+
+        // Right Column: Live Activity Feed
+        jctx.fillStyle = '#94a3b8';
+        jctx.font = 'bold 16px Inter, sans-serif';
+        jctx.fillText('NHẬT KÝ HOẠT ĐỘNG & KIỂM TRA CHÉO', 666, 102);
+
+        const recentLogs = jumboState.logs.slice(-9);
+        recentLogs.forEach((lg, idx) => {
+          const y = 126 + idx * 46;
+          jctx.fillStyle = 'rgba(255,255,255,0.04)';
+          jctx.fillRect(666, y, 586, 38);
+          jctx.fillStyle = lg.color || '#38bdf8';
+          jctx.font = 'bold 14px Inter, sans-serif';
+          jctx.fillText(lg.who.slice(0, 16), 678, y + 24);
+
+          jctx.fillStyle = '#e2e8f0';
+          jctx.font = '14px Inter, sans-serif';
+          const cleanMsg = String(lg.msg || '').replace(/\s+/g, ' ');
+          jctx.fillText(cleanMsg.length > 56 ? cleanMsg.slice(0, 53) + '...' : cleanMsg, 815, y + 24);
+        });
+
+        jumboTex.needsUpdate = true;
+      }
+
+      const jumboGroup = new THREE.Group();
+      jumboGroup.position.set(0, 14.5, -13.2);
+      jumboGroup.rotation.x = 0.14;
+
+      const jumboFrame = new THREE.Mesh(new THREE.BoxGeometry(29.4, 13.0, 0.35), darkMetalMat);
+      jumboGroup.add(jumboFrame);
+
+      // Glowing Pink/Cyan Neon Border around the giant screen
+      const jumboBorderTop = new THREE.Mesh(new THREE.BoxGeometry(29.6, 0.16, 0.42), neonPinkMat);
+      jumboBorderTop.position.y = 6.52;
+      jumboGroup.add(jumboBorderTop);
+      const jumboBorderBot = new THREE.Mesh(new THREE.BoxGeometry(29.6, 0.16, 0.42), neonPinkMat);
+      jumboBorderBot.position.y = -6.52;
+      jumboGroup.add(jumboBorderBot);
+      const jumboBorderL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 13.0, 0.42), neonPinkMat);
+      jumboBorderL.position.x = -14.72;
+      jumboGroup.add(jumboBorderL);
+      const jumboBorderR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 13.0, 0.42), neonPinkMat);
+      jumboBorderR.position.x = 14.72;
+      jumboGroup.add(jumboBorderR);
+
+      // Support pillars holding the giant screen behind the office
+      [-11, 11].forEach((sx) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.6, 15.0, 0.6), darkMetalMat);
+        leg.position.set(sx, -7.2, -0.3);
+        jumboGroup.add(leg);
+      });
+
+      const jumboScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(28.4, 12.2),
+        new THREE.MeshBasicMaterial({ map: jumboTex })
+      );
+      jumboScreen.position.z = 0.2;
+      jumboGroup.add(jumboScreen);
+      scene.add(jumboGroup);
+      renderJumbotron();
+
+      registerInteractive(jumboGroup, {
+        category: 'Trung tâm Điều hành',
+        title: 'Màn hình Giám sát Tiến trình 3D',
+        desc: 'Hiển thị trực tiếp tiến độ của 16 AI Agent và nhật ký kiểm tra chéo theo thời gian thực.',
+        actionLabel: 'Mở bảng Giao việc & Báo cáo',
+        focusPos: { x: 0, y: 15.0, z: 10.0 },
+        focusTarget: { x: 0, y: 13.5, z: -13.0 },
+        onAction: () => {
+          document.getElementById('cmd-drawer').classList.remove('hidden');
+          return 'Đang mở Trung tâm Điều phối Agent.';
+        }
+      });
+
       // --- PRIVATE CENTRAL RELAXATION ROOM FURNITURE ---
       const centralRug = new THREE.Mesh(
         new THREE.BoxGeometry(8.6, 0.02, 6.4),
@@ -2365,7 +2528,19 @@
         setTimeout(() => { btn.textContent = '📋 Sao chép báo cáo'; }, 1800);
       });
 
+      function setJumboDept(id, progress, status) {
+        if (typeof jumboState === 'undefined') return;
+        const d = jumboState.depts.find((x) => x.id === id);
+        if (d) {
+          d.progress = progress;
+          d.status = status;
+          renderJumbotron();
+        }
+      }
+
+      let currentSessionLogs = [];
       function appendLog(speaker, text, typeClass) {
+        currentSessionLogs.push({ speaker, text, typeClass: typeClass || '' });
         const item = document.createElement('div');
         item.className = 'log-item ' + (typeClass || '');
         const meta = document.createElement('div');
@@ -2377,6 +2552,13 @@
         item.appendChild(body);
         workflowLogEl.appendChild(item);
         workflowLogEl.scrollTop = workflowLogEl.scrollHeight;
+
+        if (typeof jumboState !== 'undefined') {
+          const col = typeClass === 'leader' ? '#f59e0b' : typeClass === 'cross' ? '#c084fc' : typeClass === 'done' ? '#4ade80' : '#38bdf8';
+          jumboState.logs.push({ who: speaker.replace(/[^\w\sÀ-ỹ/()]/gi, '').trim() || speaker, msg: text, color: col });
+          if (jumboState.logs.length > 20) jumboState.logs.shift();
+          renderJumbotron();
+        }
       }
 
       function sleep(ms) {
@@ -3152,7 +3334,18 @@
             currentSessionId = sess.id;
             taskPromptEl.value = sess.rawPrompt || sess.goal;
             finalReportBox.textContent = sess.finalReport;
+            if (Array.isArray(sess.logs) && sess.logs.length) {
+              workflowLogEl.innerHTML = '';
+              currentSessionLogs = [];
+              jumboState.logs = [];
+              sess.logs.forEach((lg) => appendLog(lg.speaker, lg.text, lg.typeClass));
+            }
             updateApprovalBadge(sess.status);
+            jumboState.taskTitle = sess.goal;
+            jumboState.modeLabel = sess.status === 'approved' ? 'ĐÃ PHÊ DUYỆT ✓' : sess.status === 'revised' ? 'SỬA THEO GÓP Ý' : 'CHỜ PHÊ DUYỆT';
+            jumboState.modeColor = sess.status === 'approved' ? '#22c55e' : sess.status === 'revised' ? '#a855f7' : '#f59e0b';
+            jumboState.depts.forEach((d) => { d.progress = 1.0; d.status = 'Hoàn tất ✓'; });
+            renderJumbotron();
             approvalControlsEl.style.display = 'flex';
             await generateDeliverableBundle(sess.goal, sess.outputs, sess.crossNotes, sess.finalReport);
             workflowStatusEl.textContent = 'Đã mở lại phiên cũ';
@@ -3182,6 +3375,9 @@
         updateApprovalBadge('approved');
         appendLog('✅ Sếp (Bạn)', 'Đã PHÊ DUYỆT báo cáo và hoàn tất nghiệm thu phiên làm việc này!', 'done');
         workflowStatusEl.textContent = 'Đã phê duyệt';
+        jumboState.modeLabel = 'ĐÃ PHÊ DUYỆT ✓';
+        jumboState.modeColor = '#22c55e';
+        renderJumbotron();
       });
 
       document.getElementById('btn-approve-feedback').addEventListener('click', () => {
@@ -3191,6 +3387,9 @@
         sess.status = 'revised';
         persistHistory();
         updateApprovalBadge('revised');
+        jumboState.modeLabel = 'SỬA THEO GÓP Ý';
+        jumboState.modeColor = '#a855f7';
+        renderJumbotron();
 
         const extraNote = ceoFeedbackNoteEl.value.trim();
         const prevCode = (sess.outputs && sess.outputs.coder) ? sess.outputs.coder.slice(0, 12000) : '';
@@ -3232,6 +3431,7 @@ ${prevCode}` : '');
         btnRunWorkflow.disabled = true;
         btnRunWorkflow.textContent = '⏳ Đang điều phối...';
         workflowLogEl.innerHTML = '';
+        currentSessionLogs = [];
         switchCmdTab('log');
 
         const leader = getAgent('leader');
@@ -3248,6 +3448,11 @@ ${prevCode}` : '');
 
         try {
           workflowStatusEl.textContent = apiKey ? 'AI Thật: CEO họp giao việc' : 'Mô phỏng: CEO họp giao việc';
+          jumboState.modeLabel = apiKey ? 'AI THẬT LIVE' : 'MÔ PHỎNG';
+          jumboState.modeColor = '#38bdf8';
+          jumboState.taskTitle = userGoal;
+          jumboState.depts.forEach((d) => { d.progress = 0.08; d.status = 'Chờ lệnh'; });
+          setJumboDept('leader', 0.35, 'Đang chia việc');
           setAgentRing('leader', 0xf59e0b, 0.95);
           leader.overrideTarget = { x: 3.1, z: -8.6 };
           leader.overrideSeatedRotY = -Math.PI / 2;
@@ -3315,6 +3520,11 @@ ${prevCode}` : '');
           workflowStatusEl.textContent = 'Các cặp nhân viên về bàn làm việc';
           Object.keys(deptPairs).forEach((dept) => {
             const active = !/không cần tham gia/i.test(assignments[dept] || '');
+            setJumboDept(dept, active ? 0.55 : 1.0, active ? 'Đang làm việc' : 'Không cần');
+          });
+          setJumboDept('qa', 0.45, 'Chuẩn bị test');
+          Object.keys(deptPairs).forEach((dept) => {
+            const active = !/không cần tham gia/i.test(assignments[dept] || '');
             deptPairs[dept].forEach((ag) => {
               if (!ag) return;
               setAgentRing(ag.id, 0x38bdf8, active ? 0.85 : 0.2);
@@ -3351,10 +3561,23 @@ ${prevCode}` : '');
             }
             async function runPair(roleKey, roleTitle, sysPrompt1, sysPrompt2, taskText) {
               if (!taskText || /không cần tham gia/i.test(taskText)) {
+                setJumboDept(roleKey, 1.0, 'Không cần');
                 return 'Không cần tham gia tác vụ này.';
               }
+              const pair = deptPairs[roleKey] || [];
+              setJumboDept(roleKey, 0.25, `${roleTitle} 1 đang làm`);
+              appendLog(`⏳ ${roleTitle} 1`, `Bắt đầu xử lý: ${taskText.slice(0, 120)}`);
+              if (pair[0]) pair[0].currentTaskText = `[Đang làm] ${taskText}`;
+
               await sleep(320);
               const part1 = await callGemini(apiKey, sysPrompt1, taskText, roleModels[roleKey], activeAttachments, 1400);
+
+              setJumboDept(roleKey, 0.55, `${roleTitle} 2 đang hoàn thiện`);
+              appendLog(`✅ ${roleTitle} 1`, part1);
+              if (pair[0]) pair[0].currentTaskText = `[Đã xong] ${part1.slice(0, 180)}`;
+              if (pair[1]) pair[1].currentTaskText = `[Đang tiếp nhận từ ${roleTitle} 1] Hoàn thiện sản phẩm...`;
+              if (pair[0] && pair[1]) showInteractionBeam(pair[0].id, pair[1].id, 0x38bdf8, 2200);
+
               await sleep(320);
               const part2Tokens = roleKey === 'coder' ? 16384 : roleKey === 'content' ? 3000 : 1400;
               const part2 = await callGemini(
@@ -3365,6 +3588,10 @@ ${prevCode}` : '');
                 roleKey === 'coder' ? activeAttachments : undefined,
                 part2Tokens
               );
+
+              setJumboDept(roleKey, 0.78, `Xong phần ${roleTitle}`);
+              appendLog(`✅ ${roleTitle} 2`, roleKey === 'coder' ? 'Đã hoàn thiện mã nguồn đầy đủ (xem tệp xuất ra ở tab Báo cáo).' : part2);
+              if (pair[1]) pair[1].currentTaskText = `[Đã xong] ${part2.slice(0, 180)}`;
               return `**[${roleTitle} 1]:** ${part1}\n\n**[${roleTitle} 2 - Phối hợp & Hoàn thiện]:** ${part2}`;
             }
 
@@ -3436,17 +3663,25 @@ ${prevCode}` : '');
             };
           }
 
-          if (!/không cần tham gia/i.test(outputs.coder)) appendLog('💻 Coder (x2)', outputs.coder);
-          if (!/không cần tham gia/i.test(outputs.researcher)) appendLog('🌐 Web Researcher (x2)', outputs.researcher);
-          if (!/không cần tham gia/i.test(outputs.content)) appendLog('✍️ Content Creator (x2)', outputs.content);
-          if (!/không cần tham gia/i.test(outputs.analyst)) appendLog('📈 Data Analyst (x2)', outputs.analyst);
-          if (!/không cần tham gia/i.test(outputs.uiux)) appendLog('🎨 UI/UX Designer (x2)', outputs.uiux);
-          if (!/không cần tham gia/i.test(outputs.devops)) appendLog('⚙️ DevOps (x2)', outputs.devops);
-          if (!/không cần tham gia/i.test(outputs.marketing)) appendLog('📣 Marketing (x2)', outputs.marketing);
-          appendLog('🛡️ QA', outputs.qa);
+          if (!apiKey) {
+            if (!/không cần tham gia/i.test(outputs.coder)) appendLog('💻 Coder (x2)', outputs.coder);
+            if (!/không cần tham gia/i.test(outputs.researcher)) appendLog('🌐 Web Researcher (x2)', outputs.researcher);
+            if (!/không cần tham gia/i.test(outputs.content)) appendLog('✍️ Content Creator (x2)', outputs.content);
+            if (!/không cần tham gia/i.test(outputs.analyst)) appendLog('📈 Data Analyst (x2)', outputs.analyst);
+            if (!/không cần tham gia/i.test(outputs.uiux)) appendLog('🎨 UI/UX Designer (x2)', outputs.uiux);
+            if (!/không cần tham gia/i.test(outputs.devops)) appendLog('⚙️ DevOps (x2)', outputs.devops);
+            if (!/không cần tham gia/i.test(outputs.marketing)) appendLog('📣 Marketing (x2)', outputs.marketing);
+            appendLog('🛡️ QA', outputs.qa);
+          } else {
+            appendLog('🛡️ QA', outputs.qa);
+            setJumboDept('qa', 0.78, 'QA đã rà soát');
+          }
 
           // PHASE 3: Cross-check
           workflowStatusEl.textContent = 'Đang kiểm tra chéo';
+          jumboState.modeLabel = 'KIỂM TRA CHÉO';
+          jumboState.modeColor = '#c084fc';
+          jumboState.depts.forEach((d) => { if (d.id !== 'leader') { d.progress = 0.82; d.status = 'Kiểm tra chéo'; } });
           showInteractionBeam('coder2', 'qa', 0xa855f7, 3000);
           showInteractionBeam('uiux1', 'coder1', 0xa855f7, 3000);
           showInteractionBeam('devops2', 'coder2', 0xa855f7, 3000);
@@ -3474,6 +3709,7 @@ ${prevCode}` : '');
 
           // PHASE 4: CEO evaluates in Meeting Room & bundles .zip
           workflowStatusEl.textContent = 'CEO đánh giá & đóng gói .zip';
+          setJumboDept('leader', 0.9, 'Đánh giá & .zip');
           showInteractionBeam('leader', 'qa', 0x22c55e, 2400);
           showInteractionBeam('leader', 'content1', 0x22c55e, 2400);
 
@@ -3510,6 +3746,7 @@ ${prevCode}` : '');
             goal: userGoal,
             rawPrompt: rawPrompt || userGoal,
             outputs,
+            logs: currentSessionLogs.slice(),
             crossNotes,
             finalReport,
             status: 'pending'
@@ -3520,10 +3757,17 @@ ${prevCode}` : '');
           appendLog('👔 CEO / Leader', 'Đã hoàn tất đánh giá, lưu phiên vào Lịch sử và đóng gói .zip! Bạn có thể bấm Phê duyệt hoặc Duyệt góp ý ngay.', 'done');
           finalReportBox.textContent = finalReport;
           workflowStatusEl.textContent = 'Chờ phê duyệt';
+          jumboState.modeLabel = 'CHỜ PHÊ DUYỆT';
+          jumboState.modeColor = '#f59e0b';
+          jumboState.depts.forEach((d) => { d.progress = 1.0; d.status = 'Hoàn tất ✓'; });
+          renderJumbotron();
           switchCmdTab('report');
         } catch (err) {
           appendLog('⚠️ Hệ thống', 'Không thể gọi API (' + err.message + '). Vui lòng kiểm tra lại API Key hoặc để trống key để chạy mô phỏng.', 'leader');
           workflowStatusEl.textContent = 'Lỗi API';
+          jumboState.modeLabel = 'LỖI API';
+          jumboState.modeColor = '#ef4444';
+          renderJumbotron();
         } finally {
           agents.forEach((ag) => {
             ag.overrideTarget = null;
@@ -3661,15 +3905,15 @@ ${prevCode}` : '');
         desiredTarget: new THREE.Vector3(0, 1.1, 0),
         desiredSpherical: new THREE.Spherical(15.5, Math.PI / 3.1, Math.PI / 5),
         minRadius: 2.6,
-        maxRadius: 46,
+        maxRadius: 56,
         minPhi: 0.18,
         maxPhi: Math.PI / 2 - 0.05
       };
 
       const presets = {
         overview: {
-          pos: { x: 22.0, y: 19.0, z: 23.0 },
-          target: { x: 0, y: 2.0, z: 0 }
+          pos: { x: 0.0, y: 22.0, z: 33.0 },
+          target: { x: 0, y: 5.5, z: -3.0 }
         },
         center: {
           pos: { x: 0.0, y: 3.6, z: 6.5 },

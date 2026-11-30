@@ -2543,30 +2543,38 @@
         return parts;
       }
 
-      async function callGemini(apiKey, systemPrompt, userPrompt, modelName, attachments) {
+      async function callGemini(apiKey, systemPrompt, userPrompt, modelName, attachments, maxTokens) {
         const chosenModel = discoveredWorkingModel || modelName || 'gemini-3.8-flash';
+        const outLimit = maxTokens || 1800;
+        const timeoutMs = outLimit > 4000 ? 150000 : 60000;
+
         async function doFetch(mdl) {
           const cleanMdl = mdl.replace(/^models\//, '');
           const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cleanMdl) + ':generateContent';
-          return fetch(url, {
-            method: 'POST',
-            signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined,
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: 'user', parts: buildUserParts(userPrompt, attachments) }],
-              generationConfig: { temperature: 0.65, maxOutputTokens: 16384 }
-            })
-          });
+          try {
+            return await fetch(url, {
+              method: 'POST',
+              signal: AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined,
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                contents: [{ role: 'user', parts: buildUserParts(userPrompt, attachments) }],
+                generationConfig: { temperature: 0.65, maxOutputTokens: outLimit }
+              })
+            });
+          } catch (netErr) {
+            return { ok: false, status: netErr.name === 'TimeoutError' ? 408 : 503, _errMsg: netErr.message };
+          }
         }
+
         const tried = new Set([chosenModel]);
         let resp = await doFetch(chosenModel);
-        if (!resp.ok && (resp.status === 503 || resp.status === 429 || resp.status === 500)) {
-          await sleep(1100);
+        if (!resp.ok && (resp.status === 503 || resp.status === 429 || resp.status === 500 || resp.status === 408)) {
+          await sleep(900);
           resp = await doFetch(chosenModel);
         }
-        if (!resp.ok && (resp.status === 404 || resp.status === 400 || resp.status === 503 || resp.status === 429 || resp.status === 500)) {
-          const fallbacks = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+        if (!resp.ok && (resp.status === 404 || resp.status === 400 || resp.status === 503 || resp.status === 429 || resp.status === 500 || resp.status === 408)) {
+          const fallbacks = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'];
           for (const fb of fallbacks) {
             if (tried.has(fb)) continue;
             tried.add(fb);
@@ -2593,11 +2601,13 @@
           }
         }
         if (!resp.ok) {
-          let detail = '';
+          let detail = resp._errMsg ? ' - ' + resp._errMsg : '';
           try {
-            const errJson = await resp.json();
-            if (errJson && errJson.error && errJson.error.message) {
-              detail = ' - ' + errJson.error.message;
+            if (typeof resp.json === 'function') {
+              const errJson = await resp.json();
+              if (errJson && errJson.error && errJson.error.message) {
+                detail = ' - ' + errJson.error.message;
+              }
             }
           } catch (e) {}
           throw new Error('HTTP ' + resp.status + detail);
@@ -3343,15 +3353,17 @@ ${prevCode}` : '');
               if (!taskText || /không cần tham gia/i.test(taskText)) {
                 return 'Không cần tham gia tác vụ này.';
               }
-              await sleep(260);
-              const part1 = await callGemini(apiKey, sysPrompt1, taskText, roleModels[roleKey], activeAttachments);
-              await sleep(260);
+              await sleep(320);
+              const part1 = await callGemini(apiKey, sysPrompt1, taskText, roleModels[roleKey], activeAttachments, 1400);
+              await sleep(320);
+              const part2Tokens = roleKey === 'coder' ? 16384 : roleKey === 'content' ? 3000 : 1400;
               const part2 = await callGemini(
                 apiKey,
                 sysPrompt2,
                 `Nhiệm vụ: ${taskText}\n\nPhần của ${roleTitle} 1 đã làm:\n${part1}`,
                 roleModels[roleKey],
-                roleKey === 'coder' ? activeAttachments : undefined
+                roleKey === 'coder' ? activeAttachments : undefined,
+                part2Tokens
               );
               return `**[${roleTitle} 1]:** ${part1}\n\n**[${roleTitle} 2 - Phối hợp & Hoàn thiện]:** ${part2}`;
             }
@@ -3407,7 +3419,7 @@ ${prevCode}` : '');
             ));
             await sleep(260);
             queue('qa', () => callGemini(apiKey, 'Bạn là QA. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro cần lưu ý.', assignments.qa, roleModels.qa, activeAttachments));
-            await runQueue(3);
+            await runQueue(2);
           } else {
             await sleep(1400);
             outputs = {

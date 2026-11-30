@@ -713,6 +713,74 @@
       color: #f87171;
     }
 
+    .history-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .approval-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .approval-pending { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .approval-approved { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .approval-revised { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+
+    .approve-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-approve {
+      flex: 1;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-approve:hover { background: #15803d; }
+
+    .btn-revise {
+      flex: 1;
+      background: #7c3aed;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-revise:hover { background: #6d28d9; }
+
     @media (max-width: 640px) {
       .brand-sub {
         display: none;
@@ -822,8 +890,9 @@
       </div>
 
       <div class="cmd-tabs">
-        <button class="cmd-tab active" id="tab-btn-log" type="button">Nhật ký tương tác</button>
+        <button class="cmd-tab active" id="tab-btn-log" type="button">Nhật ký</button>
         <button class="cmd-tab" id="tab-btn-report" type="button">Báo cáo nộp</button>
+        <button class="cmd-tab" id="tab-btn-history" type="button">🕘 Lịch sử (0)</button>
       </div>
 
       <div id="tab-panel-log">
@@ -836,13 +905,34 @@
       </div>
 
       <div id="tab-panel-report" style="display:none;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto;padding-right:2px;">
-        <div class="report-box" id="final-report-box" style="min-height:160px;max-height:260px;font-size:13px;">Chưa có báo cáo nào. Hãy giao việc cho Leader để thu thập kết quả từ các nhân viên.</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span style="font-size:11px;color:#94a3b8;font-weight:600;">TRẠNG THÁI DUYỆT:</span>
+          <span class="approval-badge approval-pending" id="report-approval-badge">Chưa có phiên</span>
+        </div>
+        <div class="report-box" id="final-report-box" style="min-height:150px;max-height:240px;font-size:13px;">Chưa có báo cáo nào. Hãy giao việc cho Leader để thu thập kết quả từ các nhân viên.</div>
+        <div id="approval-controls" style="display:none;flex-direction:column;gap:6px;">
+          <input class="cmd-input" id="ceo-feedback-note" type="text" placeholder="Ghi chú duyệt thêm (tùy chọn) khi duyệt góp ý..." style="font-size:11.5px;padding:6px 9px;" />
+          <div class="approve-row">
+            <button class="btn-approve" id="btn-approve-report" type="button">✅ Phê duyệt báo cáo</button>
+            <button class="btn-revise" id="btn-approve-feedback" type="button">🔄 Duyệt góp ý &amp; Sửa tiếp</button>
+          </div>
+        </div>
         <div style="display:flex;gap:6px;">
           <button class="btn" id="btn-copy-report" type="button" style="flex:1;background:rgba(255,255,255,0.1);justify-content:center;">📋 Sao chép báo cáo</button>
           <button class="btn" id="btn-speak-report" type="button" style="flex:1;background:rgba(255,255,255,0.1);justify-content:center;">🗣️ Đọc tóm tắt</button>
         </div>
         <button class="zip-btn" id="btn-download-zip" type="button" style="display:none;">📦 Tải gói tổng hợp (.zip)</button>
         <div class="bundle-section" id="bundle-assets-box"></div>
+      </div>
+
+      <div id="tab-panel-history" style="display:none;flex-direction:column;gap:8px;max-height:460px;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11px;color:#94a3b8;">Lưu tự động trên trình duyệt sau mỗi phiên</span>
+          <button class="btn" id="btn-clear-history" type="button" style="padding:4px 8px;font-size:11px;color:#f87171;">🗑️ Xóa hết</button>
+        </div>
+        <div id="history-list" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;color:#64748b;padding:12px;text-align:center;">Chưa có phiên làm việc nào được lưu.</div>
+        </div>
       </div>
     </div>
   </aside>
@@ -2246,15 +2336,17 @@
       });
 
       function switchCmdTab(tab) {
-        const isLog = tab === 'log';
-        document.getElementById('tab-btn-log').classList.toggle('active', isLog);
-        document.getElementById('tab-btn-report').classList.toggle('active', !isLog);
-        document.getElementById('tab-panel-log').style.display = isLog ? 'block' : 'none';
-        document.getElementById('tab-panel-report').style.display = isLog ? 'none' : 'flex';
+        document.getElementById('tab-btn-log').classList.toggle('active', tab === 'log');
+        document.getElementById('tab-btn-report').classList.toggle('active', tab === 'report');
+        document.getElementById('tab-btn-history').classList.toggle('active', tab === 'history');
+        document.getElementById('tab-panel-log').style.display = tab === 'log' ? 'block' : 'none';
+        document.getElementById('tab-panel-report').style.display = tab === 'report' ? 'flex' : 'none';
+        document.getElementById('tab-panel-history').style.display = tab === 'history' ? 'flex' : 'none';
       }
 
       document.getElementById('tab-btn-log').addEventListener('click', () => switchCmdTab('log'));
       document.getElementById('tab-btn-report').addEventListener('click', () => switchCmdTab('report'));
+      document.getElementById('tab-btn-history').addEventListener('click', () => switchCmdTab('history'));
 
       document.getElementById('btn-copy-report').addEventListener('click', () => {
         const text = finalReportBox.textContent || '';
@@ -2969,6 +3061,153 @@
         setTimeout(() => { btnDownloadZip.textContent = '📦 Tải gói tổng hợp (.zip)'; }, 2200);
       });
 
+      const HISTORY_STORAGE_KEY = 'gemini_office_sessions_v1';
+      let sessionHistory = [];
+      let currentSessionId = null;
+      const approvalBadgeEl = document.getElementById('report-approval-badge');
+      const approvalControlsEl = document.getElementById('approval-controls');
+      const historyListEl = document.getElementById('history-list');
+      const tabBtnHistory = document.getElementById('tab-btn-history');
+      const ceoFeedbackNoteEl = document.getElementById('ceo-feedback-note');
+
+      function loadHistoryFromStorage() {
+        try {
+          const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+          sessionHistory = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(sessionHistory)) sessionHistory = [];
+        } catch (e) {
+          sessionHistory = [];
+        }
+        renderHistoryList();
+      }
+
+      function persistHistory() {
+        try {
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(sessionHistory.slice(0, 15)));
+        } catch (e) {}
+        renderHistoryList();
+      }
+
+      function updateApprovalBadge(status) {
+        approvalBadgeEl.className = 'approval-badge ' + (
+          status === 'approved' ? 'approval-approved'
+          : status === 'revised' ? 'approval-revised'
+          : 'approval-pending'
+        );
+        approvalBadgeEl.textContent =
+          status === 'approved' ? '✓ Đã phê duyệt'
+          : status === 'revised' ? '🔄 Đã duyệt góp ý & sửa tiếp'
+          : '⏳ Chờ phê duyệt';
+      }
+
+      function renderHistoryList() {
+        tabBtnHistory.textContent = `🕘 Lịch sử (${sessionHistory.length})`;
+        historyListEl.innerHTML = '';
+        if (!sessionHistory.length) {
+          historyListEl.innerHTML = '<div style="font-size:12px;color:#64748b;padding:12px;text-align:center;">Chưa có phiên làm việc nào được lưu.</div>';
+          return;
+        }
+        sessionHistory.forEach((sess) => {
+          const card = document.createElement('div');
+          card.className = 'history-item';
+
+          const top = document.createElement('div');
+          top.className = 'history-top';
+          const title = document.createElement('span');
+          title.textContent = sess.goal.length > 44 ? sess.goal.slice(0, 41) + '...' : sess.goal;
+          title.title = sess.goal;
+
+          const badge = document.createElement('span');
+          badge.className = 'approval-badge ' + (
+            sess.status === 'approved' ? 'approval-approved'
+            : sess.status === 'revised' ? 'approval-revised'
+            : 'approval-pending'
+          );
+          badge.textContent = sess.status === 'approved' ? 'Đã duyệt' : sess.status === 'revised' ? 'Đã sửa theo góp ý' : 'Chờ duyệt';
+
+          top.appendChild(title);
+          top.appendChild(badge);
+
+          const meta = document.createElement('div');
+          meta.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;';
+          const timeSpan = document.createElement('span');
+          timeSpan.textContent = sess.timeStr;
+
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'btn';
+          openBtn.style.cssText = 'background:rgba(56,189,248,0.18);color:#38bdf8;padding:4px 9px;font-size:11px;';
+          openBtn.textContent = 'Mở lại & Duyệt';
+          openBtn.addEventListener('click', async () => {
+            currentSessionId = sess.id;
+            taskPromptEl.value = sess.rawPrompt || sess.goal;
+            finalReportBox.textContent = sess.finalReport;
+            updateApprovalBadge(sess.status);
+            approvalControlsEl.style.display = 'flex';
+            await generateDeliverableBundle(sess.goal, sess.outputs, sess.crossNotes, sess.finalReport);
+            workflowStatusEl.textContent = 'Đã mở lại phiên cũ';
+            switchCmdTab('report');
+          });
+
+          meta.appendChild(timeSpan);
+          meta.appendChild(openBtn);
+          card.appendChild(top);
+          card.appendChild(meta);
+          historyListEl.appendChild(card);
+        });
+      }
+
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        sessionHistory = [];
+        persistHistory();
+      });
+
+      document.getElementById('btn-approve-report').addEventListener('click', () => {
+        if (!currentSessionId) return;
+        const sess = sessionHistory.find((x) => x.id === currentSessionId);
+        if (sess) {
+          sess.status = 'approved';
+          persistHistory();
+        }
+        updateApprovalBadge('approved');
+        appendLog('✅ Sếp (Bạn)', 'Đã PHÊ DUYỆT báo cáo và hoàn tất nghiệm thu phiên làm việc này!', 'done');
+        workflowStatusEl.textContent = 'Đã phê duyệt';
+      });
+
+      document.getElementById('btn-approve-feedback').addEventListener('click', () => {
+        if (!currentSessionId || isWorkflowRunning) return;
+        const sess = sessionHistory.find((x) => x.id === currentSessionId);
+        if (!sess) return;
+        sess.status = 'revised';
+        persistHistory();
+        updateApprovalBadge('revised');
+
+        const extraNote = ceoFeedbackNoteEl.value.trim();
+        const prevCode = (sess.outputs && sess.outputs.coder) ? sess.outputs.coder.slice(0, 12000) : '';
+        taskPromptEl.value =
+          `[DUYỆT GÓP Ý & CHỈNH SỬA VÒNG TIẾP THEO]
+` +
+          `Yêu cầu gốc: ${sess.rawPrompt || sess.goal}
+` +
+          (extraNote ? `Chỉ đạo thêm của sếp: ${extraNote}
+` : '') +
+          `Hãy thực hiện các góp ý kiểm tra chéo & đề xuất của Leader dưới đây để nâng cấp bản hoàn chỉnh:
+` +
+          `${sess.crossNotes}
+
+Đề xuất Leader:
+${sess.finalReport.slice(0, 2000)}` +
+          (prevCode && !/không cần tham gia/i.test(prevCode) ? `
+
+Mã/Sản phẩm vòng trước để sửa tiếp:
+${prevCode}` : '');
+
+        ceoFeedbackNoteEl.value = '';
+        btnRunWorkflow.click();
+      });
+
+      loadHistoryFromStorage();
+
       let isWorkflowRunning = false;
       btnRunWorkflow.addEventListener('click', async () => {
         if (isWorkflowRunning) return;
@@ -3251,9 +3490,24 @@
           }
 
           await generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport);
-          appendLog('👔 CEO / Leader', 'Đã hoàn tất đánh giá và đóng gói sản phẩm vào tệp .zip! Các nhân viên đang đứng dậy nghỉ ngơi.', 'done');
+          const nowObj = new Date();
+          currentSessionId = 'sess_' + nowObj.getTime();
+          sessionHistory.unshift({
+            id: currentSessionId,
+            timeStr: nowObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + nowObj.toLocaleDateString('vi-VN'),
+            goal: userGoal,
+            rawPrompt: rawPrompt || userGoal,
+            outputs,
+            crossNotes,
+            finalReport,
+            status: 'pending'
+          });
+          persistHistory();
+          updateApprovalBadge('pending');
+          approvalControlsEl.style.display = 'flex';
+          appendLog('👔 CEO / Leader', 'Đã hoàn tất đánh giá, lưu phiên vào Lịch sử và đóng gói .zip! Bạn có thể bấm Phê duyệt hoặc Duyệt góp ý ngay.', 'done');
           finalReportBox.textContent = finalReport;
-          workflowStatusEl.textContent = 'Đã nộp gói .zip';
+          workflowStatusEl.textContent = 'Chờ phê duyệt';
           switchCmdTab('report');
         } catch (err) {
           appendLog('⚠️ Hệ thống', 'Không thể gọi API (' + err.message + '). Vui lòng kiểm tra lại API Key hoặc để trống key để chạy mô phỏng.', 'leader');

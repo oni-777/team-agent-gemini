@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -931,7 +930,7 @@
         120
       );
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
@@ -1910,7 +1909,6 @@
         leftLeg.position.set(-0.1, 0.44, 0);
         const leftLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.44, 0.14), pantsMat);
         leftLegMesh.position.y = -0.22;
-        leftLegMesh.castShadow = true;
         leftLeg.add(leftLegMesh);
         g.add(leftLeg);
 
@@ -1918,7 +1916,6 @@
         rightLeg.position.set(0.1, 0.44, 0);
         const rightLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.44, 0.14), pantsMat);
         rightLegMesh.position.y = -0.22;
-        rightLegMesh.castShadow = true;
         rightLeg.add(rightLegMesh);
         g.add(rightLeg);
 
@@ -1938,7 +1935,6 @@
         leftArm.position.set(-0.26, 0.88, 0);
         const leftArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.4, 0.12), bodyMat);
         leftArmMesh.position.y = -0.2;
-        leftArmMesh.castShadow = true;
         leftArm.add(leftArmMesh);
         g.add(leftArm);
 
@@ -1946,7 +1942,6 @@
         rightArm.position.set(0.26, 0.88, 0);
         const rightArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.4, 0.12), bodyMat);
         rightArmMesh.position.y = -0.2;
-        rightArmMesh.castShadow = true;
         rightArm.add(rightArmMesh);
         g.add(rightArm);
 
@@ -2347,8 +2342,8 @@
       let discoveredWorkingModel = null;
 
       async function getAvailableModelsList(apiKey) {
-        const listUrl = 'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey);
-        const r = await fetch(listUrl);
+        const listUrl = 'https://generativelanguage.googleapis.com/v1beta/models';
+        const r = await fetch(listUrl, { headers: { 'x-goog-api-key': apiKey } });
         if (!r.ok) return [];
         const json = await r.json();
         return (json.models || [])
@@ -2460,10 +2455,11 @@
         const chosenModel = discoveredWorkingModel || modelName || 'gemini-3.8-flash';
         async function doFetch(mdl) {
           const cleanMdl = mdl.replace(/^models\//, '');
-          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cleanMdl) + ':generateContent?key=' + encodeURIComponent(apiKey);
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(cleanMdl) + ':generateContent';
           return fetch(url, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined,
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents: [{ role: 'user', parts: buildUserParts(userPrompt, attachments) }],
@@ -2677,10 +2673,10 @@
         let lastErr = '';
         // 1. Try Imagen 3 predict endpoint
         try {
-          const imUrl = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=' + encodeURIComponent(apiKey);
+          const imUrl = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict';
           const ir = await fetch(imUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1 } })
           });
           if (ir.ok) {
@@ -2704,10 +2700,10 @@
         const imgModels = ['gemini-2.5-flash-image', 'gemini-2.0-flash-exp-image-generation'];
         for (const mdl of imgModels) {
           try {
-            const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':generateContent?key=' + encodeURIComponent(apiKey);
+            const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':generateContent';
             const r = await fetch(url, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
               body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
                 generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
@@ -2951,6 +2947,14 @@
       btnDownloadZip.addEventListener('click', async () => {
         if (!currentBundleFiles.length) return;
         if (typeof JSZip === 'undefined') {
+          await new Promise((res) => {
+            const sc = document.createElement('script');
+            sc.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+            sc.onload = res; sc.onerror = res;
+            document.head.appendChild(sc);
+          });
+        }
+        if (typeof JSZip === 'undefined') {
           appendLog('⚠️ Hệ thống', 'Thư viện nén ZIP chưa sẵn sàng, vui lòng tải từng tệp bên dưới.', 'leader');
           return;
         }
@@ -3084,6 +3088,18 @@
 
           let outputs = {};
           if (apiKey) {
+            const jobs = [];
+            function queue(key, fn) { jobs.push([key, fn]); }
+            async function runQueue(limit) {
+              let next = 0;
+              async function worker() {
+                while (next < jobs.length) {
+                  const [key, fn] = jobs[next++];
+                  outputs[key] = await fn();
+                }
+              }
+              await Promise.all(Array.from({ length: limit }, worker));
+            }
             async function runPair(roleKey, roleTitle, sysPrompt1, sysPrompt2, taskText) {
               if (!taskText || /không cần tham gia/i.test(taskText)) {
                 return 'Không cần tham gia tác vụ này.';
@@ -3101,57 +3117,58 @@
               return `**[${roleTitle} 1]:** ${part1}\n\n**[${roleTitle} 2 - Phối hợp & Hoàn thiện]:** ${part2}`;
             }
 
-            outputs.coder = await runPair(
+            queue('coder', () => runPair(
               'coder',
               'Coder',
               'Bạn là Coder 1. Hãy phân tích kiến trúc, cấu trúc giao diện/chức năng cốt lõi (ngắn gọn 3-4 gạch đầu dòng) để Coder 2 viết mã hoàn chỉnh.',
               'Bạn là Coder 2. Dựa trên thiết kế của Coder 1 và tệp đính kèm, hãy viết mã nguồn HTML/CSS/JS HOÀN CHỈNH 100% trong khối ```html ... ``` (không cắt bớt, giữ nguyên toàn bộ addEventListener, thêm ánh sáng Three.js nếu là 3D, đóng đầy đủ <\/script></body></html>).',
               assignments.coder
-            );
-            outputs.researcher = await runPair(
+            ));
+            queue('researcher', () => runPair(
               'researcher',
               'Web Researcher',
               'Bạn là Web Researcher 1. Nêu ngắn gọn 2 câu về thông tin & tiêu chuẩn chính.',
               'Bạn là Web Researcher 2. Bổ sung 1-2 câu đối chiếu số liệu và nguồn tham khảo cụ thể.',
               assignments.researcher
-            );
-            outputs.content = await runPair(
+            ));
+            queue('content', () => runPair(
               'content',
               'Content Creator',
               'Bạn là Content Creator 1. Soạn phần nội dung chính hoặc dàn ý chi tiết bằng tiếng Việt.',
               'Bạn là Content Creator 2. Hoàn thiện văn phong, thông điệp (hoặc viết Prompt tiếng Anh tối ưu cho PixAI/Midjourney nếu sếp yêu cầu tạo ảnh).',
               assignments.content
-            );
-            outputs.analyst = await runPair(
+            ));
+            queue('analyst', () => runPair(
               'analyst',
               'Data Analyst',
               'Bạn là Data Analyst 1. Nêu các chỉ số KPI định lượng chính (2 câu).',
               'Bạn là Data Analyst 2. Bổ sung phân tích rủi ro hoặc công thức đo lường cụ thể (2 câu).',
               assignments.analyst
-            );
-            outputs.uiux = await runPair(
+            ));
+            queue('uiux', () => runPair(
               'uiux',
               'UI/UX Designer',
               'Bạn là UI/UX Designer 1. Đề xuất bố cục layout và luồng thao tác (2 câu).',
               'Bạn là UI/UX Designer 2. Bổ sung bảng màu, độ tương phản và phản hồi tương tác (2 câu).',
               assignments.uiux
-            );
-            outputs.devops = await runPair(
+            ));
+            queue('devops', () => runPair(
               'devops',
               'DevOps',
               'Bạn là DevOps 1. Đề xuất kiến trúc hệ thống và hiệu năng tải trang (2 câu).',
               'Bạn là DevOps 2. Bổ sung lưu ý bảo mật và triển khai GitHub/Cloud (2 câu).',
               assignments.devops
-            );
-            outputs.marketing = await runPair(
+            ));
+            queue('marketing', () => runPair(
               'marketing',
               'Marketing',
               'Bạn là Marketing 1. Xác định chân dung người dùng mục tiêu (2 câu).',
               'Bạn là Marketing 2. Đề xuất kênh tiếp cận và thông điệp ra mắt (2 câu).',
               assignments.marketing
-            );
+            ));
             await sleep(260);
-            outputs.qa = await callGemini(apiKey, 'Bạn là QA. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro cần lưu ý.', assignments.qa, roleModels.qa, activeAttachments);
+            queue('qa', () => callGemini(apiKey, 'Bạn là QA. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro cần lưu ý.', assignments.qa, roleModels.qa, activeAttachments));
+            await runQueue(3);
           } else {
             await sleep(1400);
             outputs = {
@@ -3257,219 +3274,6 @@
           btnRunWorkflow.textContent = '▶ Giao việc cho Leader';
         }
       });
-
-      function buildKpiChartPngBlob(goal, scores) {
-        return new Promise((resolve) => {
-          const c = document.createElement('canvas');
-          c.width = 900;
-          c.height = 520;
-          const ctx = c.getContext('2d');
-
-          // Dark gradient background
-          const grad = ctx.createLinearGradient(0, 0, 900, 520);
-          grad.addColorStop(0, '#0f172a');
-          grad.addColorStop(1, '#1e293b');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, 900, 520);
-
-          ctx.fillStyle = '#38bdf8';
-          ctx.font = 'bold 24px Inter, sans-serif';
-          ctx.fillText('BÁO CÁO ĐÁNH GIÁ HIỆU SUẤT ĐA AGENT', 40, 52);
-
-          ctx.fillStyle = '#cbd5e1';
-          ctx.font = '16px Inter, sans-serif';
-          ctx.fillText('Nhiệm vụ: ' + goal.slice(0, 72), 40, 86);
-
-          const items = [
-            { name: 'Coder', score: scores.coder, color: '#38bdf8' },
-            { name: 'Web Researcher', score: scores.researcher, color: '#c084fc' },
-            { name: 'Painter', score: scores.painter, color: '#fbbf24' },
-            { name: 'Content Creator', score: scores.content, color: '#f472b6' },
-            { name: 'QA', score: scores.qa, color: '#34d399' }
-          ];
-
-          items.forEach((it, idx) => {
-            const y = 130 + idx * 68;
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = 'bold 18px Inter, sans-serif';
-            ctx.fillText(it.name, 40, y + 24);
-
-            // Bar track
-            ctx.fillStyle = 'rgba(255,255,255,0.08)';
-            ctx.fillRect(210, y, 560, 34);
-
-            // Bar fill
-            ctx.fillStyle = it.color;
-            ctx.fillRect(210, y, (it.score / 10) * 560, 34);
-
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 18px Inter, sans-serif';
-            ctx.fillText(it.score.toFixed(1) + ' / 10', 790, y + 24);
-          });
-
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = '14px Inter, sans-serif';
-          ctx.fillText('Tổng hợp bởi Leader (PM) • Kiểm tra chéo nội bộ hoàn tất', 40, 485);
-
-          c.toBlob((blob) => resolve(blob), 'image/png');
-        });
-      }
-
-      function buildSceneSnapshotBlob() {
-        return new Promise((resolve) => {
-          renderer.render(scene, camera);
-          renderer.domElement.toBlob((blob) => resolve(blob), 'image/png');
-        });
-      }
-
-      function buildBriefingWavBlob() {
-        const sampleRate = 22050;
-        const duration = 1.6;
-        const numSamples = Math.floor(sampleRate * duration);
-        const buffer = new ArrayBuffer(44 + numSamples * 2);
-        const view = new DataView(buffer);
-
-        function writeStr(offset, str) {
-          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-        }
-        writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + numSamples * 2, true);
-        writeStr(8, 'WAVE');
-        writeStr(12, 'fmt ');
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, 1, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true);
-        view.setUint16(34, 16, true);
-        writeStr(36, 'data');
-        view.setUint32(40, numSamples * 2, true);
-
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        for (let i = 0; i < numSamples; i++) {
-          const t = i / sampleRate;
-          const noteIdx = Math.min(3, Math.floor(t / 0.35));
-          const freq = notes[noteIdx];
-          const env = Math.exp(-((t % 0.35) * 4.5));
-          const sample = Math.sin(2 * Math.PI * freq * t) * 0.35 * env;
-          view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
-        }
-        return new Blob([buffer], { type: 'audio/wav' });
-      }
-
-      async function tryGenerateImageWithGemini(apiKey, prompt) {
-        let lastErr = '';
-        // 1. Try Imagen 3 predict endpoint
-        try {
-          const imUrl = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=' + encodeURIComponent(apiKey);
-          const ir = await fetch(imUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ instances: [{ prompt }], parameters: { sampleCount: 1 } })
-          });
-          if (ir.ok) {
-            const idata = await ir.json();
-            const b64 = idata.predictions && idata.predictions[0] && idata.predictions[0].bytesBase64Encoded;
-            if (b64) {
-              const bin = atob(b64);
-              const arr = new Uint8Array(bin.length);
-              for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-              return { blob: new Blob([arr], { type: 'image/png' }), error: '' };
-            }
-          } else {
-            const ej = await ir.json().catch(() => null);
-            lastErr = 'Imagen 3: HTTP ' + ir.status + (ej && ej.error ? ' - ' + ej.error.message : '');
-          }
-        } catch (e) {
-          lastErr = e.message;
-        }
-
-        // 2. Try Gemini native image generation models
-        const imgModels = ['gemini-2.5-flash-image', 'gemini-2.0-flash-exp-image-generation'];
-        for (const mdl of imgModels) {
-          try {
-            const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + mdl + ':generateContent?key=' + encodeURIComponent(apiKey);
-            const r = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
-              })
-            });
-            if (!r.ok) {
-              const ej = await r.json().catch(() => null);
-              lastErr = mdl + ': HTTP ' + r.status + (ej && ej.error ? ' - ' + ej.error.message : '');
-              continue;
-            }
-            const d = await r.json();
-            const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
-            const imgPart = parts.find((p) => p.inlineData && p.inlineData.data);
-            if (imgPart) {
-              const bin = atob(imgPart.inlineData.data);
-              const arr = new Uint8Array(bin.length);
-              for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-              return { blob: new Blob([arr], { type: imgPart.inlineData.mimeType || 'image/png' }), error: '' };
-            }
-          } catch (e) {
-            lastErr = e.message;
-          }
-        }
-        return { blob: null, error: lastErr || 'API Key chưa hỗ trợ tạo ảnh.' };
-      }
-
-      function triggerBlobDownload(blob, filename) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }
-
-      function extractScore(text, roleName, fallback) {
-        const re = new RegExp(roleName + '[^\\d]{0,25}(\\d+(?:\\.\\d+)?)\\s*(?:/\\s*10|điểm)', 'i');
-        const m = String(text || '').match(re);
-        if (m) {
-          const v = parseFloat(m[1]);
-          if (!isNaN(v) && v >= 0 && v <= 10) return v;
-        }
-        return fallback;
-      }
-
-      function extractRealUrls(texts) {
-        const found = new Set();
-        const urlRe = /https?:\/\/[^\s)"'<>\]]+/g;
-        texts.forEach((t) => {
-          const matches = String(t || '').match(urlRe);
-          if (matches) {
-            matches.forEach((u) => found.add(u.replace(/[.,;!?]+$/, '')));
-          }
-        });
-        return Array.from(found);
-      }
-
-      function extractCodeBlocks(text) {
-        const blocks = [];
-        const src = String(text || '');
-        const re = /```([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)```/g;
-        let lastEnd = 0;
-        let m;
-        while ((m = re.exec(src)) !== null) {
-          blocks.push({ lang: (m[1] || 'txt').toLowerCase(), code: m[2].trim() });
-          lastEnd = re.lastIndex;
-        }
-        // Fallback: if a code block was opened but not closed
-        const tail = src.slice(lastEnd);
-        const openMatch = tail.match(/```([a-zA-Z0-9_-]*)\s*\n([\s\S]+)$/);
-        if (openMatch && openMatch[2].trim().length > 40) {
-          blocks.push({ lang: (openMatch[1] || 'txt').toLowerCase(), code: openMatch[2].trim() });
-        }
-        return blocks;
-      }
 
       async function generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport) {
         const fullReportMd =
@@ -4105,11 +3909,19 @@
         btnAmbient.textContent = '🔊 Đang phát';
       });
 
+      const clock = new THREE.Clock();
+      const isMobileDevice = window.matchMedia('(pointer: coarse)').matches;
+      let skipFrame = false;
+
       function animate() {
         requestAnimationFrame(animate);
+        if (document.hidden) { clock.getDelta(); return; }
+        if (isMobileDevice) { skipFrame = !skipFrame; if (skipFrame) return; }
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const f = dt * 60; // 1.0 at 60fps
 
         // Keyboard / D-pad movement
-        const moveStep = 0.085;
+        const moveStep = 0.085 * f;
         if (keys.w || keys.up || keys.s || keys.down || keys.a || keys.left || keys.d || keys.right) {
           camera.getWorldDirection(moveForwardVec);
           moveForwardVec.y = 0;
@@ -4124,7 +3936,7 @@
         }
 
         if (autoTour) {
-          camState.desiredSpherical.theta += 0.0032;
+          camState.desiredSpherical.theta += 0.0032 * f;
         }
 
         // Swim aquarium fish in Private Central Relaxation Room
@@ -4135,7 +3947,7 @@
         });
 
         // Smooth damping
-        const damp = 0.11;
+        const damp = 1 - Math.pow(1 - 0.11, f);
         camState.target.lerp(camState.desiredTarget, damp);
         camState.spherical.radius += (camState.desiredSpherical.radius - camState.spherical.radius) * damp;
         camState.spherical.phi += (camState.desiredSpherical.phi - camState.spherical.phi) * damp;
@@ -4157,7 +3969,7 @@
             if (!targetWp) return;
 
             if (!ag.overrideTarget && ag.pauseTimer > 0) {
-              ag.pauseTimer -= 0.016;
+              ag.pauseTimer -= dt;
               if (ag.isSeatedNow) {
                 ag.parts.leftArm.rotation.x = -Math.PI / 3 + Math.sin(t * 6 + idx) * 0.04;
                 ag.parts.rightArm.rotation.x = -Math.PI / 3 + Math.cos(t * 6 + idx) * 0.04;
@@ -4213,14 +4025,14 @@
                 ag.isSeatedNow = false;
                 ag.applyPose(false);
               }
-              const speed = 0.032;
+              const speed = 0.032 * f;
               ag.group.position.x += (dx / dist) * speed;
               ag.group.position.z += (dz / dist) * speed;
               const targetRot = Math.atan2(dx, dz);
               let diff = targetRot - ag.group.rotation.y;
               while (diff > Math.PI) diff -= Math.PI * 2;
               while (diff < -Math.PI) diff += Math.PI * 2;
-              ag.group.rotation.y += diff * 0.14;
+              ag.group.rotation.y += diff * (1 - Math.pow(1 - 0.14, f));
 
               const swing = Math.sin(t * 6.5 + idx) * 0.36;
               ag.parts.leftLeg.rotation.x = swing;

@@ -898,10 +898,10 @@
 
   <!-- Bottom Camera Presets -->
   <nav class="hud-panel bottom-bar" aria-label="Góc nhìn văn phòng">
-    <button class="btn active" data-preset="overview" type="button">🏢 Toàn cảnh</button>
-    <button class="btn" data-preset="center" type="button">☕ Trung tâm</button>
-    <button class="btn" data-preset="ceo" type="button">👔 Phòng CEO</button>
-    <button class="btn" data-preset="meeting" type="button">📊 Phòng họp</button>
+    <button class="btn active" data-preset="overview" type="button">🏢 Toàn cảnh 2 Tầng</button>
+    <button class="btn" data-preset="center" type="button">🛋️ P. Nghỉ ngơi</button>
+    <button class="btn" data-preset="ceo" type="button">👔 CEO (T2)</button>
+    <button class="btn" data-preset="meeting" type="button">📊 P. Họp (T2)</button>
     <button class="btn" data-preset="tech" type="button">💻 P. Kỹ thuật</button>
     <button class="btn" data-preset="data" type="button">📈 P. Dữ liệu</button>
     <button class="btn" data-preset="creative" type="button">🎨 P. Sáng tạo</button>
@@ -921,8 +921,8 @@
 
       // --- Scene, Camera, Renderer ---
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xdbeafe);
-      scene.fog = new THREE.Fog(0xdbeafe, 28, 68);
+      scene.background = new THREE.Color(0x060913);
+      scene.fog = new THREE.Fog(0x060913, 35, 85);
 
       const camera = new THREE.PerspectiveCamera(
         50,
@@ -947,25 +947,25 @@
         c.width = 512;
         c.height = 512;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#c89f72';
+        ctx.fillStyle = '#0f172a';
         ctx.fillRect(0, 0, 512, 512);
-        const plankW = 64;
-        const plankH = 256;
-        for (let y = 0; y < 512; y += plankH / 2) {
-          for (let x = 0; x < 512; x += plankW) {
-            const offset = ((y / (plankH / 2)) % 2) * (plankW / 2);
-            const shade = 185 + Math.floor(Math.random() * 26);
-            ctx.fillStyle = `rgb(${shade}, ${Math.floor(shade * 0.78)}, ${Math.floor(shade * 0.55)})`;
-            ctx.fillRect((x + offset) % 512, y, plankW - 2, plankH / 2 - 2);
-            ctx.strokeStyle = 'rgba(90, 55, 25, 0.16)';
-            ctx.lineWidth = 1;
-            for (let g = 0; g < 6; g++) {
-              ctx.beginPath();
-              const gx = ((x + offset) % 512) + Math.random() * (plankW - 4);
-              ctx.moveTo(gx, y);
-              ctx.lineTo(gx + (Math.random() - 0.5) * 4, y + plankH / 2 - 2);
-              ctx.stroke();
-            }
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i <= 512; i += 64) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, 512);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(512, i);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
+        for (let y = 0; y < 512; y += 128) {
+          for (let x = 0; x < 512; x += 128) {
+            ctx.fillRect(x + 4, y + 4, 56, 56);
+            ctx.fillRect(x + 68, y + 68, 56, 56);
           }
         }
         const tex = new THREE.CanvasTexture(c);
@@ -1141,229 +1141,361 @@
       // --- Materials ---
       const floorMat = new THREE.MeshStandardMaterial({
         map: makeWoodFloorTexture(),
-        roughness: 0.62,
-        metalness: 0.05
+        roughness: 0.32,
+        metalness: 0.35
       });
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 });
-      const accentWallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
-      const woodMat = new THREE.MeshStandardMaterial({ color: 0xb47b48, roughness: 0.55 });
-      const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.65 });
-      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7, metalness: 0.25 });
+      const accentWallMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.3 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.45 });
+      const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.3, metalness: 0.8 });
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
       const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0xbae6fd,
+        color: 0x38bdf8,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.18,
         roughness: 0.08,
-        metalness: 0.1
+        metalness: 0.2
       });
 
-      // --- Office Architecture (32m x 24m) ---
+      // --- Office Architecture: 2-Story Cyberpunk AI Command Center (32m x 24m) ---
       const floor = new THREE.Mesh(new THREE.BoxGeometry(32, 0.2, 24), floorMat);
       floor.position.set(0, -0.1, 0);
       floor.receiveShadow = true;
       scene.add(floor);
 
-      // Back wall (z = -12)
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(32, 4.5, 0.25), wallMat);
-      backWall.position.set(0, 2.25, -12);
-      backWall.receiveShadow = true;
-      backWall.castShadow = true;
-      scene.add(backWall);
+      const cyberGrid = new THREE.GridHelper(54, 54, 0x0284c7, 0x1e293b);
+      cyberGrid.position.y = -0.22;
+      scene.add(cyberGrid);
 
-      // Left accent wall (x = -16)
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.5, 24), accentWallMat);
-      leftWall.position.set(-16, 2.25, 0);
-      leftWall.receiveShadow = true;
-      leftWall.castShadow = true;
-      scene.add(leftWall);
-
-      // Right Window Wall (x = 16)
-      [-11.7, -4, 4, 11.7].forEach((zPos) => {
-        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.5, 0.45), darkMetalMat);
-        pillar.position.set(16, 2.25, zPos);
-        pillar.castShadow = true;
-        scene.add(pillar);
-      });
-      const windowBottom = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.6, 24), wallMat);
-      windowBottom.position.set(16, 0.3, 0);
-      scene.add(windowBottom);
-      const windowTop = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.4, 24), darkMetalMat);
-      windowTop.position.set(16, 4.3, 0);
-      scene.add(windowTop);
-      const bigWindowGlass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.5, 23.6), glassMat);
-      bigWindowGlass.position.set(16, 2.35, 0);
-      scene.add(bigWindowGlass);
-
-      // Ceiling beams & LED strips
-      [-7, 0, 7].forEach((zPos) => {
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(32, 0.14, 0.22), darkMetalMat);
-        beam.position.set(0, 4.43, zPos);
-        scene.add(beam);
-      });
-      const beamLedMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
-      [-7, 0, 7].forEach((zPos) => {
-        const led = new THREE.Mesh(new THREE.BoxGeometry(30, 0.03, 0.06), beamLedMat);
-        led.position.set(0, 4.35, zPos);
-        scene.add(led);
+      // --- 4-SIDED FUTURISTIC ARCHITECTURAL SHELL (Glass Curtain Walls + Steel Ribs + Skylight Roof) ---
+      // 1. Corner & Structural Steel Columns around all 4 sides
+      [
+        [-16, -12], [16, -12], [-16, 12], [16, 12],
+        [-8, -12], [0, -12], [8, -12],
+        [-8, 12], [8, 12],
+        [-16, -4], [-16, 4],
+        [16, -4], [16, 4]
+      ].forEach(([cx, cz]) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, 9.2, 0.45), darkMetalMat);
+        col.position.set(cx, 4.6, cz);
+        col.castShadow = true;
+        scene.add(col);
       });
 
-      // Helper for glass room partitions (leaving doorways open)
-      function addPartitionWall(x1, z1, x2, z2) {
+      // 2. Back Facade (z = -12): Lower dark panel + Panoramic Glass + Upper fascia
+      const backLower = new THREE.Mesh(new THREE.BoxGeometry(32, 1.4, 0.22), wallMat);
+      backLower.position.set(0, 0.7, -12);
+      scene.add(backLower);
+      const backMid = new THREE.Mesh(new THREE.BoxGeometry(32, 0.5, 0.26), darkMetalMat);
+      backMid.position.set(0, 4.6, -12);
+      scene.add(backMid);
+      const backGlass = new THREE.Mesh(new THREE.BoxGeometry(31.6, 7.6, 0.08), glassMat);
+      backGlass.position.set(0, 5.2, -12);
+      scene.add(backGlass);
+
+      // 3. Left Facade (x = -16): Lower dark panel + Panoramic Glass + Steel Louvers
+      const leftLower = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.4, 24), accentWallMat);
+      leftLower.position.set(-16, 0.7, 0);
+      scene.add(leftLower);
+      const leftMid = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.5, 24), darkMetalMat);
+      leftMid.position.set(-16, 4.6, 0);
+      scene.add(leftMid);
+      const leftGlass = new THREE.Mesh(new THREE.BoxGeometry(0.08, 7.6, 23.6), glassMat);
+      leftGlass.position.set(-16, 5.2, 0);
+      scene.add(leftGlass);
+
+      // 4. Right Facade (x = 16): Full Glass Curtain Wall + Steel Mullions
+      const rightLower = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.8, 24), darkMetalMat);
+      rightLower.position.set(16, 0.4, 0);
+      scene.add(rightLower);
+      const rightMid = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.45, 24), darkMetalMat);
+      rightMid.position.set(16, 4.6, 0);
+      scene.add(rightMid);
+      const rightGlass = new THREE.Mesh(new THREE.BoxGeometry(0.08, 8.2, 23.6), glassMat);
+      rightGlass.position.set(16, 4.9, 0);
+      scene.add(rightGlass);
+
+      // 5. Front Facade (z = +12): Glass Curtain Wall + Central Grand Entrance Portal!
+      const frontLeftGlass = new THREE.Mesh(new THREE.BoxGeometry(12.2, 8.6, 0.08), glassMat);
+      frontLeftGlass.position.set(-9.9, 4.5, 12);
+      scene.add(frontLeftGlass);
+      const frontRightGlass = new THREE.Mesh(new THREE.BoxGeometry(12.2, 8.6, 0.08), glassMat);
+      frontRightGlass.position.set(9.9, 4.5, 12);
+      scene.add(frontRightGlass);
+      const frontTopBeam = new THREE.Mesh(new THREE.BoxGeometry(32.4, 0.45, 0.35), darkMetalMat);
+      frontTopBeam.position.set(0, 9.0, 12);
+      scene.add(frontTopBeam);
+      const frontMidBeam = new THREE.Mesh(new THREE.BoxGeometry(24.4, 0.35, 0.25), darkMetalMat);
+      frontMidBeam.position.set(0, 4.6, 12);
+      scene.add(frontMidBeam);
+
+      // Grand Entrance Archway (z = +12, x: -3.6..3.6)
+      const portalLeft = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.4, 0.5), darkMetalMat);
+      portalLeft.position.set(-3.6, 2.2, 12);
+      scene.add(portalLeft);
+      const portalRight = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.4, 0.5), darkMetalMat);
+      portalRight.position.set(3.6, 2.2, 12);
+      scene.add(portalRight);
+      const portalTop = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.45, 0.6), darkMetalMat);
+      portalTop.position.set(0, 4.5, 12);
+      scene.add(portalTop);
+      const portalNeon = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.08, 0.64), new THREE.MeshBasicMaterial({ color: 0x00f5ff }));
+      portalNeon.position.set(0, 4.26, 12);
+      scene.add(portalNeon);
+
+      // 6. Roof Perimeter Frame & Open Skylight Steel Trusses (y = 9.2, lets top-down camera see inside!)
+      const backTopBeam = new THREE.Mesh(new THREE.BoxGeometry(32.4, 0.45, 0.35), darkMetalMat);
+      backTopBeam.position.set(0, 9.0, -12);
+      scene.add(backTopBeam);
+      const leftTopBeam = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 24.4), darkMetalMat);
+      leftTopBeam.position.set(-16, 9.0, 0);
+      scene.add(leftTopBeam);
+      const rightTopBeam = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 24.4), darkMetalMat);
+      rightTopBeam.position.set(16, 9.0, 0);
+      scene.add(rightTopBeam);
+
+      [-8, 0, 8].forEach((bx) => {
+        const truss = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 24), darkMetalMat);
+        truss.position.set(bx, 9.1, 0);
+        scene.add(truss);
+      });
+      [-4, 4].forEach((bz) => {
+        const crossTruss = new THREE.Mesh(new THREE.BoxGeometry(32, 0.22, 0.22), darkMetalMat);
+        crossTruss.position.set(0, 9.1, bz);
+        scene.add(crossTruss);
+      });
+
+      // Neon Wall Accent Strips
+      const neonCyanMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
+      const neonPurpleMat = new THREE.MeshBasicMaterial({ color: 0xa855f7 });
+      const neonAmberMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+      const neonPinkMat = new THREE.MeshBasicMaterial({ color: 0xec4899 });
+      const neonGreenMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+      const beamLedMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
+
+      const backNeon = new THREE.Mesh(new THREE.BoxGeometry(31.6, 0.06, 0.06), beamLedMat);
+      backNeon.position.set(0, 4.65, -11.84);
+      scene.add(backNeon);
+      const leftNeon = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 23.6), neonPurpleMat);
+      leftNeon.position.set(-15.84, 4.65, 0);
+      scene.add(leftNeon);
+
+      // Ambient Neon Point Lights inside the 2-floor Cyberpunk studio
+      const cyberLight1 = new THREE.PointLight(0x00f5ff, 0.65, 18);
+      cyberLight1.position.set(-10.5, 3.6, -7.5);
+      scene.add(cyberLight1);
+      const cyberLight2 = new THREE.PointLight(0xa855f7, 0.65, 18);
+      cyberLight2.position.set(-10.5, 3.6, 7.5);
+      scene.add(cyberLight2);
+      const cyberLight3 = new THREE.PointLight(0xec4899, 0.65, 18);
+      cyberLight3.position.set(10.5, 3.6, 7.5);
+      scene.add(cyberLight3);
+      const cyberLight4 = new THREE.PointLight(0xf59e0b, 0.75, 18);
+      cyberLight4.position.set(11.0, 8.0, -8.2);
+      scene.add(cyberLight4);
+
+      // --- UPPER MEZZANINE FLOOR (Tầng 2: y = 4.6, x: -5.8..16, z: -12..-4.4) ---
+      const floor2Y = 4.6;
+      const floor2Deck = new THREE.Mesh(new THREE.BoxGeometry(21.8, 0.22, 7.6), floorMat);
+      floor2Deck.position.set(5.1, floor2Y - 0.11, -8.2);
+      floor2Deck.receiveShadow = true;
+      floor2Deck.castShadow = true;
+      scene.add(floor2Deck);
+
+      const floor2NeonEdge = new THREE.Mesh(new THREE.BoxGeometry(21.8, 0.08, 0.08), neonCyanMat);
+      floor2NeonEdge.position.set(5.1, floor2Y - 0.08, -4.38);
+      scene.add(floor2NeonEdge);
+
+      const f2RailGlass = new THREE.Mesh(new THREE.BoxGeometry(18.0, 1.0, 0.06), glassMat);
+      f2RailGlass.position.set(3.2, floor2Y + 0.5, -4.42);
+      scene.add(f2RailGlass);
+      const f2RailTop = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.06, 0.1), darkMetalMat);
+      f2RailTop.position.set(3.2, floor2Y + 1.02, -4.42);
+      scene.add(f2RailTop);
+
+      [[-5.6, -4.6], [6.2, -4.6], [15.6, -4.6]].forEach(([px, pz]) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(0.28, floor2Y, 0.28), darkMetalMat);
+        col.position.set(px, floor2Y / 2, pz);
+        col.castShadow = true;
+        scene.add(col);
+      });
+
+      // Neon Staircase connecting Floor 1 to Floor 2 (x: 12.2..14.8, z: -4.4..1.4)
+      const stairGroup = new THREE.Group();
+      const numSteps = 12;
+      for (let st = 0; st < numSteps; st++) {
+        const stepY = (st + 0.5) * (floor2Y / numSteps);
+        const stepZ = 1.2 - st * 0.46;
+        const step = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 0.44), darkMetalMat);
+        step.position.set(13.6, stepY, stepZ);
+        step.castShadow = true;
+        stairGroup.add(step);
+        const stepLed = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.03, 0.04), neonCyanMat);
+        stepLed.position.set(13.6, stepY + 0.06, stepZ + 0.2);
+        stairGroup.add(stepLed);
+      }
+      scene.add(stairGroup);
+
+      function addPartitionWall(x1, z1, x2, z2, yBase, neonMat) {
         const len = Math.hypot(x2 - x1, z2 - z1);
         const ang = Math.atan2(x2 - x1, z2 - z1);
         const mx = (x1 + x2) / 2;
         const mz = (z1 + z2) / 2;
         const glass = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.8, len), glassMat);
-        glass.position.set(mx, 1.9, mz);
+        glass.position.set(mx, yBase + 1.9, mz);
         glass.rotation.y = ang;
         scene.add(glass);
-        const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, len), darkMetalMat);
-        topBar.position.set(mx, 3.85, mz);
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, len), darkMetalMat);
+        topBar.position.set(mx, yBase + 3.85, mz);
         topBar.rotation.y = ang;
         scene.add(topBar);
+        if (neonMat) {
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, len), neonMat);
+          led.position.set(mx, yBase + 3.77, mz);
+          led.rotation.y = ang;
+          scene.add(led);
+        }
       }
 
-      // Helper for floating 3D Room Sign
-      function addRoomSign(title, x, z, colorHex) {
+      function addRoomSign(title, x, y, z, colorHex) {
         const c = document.createElement('canvas');
-        c.width = 320;
+        c.width = 340;
         c.height = 64;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.fillStyle = 'rgba(6, 9, 19, 0.9)';
         ctx.beginPath();
-        ctx.roundRect(8, 8, 304, 48, 14);
+        ctx.roundRect(8, 8, 324, 48, 14);
         ctx.fill();
         ctx.strokeStyle = colorHex;
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 21px Inter, sans-serif';
+        ctx.font = 'bold 20px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(title, 160, 33);
+        ctx.fillText(title, 170, 33);
         const tex = new THREE.CanvasTexture(c);
         tex.encoding = THREE.sRGBEncoding;
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-        sp.position.set(x, 4.0, z);
-        sp.scale.set(3.2, 0.64, 1);
+        sp.position.set(x, y, z);
+        sp.scale.set(3.4, 0.64, 1);
         scene.add(sp);
       }
 
-      // --- ROOM PARTITIONS & SIGNS ---
-      // 1. Tech Lab (Top-Left: x -16..-5.5, z -12..-3.5)
-      addPartitionWall(-5.5, -12, -5.5, -6.2);
-      addPartitionWall(-16, -3.5, -8.0, -3.5);
-      addRoomSign('💻 PHÒNG KỸ THUẬT', -10.8, -4.0, '#38bdf8');
+      // --- ROOM PARTITIONS ---
+      addPartitionWall(-6.2, -12, -6.2, -6.2, 0, neonCyanMat);
+      addPartitionWall(-16, -3.5, -8.5, -3.5, 0, neonCyanMat);
+      addRoomSign('💻 PHÒNG KỸ THUẬT', -11.0, 4.0, -4.0, '#00f5ff');
 
-      // 2. Data & Research Lab (Bottom-Left: x -16..-5.5, z 3.5..12)
-      addPartitionWall(-5.5, 6.2, -5.5, 12);
-      addPartitionWall(-16, 3.5, -8.0, 3.5);
-      addRoomSign('📈 PHÒNG DỮ LIỆU', -10.8, 4.0, '#c084fc');
+      addPartitionWall(-6.2, 6.2, -6.2, 12, 0, neonPurpleMat);
+      addPartitionWall(-16, 3.5, -8.5, 3.5, 0, neonPurpleMat);
+      addRoomSign('📈 PHÒNG DỮ LIỆU', -11.0, 4.0, 4.0, '#a855f7');
 
-      // 3. Meeting Room (Top-Center: x -4.5..5.5, z -12..-5.2)
-      addPartitionWall(-4.5, -12, -4.5, -5.2);
-      addPartitionWall(5.5, -12, 5.5, -5.2);
-      addPartitionWall(-4.5, -5.2, -1.2, -5.2);
-      addPartitionWall(1.8, -5.2, 5.5, -5.2);
-      addRoomSign('📊 PHÒNG HỌP', 0.5, -5.2, '#34d399');
+      addPartitionWall(6.2, 6.2, 6.2, 12, 0, neonPinkMat);
+      addPartitionWall(8.5, 3.5, 16, 3.5, 0, neonPinkMat);
+      addRoomSign('🎨 PHÒNG SÁNG TẠO', 11.0, 4.0, 4.0, '#ec4899');
 
-      // 4. CEO Private Office (Top-Right: x 6.5..16, z -12..-4.5)
-      addPartitionWall(6.5, -12, 6.5, -4.5);
-      addPartitionWall(9.2, -4.5, 16, -4.5);
-      addRoomSign('👔 PHÒNG QUẢN LÝ (CEO)', 11.2, -4.5, '#f59e0b');
+      // Private Central Relaxation Room (x -5.2..5.2, z -3.8..3.8)
+      addPartitionWall(-5.2, -3.8, -1.6, -3.8, 0, neonCyanMat);
+      addPartitionWall(1.6, -3.8, 5.2, -3.8, 0, neonCyanMat);
+      addPartitionWall(-5.2, 3.8, -1.6, 3.8, 0, neonCyanMat);
+      addPartitionWall(1.6, 3.8, 5.2, 3.8, 0, neonCyanMat);
+      addPartitionWall(-5.2, -3.8, -5.2, -1.2, 0, neonCyanMat);
+      addPartitionWall(-5.2, 1.2, -5.2, 3.8, 0, neonCyanMat);
+      addPartitionWall(5.2, -3.8, 5.2, -1.2, 0, neonCyanMat);
+      addPartitionWall(5.2, 1.2, 5.2, 3.8, 0, neonCyanMat);
+      addRoomSign('🛋️ PHÒNG NGHỈ NGƠI', 0, 4.0, 0, '#38bdf8');
 
-      // 5. Creative & Marketing Studio (Bottom-Right: x 5.5..16, z 3.5..12)
-      addPartitionWall(5.5, 6.2, 5.5, 12);
-      addPartitionWall(8.2, 3.5, 16, 3.5);
-      addRoomSign('🎨 PHÒNG SÁNG TẠO', 10.8, 4.0, '#f472b6');
+      // Floor 2 Rooms
+      addPartitionWall(-5.6, -12, -5.6, -4.5, floor2Y, neonGreenMat);
+      addPartitionWall(5.8, -12, 5.8, -4.5, floor2Y, neonGreenMat);
+      addRoomSign('📊 PHÒNG HỌP (TẦNG 2)', 0.2, floor2Y + 4.0, -5.2, '#10b981');
+      addRoomSign('👔 PHÒNG CEO (TẦNG 2)', 11.2, floor2Y + 4.0, -5.2, '#f59e0b');
 
-      // --- 0B. Interior Decor & Central Hub (Sofas, Fish Tank, Coffee Bar) ---
+      // --- 0B. Interior Cyberpunk Decor ---
       const signCanvas = document.createElement('canvas');
       signCanvas.width = 512;
       signCanvas.height = 128;
       const sctx = signCanvas.getContext('2d');
-      sctx.fillStyle = '#0f172a';
+      sctx.fillStyle = '#060913';
       sctx.fillRect(0, 0, 512, 128);
-      sctx.strokeStyle = '#38bdf8';
+      sctx.strokeStyle = '#00f5ff';
       sctx.lineWidth = 6;
       sctx.strokeRect(8, 8, 496, 112);
-      sctx.fillStyle = '#38bdf8';
-      sctx.font = 'bold 54px Inter, sans-serif';
+      sctx.fillStyle = '#00f5ff';
+      sctx.font = 'bold 48px Inter, sans-serif';
       sctx.textAlign = 'center';
       sctx.textBaseline = 'middle';
-      sctx.fillText('AI STUDIO 3D', 256, 66);
+      sctx.fillText('CYBER AI STUDIO', 256, 66);
       const signTex = new THREE.CanvasTexture(signCanvas);
       signTex.encoding = THREE.sRGBEncoding;
       const wallSign = new THREE.Mesh(
-        new THREE.BoxGeometry(2.8, 0.7, 0.08),
+        new THREE.BoxGeometry(3.2, 0.8, 0.08),
         new THREE.MeshBasicMaterial({ map: signTex })
       );
-      wallSign.position.set(-10.8, 3.1, -11.84);
+      wallSign.position.set(-11.0, 3.1, -11.84);
       scene.add(wallSign);
 
-      // Framed Minimalist Wall Art on Left Wall
       const artPalettes = [
-        ['#0284c7', '#38bdf8', '#fde047'],
-        ['#059669', '#34d399', '#f8fafc'],
-        ['#7c3aed', '#f472b6', '#fbbf24']
+        ['#00f5ff', '#0284c7', '#fde047'],
+        ['#a855f7', '#ec4899', '#38bdf8'],
+        ['#10b981', '#00f5ff', '#f59e0b']
       ];
       artPalettes.forEach((pal, idx) => {
         const ac = document.createElement('canvas');
         ac.width = 160;
         ac.height = 200;
         const actx = ac.getContext('2d');
-        actx.fillStyle = '#f8fafc';
+        actx.fillStyle = '#090d16';
         actx.fillRect(0, 0, 160, 200);
-        actx.fillStyle = pal[0];
-        actx.beginPath();
-        actx.arc(80, 88, 46, 0, Math.PI * 2);
-        actx.fill();
+        actx.strokeStyle = pal[0];
+        actx.lineWidth = 4;
+        actx.strokeRect(10, 10, 140, 180);
         actx.fillStyle = pal[1];
-        actx.fillRect(28, 124, 104, 44);
-        actx.fillStyle = pal[2];
         actx.beginPath();
-        actx.arc(106, 64, 18, 0, Math.PI * 2);
+        actx.arc(80, 92, 42, 0, Math.PI * 2);
         actx.fill();
+        actx.fillStyle = pal[2];
+        actx.fillRect(32, 140, 96, 20);
         const atex = new THREE.CanvasTexture(ac);
         atex.encoding = THREE.sRGBEncoding;
         const frame = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.05, 0.85), darkMetalMat);
         frame.position.set(-15.86, 2.55, -2.0 + idx * 1.8);
         scene.add(frame);
-        const art = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshStandardMaterial({ map: atex, roughness: 0.5 }));
+        const art = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.95), new THREE.MeshBasicMaterial({ map: atex }));
         art.rotation.y = Math.PI / 2;
         art.position.set(-15.83, 2.55, -2.0 + idx * 1.8);
         scene.add(art);
       });
 
-      // Meeting Room 4K Presentation TV (inside Meeting Room at x=0.5, z=-5.35)
       function makeTvSlideTexture(slideIdx) {
         const tc = document.createElement('canvas');
         tc.width = 512;
         tc.height = 288;
         const tctx = tc.getContext('2d');
-        tctx.fillStyle = '#0f172a';
+        tctx.fillStyle = '#060913';
         tctx.fillRect(0, 0, 512, 288);
-        tctx.fillStyle = '#38bdf8';
+        tctx.fillStyle = '#00f5ff';
         tctx.font = 'bold 22px Inter, sans-serif';
-        const titles = ['KIẾN TRÚC MULTI-AGENT', 'TĂNG TRƯỞNG HIỆU SUẤT Q4', 'LỘ TRÌNH TRIỂN KHAI 3D'];
+        const titles = ['CYBER AI ARCHITECTURE', 'SYSTEM METRICS Q4', '2-FLOOR COMMAND CENTER'];
         tctx.fillText(titles[slideIdx % 3], 32, 48);
-        tctx.fillStyle = '#1e293b';
+        tctx.fillStyle = '#0f172a';
         tctx.fillRect(32, 72, 448, 184);
         if (slideIdx % 3 === 0) {
           ['CEO', 'Coder', 'UI/UX', 'QA'].forEach((lbl, i) => {
-            tctx.fillStyle = ['#f59e0b', '#38bdf8', '#fbbf24', '#34d399'][i];
+            tctx.fillStyle = ['#f59e0b', '#00f5ff', '#ec4899', '#10b981'][i];
             tctx.fillRect(54 + i * 102, 120, 82, 54);
-            tctx.fillStyle = '#0f172a';
+            tctx.fillStyle = '#060913';
             tctx.font = 'bold 14px Inter, sans-serif';
             tctx.fillText(lbl, 66 + i * 102, 152);
           });
         } else if (slideIdx % 3 === 1) {
           [70, 105, 130, 155].forEach((h, i) => {
-            tctx.fillStyle = '#22c55e';
+            tctx.fillStyle = '#00f5ff';
             tctx.fillRect(72 + i * 95, 236 - h, 48, h);
           });
         } else {
-          tctx.strokeStyle = '#c084fc';
+          tctx.strokeStyle = '#a855f7';
           tctx.lineWidth = 6;
           tctx.beginPath();
           tctx.moveTo(60, 210);
@@ -1379,22 +1511,22 @@
 
       let tvSlideIdx = 0;
       const tvGroup = new THREE.Group();
-      tvGroup.position.set(0.5, 2.25, -11.82);
-      const tvBezel = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.3, 0.06), darkMetalMat);
+      tvGroup.position.set(0.2, floor2Y + 2.25, -11.82);
+      const tvBezel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.35, 0.06), darkMetalMat);
       tvGroup.add(tvBezel);
       const tvScreenMat = new THREE.MeshBasicMaterial({ map: makeTvSlideTexture(0) });
-      const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(2.26, 1.18), tvScreenMat);
+      const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(2.44, 1.22), tvScreenMat);
       tvScreen.position.z = 0.035;
       tvGroup.add(tvScreen);
       scene.add(tvGroup);
 
       registerInteractive(tvGroup, {
-        category: 'Phòng họp riêng',
-        title: 'Màn hình trình chiếu 4K',
-        desc: 'Hiển thị kiến trúc hệ thống, biểu đồ tăng trưởng và lộ trình triển khai dự án.',
+        category: 'Phòng họp Tầng 2',
+        title: 'Màn hình trình chiếu Hologram 4K',
+        desc: 'Hiển thị kiến trúc hệ thống, biểu đồ tăng trưởng và kế hoạch điều phối.',
         actionLabel: 'Chuyển slide tiếp theo',
-        focusPos: { x: 0.5, y: 2.3, z: -7.2 },
-        focusTarget: { x: 0.5, y: 2.1, z: -11.8 },
+        focusPos: { x: 0.2, y: floor2Y + 2.3, z: -6.5 },
+        focusTarget: { x: 0.2, y: floor2Y + 2.1, z: -11.8 },
         onAction: () => {
           tvSlideIdx = (tvSlideIdx + 1) % 3;
           tvScreenMat.map = makeTvSlideTexture(tvSlideIdx);
@@ -1403,215 +1535,109 @@
         }
       });
 
-      // --- CENTRAL RELAXATION HUB (x: 0, z: 0) ---
-      // Central Rug
+      // --- PRIVATE CENTRAL RELAXATION ROOM FURNITURE ---
       const centralRug = new THREE.Mesh(
-        new THREE.BoxGeometry(8.2, 0.02, 7.2),
-        new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.95 })
+        new THREE.BoxGeometry(8.6, 0.02, 6.4),
+        new THREE.MeshStandardMaterial({ map: makeRugTexture(), roughness: 0.9 })
       );
-      centralRug.position.set(0, 0.01, 0.2);
+      centralRug.position.set(0, 0.01, 0);
       centralRug.receiveShadow = true;
       scene.add(centralRug);
 
-      // Central Large Glowing Aquarium (x: 0, z: -2.2)
       const aquaGroup = new THREE.Group();
-      aquaGroup.position.set(0, 0, -2.2);
-      const aquaStand = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.78, 0.85), darkMetalMat);
+      aquaGroup.position.set(0, 0, -2.3);
+      const aquaStand = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.78, 0.85), darkMetalMat);
       aquaStand.position.y = 0.39;
-      aquaStand.castShadow = true;
       aquaGroup.add(aquaStand);
       const aquaWater = new THREE.Mesh(
-        new THREE.BoxGeometry(2.26, 0.72, 0.75),
-        new THREE.MeshPhysicalMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.48, roughness: 0.1 })
+        new THREE.BoxGeometry(2.44, 0.76, 0.75),
+        new THREE.MeshPhysicalMaterial({ color: 0x00f5ff, transparent: true, opacity: 0.42, roughness: 0.1 })
       );
-      aquaWater.position.y = 1.16;
+      aquaWater.position.y = 1.18;
       aquaGroup.add(aquaWater);
       const fishMeshes = [];
-      [0xf97316, 0xfacc15, 0x38bdf8, 0xf472b6].forEach((fCol, i) => {
+      [0xf97316, 0xfacc15, 0x00f5ff, 0xf472b6].forEach((fCol, i) => {
         const fish = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshBasicMaterial({ color: fCol }));
         fish.scale.set(1.8, 0.7, 0.9);
-        fish.position.set((i - 1.5) * 0.45, 1.12 + (i % 2) * 0.14, (i % 2 === 0 ? 0.14 : -0.14));
+        fish.position.set((i - 1.5) * 0.45, 1.14 + (i % 2) * 0.14, (i % 2 === 0 ? 0.14 : -0.14));
         aquaGroup.add(fish);
         fishMeshes.push(fish);
       });
       scene.add(aquaGroup);
 
-      // Central Lounge Sofas & Coffee Table (x: 0.8, z: 0.8)
       const loungeGroup = new THREE.Group();
-      loungeGroup.position.set(1.1, 0, 0.8);
-      const sofaMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.75 });
+      loungeGroup.position.set(1.2, 0, 0.6);
+      const sofaMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.2 });
       const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.38, 0.96), sofaMat);
       sofaBase.position.set(0, 0.24, 1.35);
-      sofaBase.castShadow = true;
       loungeGroup.add(sofaBase);
       const sofaBack = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.55, 0.22), sofaMat);
       sofaBack.position.set(0, 0.62, 1.72);
-      sofaBack.castShadow = true;
       loungeGroup.add(sofaBack);
-      [-1.3, 1.3].forEach((ax) => {
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.46, 0.96), sofaMat);
-        arm.position.set(ax, 0.45, 1.35);
-        loungeGroup.add(arm);
-      });
+      const sofaTrim = new THREE.Mesh(new THREE.BoxGeometry(2.82, 0.04, 0.98), neonCyanMat);
+      sofaTrim.position.set(0, 0.06, 1.35);
+      loungeGroup.add(sofaTrim);
 
-      // Second facing sofa
-      const sofa2Base = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.38, 2.2), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.75 }));
+      const sofa2Base = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.38, 2.2), sofaMat);
       sofa2Base.position.set(1.85, 0.24, 0.0);
-      sofa2Base.castShadow = true;
       loungeGroup.add(sofa2Base);
-      const sofa2Back = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.55, 2.2), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.75 }));
+      const sofa2Back = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.55, 2.2), sofaMat);
       sofa2Back.position.set(2.22, 0.62, 0.0);
       loungeGroup.add(sofa2Back);
 
       const cTableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 24), woodMat);
       cTableTop.position.set(0, 0.44, 0);
-      cTableTop.castShadow = true;
       loungeGroup.add(cTableTop);
       const cTableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.26, 0.42, 16), darkMetalMat);
       cTableLeg.position.set(0, 0.22, 0);
       loungeGroup.add(cTableLeg);
 
-      const armChair = createChair(0xd97706);
+      const armChair = createChair(0x7c3aed);
       armChair.position.set(-1.55, 0, 0);
       armChair.rotation.y = Math.PI / 2;
       loungeGroup.add(armChair);
       scene.add(loungeGroup);
 
       registerInteractive(loungeGroup, {
-        category: 'Trung tâm văn phòng',
-        title: 'Khu Nghỉ ngơi, Sofa & Hồ cá',
-        desc: 'Khu vực trung tâm văn phòng với ghế sofa êm ái, hồ cá cảnh và quầy cà phê cho nhân viên thư giãn.',
-        actionLabel: 'Tới khu Trung tâm',
+        category: 'Phòng Nghỉ ngơi riêng',
+        title: 'Phòng Lounge, Sofa & Hồ cá Cyber',
+        desc: 'Phòng nghỉ ngơi riêng biệt ở giữa tầng với sofa LED, hồ cá phát sáng và quầy pha chế cà phê.',
+        actionLabel: 'Vào Phòng Nghỉ ngơi',
         focusPos: { x: 0.0, y: 3.4, z: 6.2 },
         focusTarget: { x: 0.0, y: 0.8, z: 0.0 },
         onAction: () => {
           animateCameraTo({ x: 0.0, y: 3.4, z: 6.2 }, { x: 0.0, y: 0.8, z: 0.0 });
-          return 'Đã chuyển tới khu vực Trung tâm.';
+          return 'Đã di chuyển vào Phòng Nghỉ ngơi.';
         }
       });
 
-      // Central Coffee Bar / Pantry (x: -2.5, z: 2.2)
       const pantryGroup = new THREE.Group();
-      pantryGroup.position.set(-2.5, 0, 2.2);
-      const counter = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.92, 0.82), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+      pantryGroup.position.set(-2.4, 0, 1.8);
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.92, 0.82), darkMetalMat);
       counter.position.y = 0.46;
-      counter.castShadow = true;
-      counter.receiveShadow = true;
       pantryGroup.add(counter);
-      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.06, 0.88), woodMat);
+      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.06, 0.88), woodMat);
       counterTop.position.y = 0.94;
       pantryGroup.add(counterTop);
-      const espresso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.38), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.25 }));
+      const counterNeon = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.04, 0.04), neonCyanMat);
+      counterNeon.position.set(0, 0.9, -0.43);
+      pantryGroup.add(counterNeon);
+      const espresso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.38), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.2 }));
       espresso.position.set(-0.45, 1.18, 0);
-      espresso.castShadow = true;
       pantryGroup.add(espresso);
-      [0.35, 0.52].forEach((cx) => {
-        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.11, 14), whiteMat);
-        cup.position.set(cx, 1.02, 0.1);
-        pantryGroup.add(cup);
-      });
       [-0.55, 0.55].forEach((sx) => {
         const stoolBase = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.18, 0.68, 12), darkMetalMat);
         stoolBase.position.set(sx, 0.34, -0.78);
         pantryGroup.add(stoolBase);
-        const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 16), woodMat);
+        const stoolSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 16), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
         stoolSeat.position.set(sx, 0.7, -0.78);
         pantryGroup.add(stoolSeat);
       });
       scene.add(pantryGroup);
 
-      // --- 0C. Outdoor Scenery: Terrace, Park, City Skyline, Clouds, Sun/Moon ---
-      const terraceDeck = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 24.2), woodMat);
-      terraceDeck.position.set(17.8, -0.1, 0);
-      terraceDeck.receiveShadow = true;
-      scene.add(terraceDeck);
-      const terraceRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 24.2), glassMat);
-      terraceRail.position.set(19.45, 0.45, 0);
-      scene.add(terraceRail);
-      const terraceTopRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 24.2), darkMetalMat);
-      terraceTopRail.position.set(19.45, 0.92, 0);
-      scene.add(terraceTopRail);
-
-      const parkGround = new THREE.Mesh(
-        new THREE.PlaneGeometry(45, 56),
-        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.95 })
-      );
-      parkGround.rotation.x = -Math.PI / 2;
-      parkGround.position.set(34, -0.35, 0);
-      parkGround.receiveShadow = true;
-      scene.add(parkGround);
-
-      function createOutdoorTree(x, z, scale) {
-        const tg = new THREE.Group();
-        const trunk = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.16 * scale, 0.24 * scale, 1.6 * scale, 8),
-          new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 })
-        );
-        trunk.position.y = 0.8 * scale;
-        tg.add(trunk);
-        const crown = new THREE.Mesh(
-          new THREE.DodecahedronGeometry(1.05 * scale, 1),
-          new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 })
-        );
-        crown.position.y = 2.1 * scale;
-        tg.add(crown);
-        tg.position.set(x, -0.35, z);
-        scene.add(tg);
-      }
-      [
-        [21.5, -7.5, 1.1],
-        [22.2, 6.8, 1.25],
-        [24.0, -1.2, 0.95],
-        [23.5, 11.5, 1.15],
-        [21.8, -12.5, 1.0]
-      ].forEach(([tx, tz, ts]) => createOutdoorTree(tx, tz, ts));
-
-      const cityWindowMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
-      const buildings = [
-        { x: 31, z: -13, w: 3.5, h: 10, d: 3.5, c: 0x475569 },
-        { x: 33, z: -4, w: 4.2, h: 14, d: 4.0, c: 0x334155 },
-        { x: 30.5, z: 4.5, w: 3.4, h: 9, d: 3.4, c: 0x64748b },
-        { x: 34, z: 11, w: 4.5, h: 12.5, d: 4.2, c: 0x1e293b },
-        { x: 35, z: -18, w: 4.0, h: 11, d: 4.0, c: 0x334155 }
-      ];
-      buildings.forEach((b) => {
-        const bMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(b.w, b.h, b.d),
-          new THREE.MeshStandardMaterial({ color: b.c, roughness: 0.75 })
-        );
-        bMesh.position.set(b.x, b.h / 2 - 0.35, b.z);
-        scene.add(bMesh);
-        for (let wy = 1.6; wy < b.h - 1; wy += 1.5) {
-          const wStrip = new THREE.Mesh(new THREE.PlaneGeometry(b.d * 0.72, 0.45), cityWindowMat);
-          wStrip.rotation.y = -Math.PI / 2;
-          wStrip.position.set(b.x - b.w / 2 - 0.02, wy - 0.35, b.z);
-          scene.add(wStrip);
-        }
-      });
-
-      const celestialMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-      const celestialBody = new THREE.Mesh(new THREE.SphereGeometry(1.3, 18, 18), celestialMat);
-      celestialBody.position.set(35, 14, -12);
-      scene.add(celestialBody);
-
-      const clouds = [];
-      for (let ci = 0; ci < 5; ci++) {
-        const cg = new THREE.Group();
-        const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, transparent: true, opacity: 0.88 });
-        [0, 0.9, -0.8].forEach((ox, k) => {
-          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.85 - k * 0.12, 10, 10), cMat);
-          puff.position.set(ox * 0.5, k === 0 ? 0.2 : 0, ox);
-          cg.add(puff);
-        });
-        cg.position.set(25 + ci * 2.4, 9.5 + (ci % 2) * 1.4, -14 + ci * 7);
-        scene.add(cg);
-        clouds.push(cg);
-      }
-
-      // --- Helper Builders ---
       function createChair(colorHex) {
         const g = new THREE.Group();
-        const seatMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.65 });
+        const seatMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55, metalness: 0.2 });
         const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.42, 12), darkMetalMat);
         stem.position.y = 0.24;
         g.add(stem);
@@ -1624,12 +1650,10 @@
         }
         const seat = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.08, 0.52), seatMat);
         seat.position.y = 0.48;
-        seat.castShadow = true;
         g.add(seat);
         const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.62, 0.07), seatMat);
         back.position.set(0, 0.84, -0.24);
         back.rotation.x = -0.08;
-        back.castShadow = true;
         g.add(back);
         [-0.29, 0.29].forEach((ax) => {
           const arm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.34), darkMetalMat);
@@ -1641,24 +1665,11 @@
 
       function createPlant(scale = 1) {
         const g = new THREE.Group();
-        const pot = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.28 * scale, 0.2 * scale, 0.48 * scale, 16),
-          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
-        );
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * scale, 0.2 * scale, 0.48 * scale, 16), darkMetalMat);
         pot.position.y = 0.24 * scale;
-        pot.castShadow = true;
         g.add(pot);
-        const soil = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.25 * scale, 0.25 * scale, 0.04 * scale, 16),
-          new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.9 })
-        );
-        soil.position.y = 0.47 * scale;
-        g.add(soil);
-        const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.55 });
-        const stem = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.03 * scale, 0.04 * scale, 0.9 * scale, 8),
-          new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.7 })
-        );
+        const leafMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.5 });
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * scale, 0.04 * scale, 0.9 * scale, 8), new THREE.MeshStandardMaterial({ color: 0x047857 }));
         stem.position.y = 0.85 * scale;
         g.add(stem);
         for (let i = 0; i < 7; i++) {
@@ -1668,34 +1679,31 @@
           const rad = (0.18 + (i % 2) * 0.14) * scale;
           leaf.position.set(Math.cos(ang) * rad, (0.85 + (i % 3) * 0.22) * scale, Math.sin(ang) * rad);
           leaf.rotation.set(0.3, ang, 0.2);
-          leaf.castShadow = true;
           g.add(leaf);
         }
         return g;
       }
 
-      // --- 1. Workstations inside Functional Rooms ---
       const codeTex = makeScreenTexture('code');
       const chartTex = makeScreenTexture('chart');
 
-      function createWorkstation(x, z, rotY, isHero) {
+      function createWorkstation(x, yBase, z, rotY, isHero) {
         const g = new THREE.Group();
-        g.position.set(x, 0, z);
+        g.position.set(x, yBase, z);
         g.rotation.y = rotY;
         const top = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.07, 1.05), woodMat);
         top.position.y = 0.76;
         top.castShadow = true;
         top.receiveShadow = true;
         g.add(top);
+        const deskLed = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.025, 0.03), neonCyanMat);
+        deskLed.position.set(0, 0.74, 0.52);
+        g.add(deskLed);
         [[-1.1, -0.45], [1.1, -0.45], [-1.1, 0.45], [1.1, 0.45]].forEach(([lx, lz]) => {
           const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.74, 0.06), darkMetalMat);
           leg.position.set(lx, 0.37, lz);
-          leg.castShadow = true;
           g.add(leg);
         });
-        const mat = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.01, 0.42), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 }));
-        mat.position.set(0, 0.8, 0.14);
-        g.add(mat);
         [-0.44, 0.44].forEach((mx, idx) => {
           const stand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.06), darkMetalMat);
           stand.position.set(mx, 0.92, -0.28);
@@ -1703,7 +1711,6 @@
           const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.48, 0.04), darkMetalMat);
           bezel.position.set(mx, 1.12, -0.26);
           bezel.rotation.y = idx === 0 ? 0.12 : -0.12;
-          bezel.castShadow = true;
           g.add(bezel);
           const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.77, 0.43), new THREE.MeshBasicMaterial({ map: idx === 0 ? codeTex : chartTex }));
           screen.position.set(mx, 1.12, -0.238);
@@ -1713,14 +1720,7 @@
         const kb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.15), darkMetalMat);
         kb.position.set(-0.08, 0.815, 0.14);
         g.add(kb);
-        const mouse = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 0.11), whiteMat);
-        mouse.position.set(0.28, 0.815, 0.14);
-        g.add(mouse);
-        const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.1, 14), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 }));
-        mug.position.set(0.78, 0.85, 0.18);
-        mug.castShadow = true;
-        g.add(mug);
-        const chair = createChair(isHero ? 0x0284c7 : 0x475569);
+        const chair = createChair(isHero ? 0x0284c7 : 0x334155);
         chair.position.set(0, 0, 0.85);
         chair.rotation.y = Math.PI + (isHero ? 0.18 : -0.15);
         g.add(chair);
@@ -1728,43 +1728,38 @@
         return g;
       }
 
-      // 15 Desks grouped inside the 3 functional rooms + CEO Desk in CEO Office
       const deskCoords = [
-        // Tech Lab (x: -16..-5.5, z: -12..-3.5)
-        { role: 'coder1', x: -13.2, z: -9.8, hero: true },
-        { role: 'coder2', x: -10.0, z: -9.8, hero: true },
-        { role: 'devops1', x: -13.2, z: -6.4, hero: false },
-        { role: 'devops2', x: -10.0, z: -6.4, hero: false },
-        { role: 'qa', x: -7.0, z: -9.8, hero: false },
-        // Data & Research Lab (x: -16..-5.5, z: 3.5..12)
-        { role: 'researcher1', x: -13.2, z: 6.0, hero: false },
-        { role: 'researcher2', x: -10.0, z: 6.0, hero: false },
-        { role: 'analyst1', x: -13.2, z: 9.6, hero: false },
-        { role: 'analyst2', x: -10.0, z: 9.6, hero: false },
-        // Creative & Marketing Studio (x: 5.5..16, z: 3.5..12)
-        { role: 'content1', x: 8.0, z: 6.0, hero: false },
-        { role: 'content2', x: 11.4, z: 6.0, hero: false },
-        { role: 'uiux1', x: 8.0, z: 9.6, hero: false },
-        { role: 'uiux2', x: 11.4, z: 9.6, hero: false },
-        { role: 'marketing1', x: 14.2, z: 6.0, hero: false },
-        { role: 'marketing2', x: 14.2, z: 9.6, hero: false }
+        { role: 'coder1', x: -13.2, y: 0, z: -9.8, hero: true },
+        { role: 'coder2', x: -10.0, y: 0, z: -9.8, hero: true },
+        { role: 'devops1', x: -13.2, y: 0, z: -6.4, hero: false },
+        { role: 'devops2', x: -10.0, y: 0, z: -6.4, hero: false },
+        { role: 'qa', x: -7.2, y: 0, z: -9.8, hero: false },
+        { role: 'researcher1', x: -13.2, y: 0, z: 6.0, hero: false },
+        { role: 'researcher2', x: -10.0, y: 0, z: 6.0, hero: false },
+        { role: 'analyst1', x: -13.2, y: 0, z: 9.6, hero: false },
+        { role: 'analyst2', x: -10.0, y: 0, z: 9.6, hero: false },
+        { role: 'content1', x: 8.0, y: 0, z: 6.0, hero: false },
+        { role: 'content2', x: 11.4, y: 0, z: 6.0, hero: false },
+        { role: 'uiux1', x: 8.0, y: 0, z: 9.6, hero: false },
+        { role: 'uiux2', x: 11.4, y: 0, z: 9.6, hero: false },
+        { role: 'marketing1', x: 14.2, y: 0, z: 6.0, hero: false },
+        { role: 'marketing2', x: 14.2, y: 0, z: 9.6, hero: false }
       ];
       const desksByRole = {};
       deskCoords.forEach((dc) => {
-        desksByRole[dc.role] = createWorkstation(dc.x, dc.z, 0, dc.hero);
+        desksByRole[dc.role] = createWorkstation(dc.x, dc.y, dc.z, 0, dc.hero);
       });
       const heroDesk = desksByRole.coder1;
 
-      // Server Rack in Tech Lab
-      const serverRack = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.8), darkMetalMat);
-      serverRack.position.set(-15.1, 1.1, -6.4);
-      serverRack.castShadow = true;
+      const serverRack = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.4, 0.8), darkMetalMat);
+      serverRack.position.set(-15.1, 1.2, -6.4);
       scene.add(serverRack);
+      const serverLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.0, 0.6), neonCyanMat);
+      serverLed.position.set(-14.63, 1.2, -6.4);
+      scene.add(serverLed);
 
-      // CEO Executive Desk in CEO Private Office (x: 11.4, z: -8.8)
-      createWorkstation(11.4, -8.8, 0, true);
+      createWorkstation(11.4, floor2Y, -8.8, 0, true);
 
-      // Desk Lamp on Coder 1's Desk
       const lampGroup = new THREE.Group();
       lampGroup.position.set(-14.1, 0.8, -10.0);
       const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.03, 16), darkMetalMat);
@@ -1773,11 +1768,11 @@
       lampArm.position.set(0, 0.26, 0);
       lampArm.rotation.z = -0.25;
       lampGroup.add(lampArm);
-      const lampHead = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
+      const lampHead = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.16, 16), darkMetalMat);
       lampHead.position.set(0.12, 0.5, 0.04);
       lampHead.rotation.z = 0.5;
       lampGroup.add(lampHead);
-      const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+      const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
       const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), lampBulbMat);
       lampBulb.position.set(0.14, 0.45, 0.04);
       lampGroup.add(lampBulb);
@@ -1787,28 +1782,28 @@
       let isLampOn = true;
       registerInteractive(lampGroup, {
         category: 'Phòng Kỹ thuật',
-        title: 'Đèn bàn thông minh',
-        desc: 'Đèn LED chống chói ánh sáng vàng ấm.',
+        title: 'Đèn bàn LED Cyberpunk',
+        desc: 'Đèn bàn ánh sáng Cyan chống mỏi mắt.',
         actionLabel: 'Bật / Tắt đèn bàn',
         focusPos: { x: -12.6, y: 1.9, z: -8.0 },
         focusTarget: { x: -14.1, y: 1.1, z: -10.0 },
         onAction: () => {
           isLampOn = !isLampOn;
           deskLampLight.intensity = isLampOn ? 0.85 : 0;
-          lampBulbMat.color.setHex(isLampOn ? 0xfde047 : 0x475569);
+          lampBulbMat.color.setHex(isLampOn ? 0x00f5ff : 0x475569);
           return isLampOn ? 'Đã bật đèn bàn.' : 'Đã tắt đèn bàn.';
         }
       });
 
-      // Meeting Room Conference Table (x: 0.5, z: -8.6)
       const meetingGroup = new THREE.Group();
-      meetingGroup.position.set(0.5, 0, -8.6);
-      roomLightMeeting.position.set(0.5, 4.2, -8.6);
-      const confTop = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.08, 1.65), woodMat);
+      meetingGroup.position.set(0.2, floor2Y, -8.6);
+      roomLightMeeting.position.set(0.2, floor2Y + 3.6, -8.6);
+      const confTop = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.08, 1.65), woodMat);
       confTop.position.y = 0.76;
-      confTop.castShadow = true;
-      confTop.receiveShadow = true;
       meetingGroup.add(confTop);
+      const confLed = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.03, 1.67), neonGreenMat);
+      confLed.position.y = 0.73;
+      meetingGroup.add(confLed);
       [-1.7, 1.7].forEach((lx) => {
         const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.74, 1.0), darkMetalMat);
         leg.position.set(lx, 0.37, 0);
@@ -1824,28 +1819,26 @@
         meetingGroup.add(c2);
       });
       const ceoMeetChair = createChair(0xf59e0b);
-      ceoMeetChair.position.set(2.8, 0, 0);
+      ceoMeetChair.position.set(2.9, 0, 0);
       ceoMeetChair.rotation.y = -Math.PI / 2;
       meetingGroup.add(ceoMeetChair);
       scene.add(meetingGroup);
 
-      // Plants around the campus
       [
-        { x: -15.0, z: -11.0, s: 1.15 },
-        { x: 15.0, z: -11.0, s: 1.15 },
-        { x: 15.0, z: 11.0, s: 1.2 },
-        { x: -15.0, z: 11.0, s: 1.15 },
-        { x: -4.2, z: -2.2, s: 1.0 },
-        { x: 4.2, z: -2.2, s: 1.0 }
+        { x: -15.0, y: 0, z: -11.0, s: 1.15 },
+        { x: 15.0, y: floor2Y, z: -11.0, s: 1.1 },
+        { x: 15.0, y: 0, z: 11.0, s: 1.2 },
+        { x: -15.0, y: 0, z: 11.0, s: 1.15 },
+        { x: -4.4, y: 0, z: -3.0, s: 0.95 },
+        { x: 4.4, y: 0, z: -3.0, s: 0.95 }
       ].forEach((p) => {
         const plant = createPlant(p.s);
-        plant.position.set(p.x, 0, p.z);
+        plant.position.set(p.x, p.y, p.z);
         scene.add(plant);
       });
 
-      // Wall Clock in Central Hub
       const clockGroup = new THREE.Group();
-      clockGroup.position.set(11.4, 2.9, -11.85);
+      clockGroup.position.set(11.4, floor2Y + 2.9, -11.85);
       const clockBody = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 24), darkMetalMat);
       clockBody.rotation.x = Math.PI / 2;
       clockGroup.add(clockBody);
@@ -1855,7 +1848,7 @@
       const hourHand = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.18, 0.02), darkMetalMat);
       hourHand.position.set(0, 0.07, 0.045);
       clockGroup.add(hourHand);
-      const minHand = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.27, 0.02), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
+      const minHand = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.27, 0.02), new THREE.MeshBasicMaterial({ color: 0x00f5ff }));
       minHand.position.set(0, 0.11, 0.05);
       clockGroup.add(minHand);
       scene.add(clockGroup);
@@ -2016,7 +2009,7 @@
         }
         applyPose(Boolean(cfg.seated));
 
-        g.position.set(cfg.x, 0, cfg.z);
+        g.position.set(cfg.x, cfg.y || 0, cfg.z);
         g.rotation.y = cfg.rotY || 0;
         scene.add(g);
 
@@ -2065,9 +2058,9 @@
         createAgent3D({
           id: 'leader', isLeader: true, shortName: 'CEO / Leader', fullName: 'CEO / Leader — Phòng Quản lý riêng',
           shirtColor: 0x1e293b, hairColor: 0x0f172a, accentColor: 0xf59e0b, accentHex: '#f59e0b',
-          x: 11.4, z: -7.95, rotY: Math.PI, seated: true,
+          x: 11.4, y: floor2Y, z: -7.95, rotY: Math.PI, seated: true,
           deskSeat: { x: 11.4, z: -7.95, rotY: Math.PI },
-          waypoints: [{ x: 11.4, z: -7.95, sitAtRest: true, rotY: Math.PI }, { x: 7.5, z: -3.0 }, { x: 0.5, z: -3.2 }, { x: 2.0, z: -6.8 }],
+          waypoints: [{ x: 11.4, z: -7.95, sitAtRest: true, rotY: Math.PI }, { x: 7.5, z: -6.5 }, { x: 3.1, z: -8.6, sitAtRest: true, rotY: -Math.PI / 2 }],
           tasks: ['Làm việc tại Phòng Quản lý riêng; sang Phòng họp để phân công công việc cho các phòng.']
         }),
         createAgent3D({
@@ -2203,8 +2196,8 @@
         const a2 = getAgent(toId);
         if (!a1 || !a2) return;
         const geo = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(a1.group.position.x, 1.05, a1.group.position.z),
-          new THREE.Vector3(a2.group.position.x, 1.05, a2.group.position.z)
+          new THREE.Vector3(a1.group.position.x, a1.group.position.y + 1.05, a1.group.position.z),
+          new THREE.Vector3(a2.group.position.x, a2.group.position.y + 1.05, a2.group.position.z)
         ]);
         const mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.95 });
         const line = new THREE.Line(geo, mat);
@@ -3003,7 +2996,7 @@
         try {
           workflowStatusEl.textContent = apiKey ? 'AI Thật: CEO họp giao việc' : 'Mô phỏng: CEO họp giao việc';
           setAgentRing('leader', 0xf59e0b, 0.95);
-          leader.overrideTarget = { x: 3.3, z: -8.6 };
+          leader.overrideTarget = { x: 3.1, z: -8.6 };
           leader.overrideSeatedRotY = -Math.PI / 2;
           appendLog('👔 CEO / Leader', 'Đang tập hợp tại Phòng họp kính để phân công công việc cho 7 bộ phận (mỗi bộ phận 2 nhân viên) và QA...', 'leader');
 
@@ -3605,24 +3598,24 @@
 
       const presets = {
         overview: {
-          pos: { x: 20.0, y: 16.5, z: 21.0 },
-          target: { x: 0, y: 1.0, z: 0 }
+          pos: { x: 22.0, y: 19.0, z: 23.0 },
+          target: { x: 0, y: 2.0, z: 0 }
         },
         center: {
-          pos: { x: 0.0, y: 4.5, z: 8.2 },
-          target: { x: 0.0, y: 0.8, z: 0.0 }
+          pos: { x: 0.0, y: 3.6, z: 6.5 },
+          target: { x: 0.0, y: 0.9, z: 0.0 }
         },
         ceo: {
-          pos: { x: 7.5, y: 3.2, z: -3.2 },
-          target: { x: 11.4, y: 1.0, z: -8.6 }
+          pos: { x: 7.8, y: floor2Y + 3.2, z: -3.0 },
+          target: { x: 11.4, y: floor2Y + 1.0, z: -8.6 }
         },
         meeting: {
-          pos: { x: 0.5, y: 3.4, z: -2.8 },
-          target: { x: 0.5, y: 1.1, z: -8.6 }
+          pos: { x: 0.2, y: floor2Y + 3.4, z: -3.0 },
+          target: { x: 0.2, y: floor2Y + 1.1, z: -8.6 }
         },
         tech: {
           pos: { x: -5.2, y: 4.2, z: -2.2 },
-          target: { x: -10.8, y: 1.0, z: -8.0 }
+          target: { x: -11.0, y: 1.0, z: -8.0 }
         },
         data: {
           pos: { x: -5.2, y: 4.2, z: 2.5 },
@@ -3972,22 +3965,20 @@
           roomLightMeeting.intensity = 1.35;
         }
         if (mode === 'day') {
-          cityWindowMat.color.setHex(0x94a3b8);
+          scene.background.setHex(0x0b1120);
+          scene.fog.color.setHex(0x0b1120);
           beamLedMat.color.setHex(0xbae6fd);
-          celestialMat.color.setHex(0xfef08a);
-          celestialBody.position.set(31, 14, -12);
         } else if (mode === 'sunset') {
-          cityWindowMat.color.setHex(0xfde047);
-          beamLedMat.color.setHex(0xfdba74);
-          celestialMat.color.setHex(0xf97316);
-          celestialBody.position.set(27, 6.5, -8);
+          scene.background.setHex(0x1e1b4b);
+          scene.fog.color.setHex(0x1e1b4b);
+          beamLedMat.color.setHex(0xf472b6);
         } else {
-          cityWindowMat.color.setHex(0xfef08a);
-          beamLedMat.color.setHex(0x38bdf8);
-          celestialMat.color.setHex(0xe2e8f0);
-          celestialBody.position.set(25, 11.5, -12);
+          scene.background.setHex(0x04070f);
+          scene.fog.color.setHex(0x04070f);
+          beamLedMat.color.setHex(0x00f5ff);
         }
       }
+
 
       document.getElementById('btn-mode-day').addEventListener('click', () => setLightingMode('day'));
       document.getElementById('btn-mode-sunset').addEventListener('click', () => setLightingMode('sunset'));
@@ -4136,12 +4127,8 @@
           camState.desiredSpherical.theta += 0.0032;
         }
 
-        // Drift outdoor clouds & swim aquarium fish
+        // Swim aquarium fish in Private Central Relaxation Room
         const nowSec = performance.now() * 0.001;
-        clouds.forEach((cg, i) => {
-          cg.position.z += 0.006 * (1 + i * 0.12);
-          if (cg.position.z > 20) cg.position.z = -18;
-        });
         fishMeshes.forEach((f, i) => {
           f.position.z = Math.sin(nowSec * 1.3 + i * 2) * 0.34;
           f.position.y = 1.08 + Math.cos(nowSec * 1.8 + i) * 0.08;
@@ -4256,8 +4243,8 @@
             activeBeams.splice(b, 1);
           } else {
             const posAttr = bm.line.geometry.attributes.position;
-            posAttr.setXYZ(0, bm.a1.group.position.x, 1.05, bm.a1.group.position.z);
-            posAttr.setXYZ(1, bm.a2.group.position.x, 1.05, bm.a2.group.position.z);
+            posAttr.setXYZ(0, bm.a1.group.position.x, bm.a1.group.position.y + 1.05, bm.a1.group.position.z);
+            posAttr.setXYZ(1, bm.a2.group.position.x, bm.a2.group.position.y + 1.05, bm.a2.group.position.z);
             posAttr.needsUpdate = true;
             bm.line.material.opacity = 0.55 + 0.4 * Math.sin(nowMs * 0.012);
           }

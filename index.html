@@ -960,7 +960,7 @@
         <summary style="cursor:pointer;color:#38bdf8;font-weight:600;user-select:none;">⚙️ Model Gemini Free cho từng vai trò</summary>
         <div class="model-grid" id="role-models-grid" style="margin-top:6px;">
           <div class="model-cell"><label for="model-leader">Leader</label><select class="model-select" id="model-leader" data-role="leader"></select></div>
-          <div class="model-cell"><label for="model-coder">Coder (x2)</label><select class="model-select" id="model-coder" data-role="coder"></select></div>
+          <div class="model-cell"><label for="model-coder">Coder (x3)</label><select class="model-select" id="model-coder" data-role="coder"></select></div>
           <div class="model-cell"><label for="model-researcher">Web Researcher (x2)</label><select class="model-select" id="model-researcher" data-role="researcher"></select></div>
           <div class="model-cell"><label for="model-content">Content Creator (x2)</label><select class="model-select" id="model-content" data-role="content"></select></div>
           <div class="model-cell"><label for="model-qa">QA</label><select class="model-select" id="model-qa" data-role="qa"></select></div>
@@ -1643,7 +1643,7 @@
         taskTitle: 'Chờ lệnh từ CEO / Sếp...',
         depts: [
           { id: 'leader', name: 'CEO / Leader', color: '#f59e0b', progress: 0, status: 'Sẵn sàng' },
-          { id: 'coder', name: 'Coder (x2)', color: '#38bdf8', progress: 0, status: 'Nghỉ ngơi' },
+          { id: 'coder', name: 'Coder (x3)', color: '#38bdf8', progress: 0, status: 'Nghỉ ngơi' },
           { id: 'researcher', name: 'Web Researcher (x2)', color: '#c084fc', progress: 0, status: 'Nghỉ ngơi' },
           { id: 'content', name: 'Content Creator (x2)', color: '#f472b6', progress: 0, status: 'Nghỉ ngơi' },
           { id: 'analyst', name: 'Data Analyst (x2)', color: '#7dd3fc', progress: 0, status: 'Nghỉ ngơi' },
@@ -1698,7 +1698,7 @@
         // Left Column: Department Progress Bars
         jctx.fillStyle = '#94a3b8';
         jctx.font = 'bold 16px Inter, sans-serif';
-        jctx.fillText('TIẾN ĐỘ CÁC BỘ PHẬN (16 AI AGENTS)', 28, 102);
+        jctx.fillText('TIẾN ĐỘ CÁC BỘ PHẬN (17 AI AGENTS)', 28, 102);
 
         jumboState.depts.forEach((d, idx) => {
           const y = 120 + idx * 46;
@@ -1924,8 +1924,9 @@
         x: 0.5, y: 2.45, z: -9.8, rotY: 0,
         focusPos: { x: 0.5, y: 2.5, z: -4.2 },
         rows: [
-          { key: 'coder1', who: 'Coder 1', step: 'Nghỉ', detail: 'Chờ thiết kế kiến trúc & cấu trúc mã nguồn.' },
-          { key: 'coder2', who: 'Coder 2', step: 'Nghỉ', detail: 'Chờ viết mã hoàn chỉnh & tối ưu.' },
+          { key: 'coder1', who: 'Coder 1', step: 'Nghỉ', detail: 'Chờ chia việc nội bộ & thiết kế khung.' },
+          { key: 'coder2', who: 'Coder 2', step: 'Nghỉ', detail: 'Chờ xử lý logic lõi & dữ liệu.' },
+          { key: 'coder3', who: 'Coder 3', step: 'Nghỉ', detail: 'Chờ tích hợp, kiểm lỗi & xuất code.' },
           { key: 'devops1', who: 'DevOps 1', step: 'Nghỉ', detail: 'Chờ rà soát kiến trúc & hiệu năng.' },
           { key: 'devops2', who: 'DevOps 2', step: 'Nghỉ', detail: 'Chờ kiểm tra bảo mật & triển khai.' }
         ]
@@ -1994,7 +1995,7 @@
 
       function updateRoleOnBoard(roleKey, who1Step, who1Detail, who2Step, who2Detail) {
         const map = {
-          coder: { board: 'tech', k1: 'coder1', k2: 'coder2' },
+          coder: { board: 'tech', k1: 'coder1', k2: 'coder2', k3: 'coder3' },
           devops: { board: 'tech', k1: 'devops1', k2: 'devops2' },
           researcher: { board: 'data', k1: 'researcher1', k2: 'researcher2' },
           analyst: { board: 'data', k1: 'analyst1', k2: 'analyst2' },
@@ -2196,9 +2197,10 @@
 
       // 15 Desks inside Ground-Floor Parallel Rooms + CEO Desk at Left End
       const deskCoords = [
-        // Tech Lab (x: -4..5, z: -10..-2.2)
-        { role: 'coder1', x: -1.8, z: -8.2, rotY: 0, hero: true },
-        { role: 'coder2', x: 2.2, z: -8.2, rotY: 0, hero: true },
+        // Tech Lab (x: -4..5, z: -10..-2.2) - 3 Coder desks + 2 DevOps desks
+        { role: 'coder1', x: -2.2, z: -8.2, rotY: 0, hero: true },
+        { role: 'coder2', x: 0.6, z: -8.2, rotY: 0, hero: true },
+        { role: 'coder3', x: 3.4, z: -8.2, rotY: 0, hero: true },
         { role: 'devops1', x: -1.8, z: -4.8, rotY: 0, hero: false },
         { role: 'devops2', x: 2.2, z: -4.8, rotY: 0, hero: false },
         // QA Room (x: 5..12, z: -10..-2.2)
@@ -2227,15 +2229,15 @@
 
       // Server Rack in Tech Lab
       const serverRack = new THREE.Mesh(new THREE.BoxGeometry(0.85, 2.2, 0.8), darkMetalMat);
-      serverRack.position.set(4.1, 1.1, -8.2);
+      serverRack.position.set(-3.4, 1.1, -4.8);
       scene.add(serverRack);
       const serverLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.8, 0.6), neonCyanMat);
-      serverLed.position.set(3.65, 1.1, -8.2);
+      serverLed.position.set(-2.95, 1.1, -4.8);
       scene.add(serverLed);
 
       // Desk Lamp on Coder 1's Desk
       const lampGroup = new THREE.Group();
-      lampGroup.position.set(-2.7, 0.8, -8.4);
+      lampGroup.position.set(-3.1, 0.8, -8.4);
       const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.03, 16), darkMetalMat);
       lampGroup.add(lampBase);
       const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.52, 8), darkMetalMat);
@@ -2251,7 +2253,7 @@
       lampBulb.position.set(0.14, 0.45, 0.04);
       lampGroup.add(lampBulb);
       scene.add(lampGroup);
-      deskLampLight.position.set(-2.2, 1.8, -8.0);
+      deskLampLight.position.set(-2.6, 1.8, -8.0);
 
       let isLampOn = true;
       registerInteractive(lampGroup, {
@@ -2548,20 +2550,28 @@
           tasks: ['Kiểm thử tại Phòng QA; đi dọc hành lang sang Phòng Nghỉ trưa khi hoàn tất.']
         }),
         createAgent3D({
-          id: 'coder1', shortName: 'Coder 1', fullName: 'Coder 1 — Phòng Kỹ thuật',
+          id: 'coder1', shortName: 'Coder 1', fullName: 'Coder 1 — Tự chia việc & Kiến trúc',
           shirtColor: 0x0284c7, hairColor: 0x0f172a, accentColor: 0x38bdf8, accentHex: '#38bdf8',
-          x: -1.8, z: -7.45, rotY: Math.PI, seated: true,
-          deskSeat: { x: -1.8, z: -7.45, rotY: Math.PI },
+          x: -2.2, z: -7.45, rotY: Math.PI, seated: true,
+          deskSeat: { x: -2.2, z: -7.45, rotY: Math.PI },
           waypoints: [{ x: 0.4, z: -1.2 }, { x: 12.8, z: 0.0 }, { x: 14.2, z: 3.7, sitAtRest: true, rotY: 0 }],
-          tasks: ['Lập trình tại Phòng Kỹ thuật cùng Coder 2.']
+          tasks: ['Tự chia việc nội bộ cho 3 Coder và thiết kế cấu trúc giao diện.']
         }),
         createAgent3D({
-          id: 'coder2', shortName: 'Coder 2', fullName: 'Coder 2 — Phòng Kỹ thuật',
+          id: 'coder2', shortName: 'Coder 2', fullName: 'Coder 2 — Logic lõi & Dữ liệu',
           shirtColor: 0x0369a1, hairColor: 0x334155, accentColor: 0x7dd3fc, accentHex: '#7dd3fc',
-          x: 2.2, z: -7.45, rotY: Math.PI, seated: true,
-          deskSeat: { x: 2.2, z: -7.45, rotY: Math.PI },
+          x: 0.6, z: -7.45, rotY: Math.PI, seated: true,
+          deskSeat: { x: 0.6, z: -7.45, rotY: Math.PI },
           waypoints: [{ x: 0.4, z: -1.2 }, { x: 13.2, z: 0.6 }, { x: 15.2, z: -5.4, sitAtRest: true, rotY: 0 }],
-          tasks: ['Hoàn thiện logic và tối ưu mã nguồn tại Phòng Kỹ thuật.']
+          tasks: ['Xây dựng logic JS, biểu đồ thời gian thực và thuật toán xử lý.']
+        }),
+        createAgent3D({
+          id: 'coder3', shortName: 'Coder 3', fullName: 'Coder 3 — Tích hợp & Xuất mã hoàn chỉnh',
+          shirtColor: 0x075985, hairColor: 0x1e293b, accentColor: 0x00f5ff, accentHex: '#00f5ff',
+          x: 3.4, z: -7.45, rotY: Math.PI, seated: true,
+          deskSeat: { x: 3.4, z: -7.45, rotY: Math.PI },
+          waypoints: [{ x: 0.4, z: -1.2 }, { x: 13.0, z: -0.4 }, { x: 14.8, z: -5.4, sitAtRest: true, rotY: 0 }],
+          tasks: ['Tích hợp phần việc của Coder 1 & 2, kiểm tra nút bấm và xuất index.html.']
         }),
         createAgent3D({
           id: 'devops1', shortName: 'DevOps 1', fullName: 'DevOps 1 — Phòng Kỹ thuật',
@@ -3307,7 +3317,15 @@
 
         // 1. Coder -> native code file (.html / .js / .py / .css / .txt)
         const coderIdle = !outputs.coder || /không cần tham gia|không cần viết mã/i.test(outputs.coder);
-        const codeBlocks = coderIdle ? [] : extractCodeBlocks(outputs.coder + '\n' + finalReport);
+        let coderSource = outputs.coder || '';
+        const c3Marker = coderSource.indexOf('[Coder 3');
+        const c2Marker = coderSource.indexOf('[Coder 2');
+        if (c3Marker !== -1) {
+          coderSource = coderSource.slice(c3Marker);
+        } else if (c2Marker !== -1) {
+          coderSource = coderSource.slice(c2Marker);
+        }
+        const codeBlocks = coderIdle ? [] : extractCodeBlocks(coderSource);
         let htmlCount = 0;
         codeBlocks.forEach((blk, idx) => {
           const isHtml = blk.lang === 'html' || /<!doctype\s+html|<html/i.test(blk.code);
@@ -3748,7 +3766,7 @@ ${prevCode}` : '');
         const leader = getAgent('leader');
         const qa = getAgent('qa');
         const deptPairs = {
-          coder: [getAgent('coder1'), getAgent('coder2')],
+          coder: [getAgent('coder1'), getAgent('coder2'), getAgent('coder3')],
           researcher: [getAgent('researcher1'), getAgent('researcher2')],
           content: [getAgent('content1'), getAgent('content2')],
           analyst: [getAgent('analyst1'), getAgent('analyst2')],
@@ -3928,7 +3946,7 @@ ${prevCode}` : '');
               const part2 = await callGemini(
                 apiKey,
                 sysPrompt2,
-                `Nhiệm vụ: ${taskText}\n\nPhần của ${roleTitle} 1 đã làm:\n${part1}`,
+                `Yêu cầu gốc: ${userGoal}\nNhiệm vụ: ${taskText}\n\nPhần của ${roleTitle} 1 đã làm:\n${part1}`,
                 roleModels[roleKey],
                 roleKey === 'coder' ? activeAttachments : undefined,
                 part2Tokens
@@ -3941,13 +3959,96 @@ ${prevCode}` : '');
               return `**[${roleTitle} 1]:** ${part1}\n\n**[${roleTitle} 2 - Phối hợp & Hoàn thiện]:** ${part2}`;
             }
 
-            queue('coder', () => runPair(
-              'coder',
-              'Coder',
-              'Bạn là Coder 1. Hãy phân tích kiến trúc, cấu trúc giao diện/chức năng cốt lõi (ngắn gọn 3-4 gạch đầu dòng) để Coder 2 viết mã hoàn chỉnh.',
-              'Bạn là Coder 2. Dựa trên thiết kế của Coder 1 và tệp đính kèm, hãy viết mã nguồn HTML/CSS/JS HOÀN CHỈNH 100% trong khối ```html ... ``` (không cắt bớt, giữ nguyên toàn bộ addEventListener, thêm ánh sáng Three.js nếu là 3D, đóng đầy đủ <\/script></body></html>).',
-              assignments.coder
-            ));
+            async function runCoderTrio(taskText) {
+              if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
+              if (!taskText || /không cần tham gia/i.test(taskText)) {
+                setJumboDept('coder', 1.0, 'Không cần');
+                updateRoomBoard('tech', null, {
+                  coder1: { step: 'Nghỉ', detail: 'Không cần tham gia.' },
+                  coder2: { step: 'Nghỉ', detail: 'Không cần tham gia.' },
+                  coder3: { step: 'Nghỉ', detail: 'Không cần tham gia.' }
+                });
+                return 'Không cần tham gia tác vụ này.';
+              }
+
+              // Step 1: Coder 1 internally divides work among Coder 1, Coder 2, Coder 3
+              setJumboDept('coder', 0.2, 'Coder 1 tự chia việc');
+              updateRoomBoard('tech', 'Coder tự chia việc', {
+                coder1: { step: 'Chia việc (20%)', detail: `Phân tích & chia nhiệm vụ cho 3 Coder: ${userGoal}` },
+                coder2: { step: 'Chờ chia việc', detail: 'Chờ Coder 1 phân công phần logic...' },
+                coder3: { step: 'Chờ chia việc', detail: 'Chờ Coder 1 & 2 bàn giao để tích hợp...' }
+              });
+              appendLog('💻 Coder 1 (Nội bộ)', `Đang tự chia việc cho nhóm 3 Coder theo yêu cầu: "${userGoal}"`);
+
+              await sleep(280);
+              const splitText = await callGemini(
+                apiKey,
+                'Bạn là Coder 1 (Trưởng nhóm kỹ thuật). Hãy tự chia nhỏ yêu cầu của sếp thành 3 phần rõ ràng cho 3 thành viên nội bộ (KHÔNG viết code HTML ở bước này). Trả lời đúng 3 dòng bắt đầu bằng: CODER1: (Khung giao diện HTML/CSS & CDN), CODER2: (Logic JS, biểu đồ thời gian thực/3D & dữ liệu), CODER3: (Tích hợp, gắn sự kiện nút bấm & xuất tệp hoàn chỉnh).',
+                `Yêu cầu GỐC của sếp (BẮT BUỘC bám sát): "${userGoal}"\nPhân công từ Leader: ${assignments.coder}`,
+                roleModels.coder,
+                activeAttachments,
+                1200
+              );
+
+              let c1Task = 'Thiết kế khung HTML/CSS & chọn thư viện CDN chuẩn.';
+              let c2Task = 'Viết logic xử lý JS, biểu đồ thời gian thực/dữ liệu lõi.';
+              let c3Task = 'Tích hợp toàn bộ, kiểm tra nút bấm và xuất index.html hoàn chỉnh.';
+              splitText.split('\n').forEach((ln) => {
+                if (ln.startsWith('CODER1:')) c1Task = ln.slice(7).trim();
+                if (ln.startsWith('CODER2:')) c2Task = ln.slice(7).trim();
+                if (ln.startsWith('CODER3:')) c3Task = ln.slice(7).trim();
+              });
+
+              showInteractionBeam('coder1', 'coder2', 0x00f5ff, 2600);
+              showInteractionBeam('coder1', 'coder3', 0x00f5ff, 2600);
+              updateRoomBoard('tech', 'Đang thực thi (3 Coder)', {
+                coder1: { step: 'Xong chia việc ✓', detail: c1Task },
+                coder2: { step: 'Đang làm (45%)', detail: c2Task },
+                coder3: { step: 'Chờ Coder 2', detail: c3Task }
+              });
+              appendLog('💻 Coder 1 → 2 & 3', `Tự chia nội bộ:\n• Coder 1: ${c1Task}\n• Coder 2: ${c2Task}\n• Coder 3: ${c3Task}`);
+
+              // Step 2: Coder 2 builds core JS / Chart / 3D logic
+              if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
+              await sleep(280);
+              const c2Logic = await callGemini(
+                apiKey,
+                'Bạn là Coder 2. Hãy viết phần logic JavaScript cốt lõi, cấu trúc dữ liệu, hàm cập nhật thời gian thực / thuật toán và danh sách ID phần tử HTML cần có (ngắn gọn, chính xác, bám sát yêu cầu gốc) để Coder 3 ghép vào tệp hoàn chỉnh.',
+                `Yêu cầu GỐC của sếp: "${userGoal}"\nNhiệm vụ của bạn (Coder 2): ${c2Task}\nKhung từ Coder 1: ${c1Task}`,
+                roleModels.coder,
+                activeAttachments,
+                2200
+              );
+
+              showInteractionBeam('coder2', 'coder3', 0x38bdf8, 2600);
+              setJumboDept('coder', 0.6, 'Coder 3 tích hợp');
+              updateRoomBoard('tech', 'Coder 3 tích hợp', {
+                coder2: { step: 'Xong logic ✓', detail: c2Logic.slice(0, 120) },
+                coder3: { step: 'Đang ghép (75%)', detail: 'Tích hợp HTML/CSS/JS & kiểm tra nút bấm...' }
+              });
+              appendLog('✅ Coder 2', `Đã hoàn thành phần logic lõi và chuyển giao sang Coder 3.`);
+
+              // Step 3: Coder 3 integrates & outputs complete single-file index.html
+              if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
+              await sleep(280);
+              const c3Code = await callGemini(
+                apiKey,
+                'Bạn là Coder 3 (Tích hợp & Xuất bản). BẮT BUỘC làm ĐÚNG CHỦ ĐỀ theo YÊU CẦU GỐC của sếp. Dựa trên phân công của Coder 1, logic lõi của Coder 2 và tệp đính kèm, hãy viết DUY NHẤT MỘT tệp HTML hoàn chỉnh 100% trong khối ```html ... ``` (không giải thích dài, không cắt bớt, mọi nút bấm và biểu đồ thời gian thực/canvas đều chạy thật, đóng đầy đủ <\/script></body></html>).',
+                `Yêu cầu GỐC của sếp (BẮT BUỘC bám sát): "${userGoal}"\nNhiệm vụ của bạn (Coder 3): ${c3Task}\nKhung Coder 1: ${c1Task}\nLogic Coder 2:\n${c2Logic}`,
+                roleModels.coder,
+                activeAttachments,
+                16384
+              );
+
+              setJumboDept('coder', 0.85, 'Xong phần Coder (x3)');
+              updateRoomBoard('tech', null, {
+                coder3: { step: 'Xong ✓', detail: 'Đã tích hợp và xuất mã nguồn hoàn chỉnh.' }
+              });
+              appendLog('✅ Coder 3', 'Đã tích hợp xong toàn bộ HTML/CSS/JS và xuất tệp hoàn chỉnh.');
+              return `**[Coder 1 - Tự chia việc]:** ${splitText}\n\n**[Coder 2 - Logic lõi]:** ${c2Logic}\n\n**[Coder 3 - Tích hợp hoàn chỉnh]:** ${c3Code}`;
+            }
+
+            queue('coder', () => runCoderTrio(assignments.coder));
             queue('researcher', () => runPair(
               'researcher',
               'Web Researcher',
@@ -4013,6 +4114,9 @@ ${prevCode}` : '');
             ['coder', 'devops', 'researcher', 'analyst', 'content', 'uiux', 'marketing'].forEach((rk) => {
               const act = !/không cần tham gia/i.test(outputs[rk] || '');
               updateRoleOnBoard(rk, act ? 'Xong ✓' : 'Nghỉ', outputs[rk], act ? 'Xong ✓' : 'Nghỉ', outputs[rk]);
+              if (rk === 'coder') {
+                updateRoomBoard('tech', null, { coder3: { step: act ? 'Xong ✓' : 'Nghỉ', detail: act ? 'Đã tích hợp & xuất index.html mẫu.' : 'Không tham gia' } });
+              }
             });
             if (!/không cần tham gia/i.test(outputs.coder)) appendLog('💻 Coder (x2)', outputs.coder);
             if (!/không cần tham gia/i.test(outputs.researcher)) appendLog('🌐 Web Researcher (x2)', outputs.researcher);

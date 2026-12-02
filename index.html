@@ -931,9 +931,9 @@
         <label class="cmd-label" for="task-prompt">Yêu cầu gửi cho Leader</label>
         <textarea class="cmd-textarea" id="task-prompt" placeholder="Ví dụ: Phân tích bản thiết kế đính kèm, đề xuất giao diện và kế hoạch triển khai..."></textarea>
         <div class="attach-row">
-          <input type="file" id="task-attachments" multiple accept="image/*,.txt,.md,.csv,.json,.html,.js,.ts,.py,.css,.pdf" style="display:none;" />
+          <input type="file" id="task-attachments" multiple accept="image/*,.zip,.txt,.md,.csv,.json,.html,.js,.ts,.py,.css,.pdf" style="display:none;" />
           <button class="btn" id="btn-add-attachment" type="button" style="background:rgba(255,255,255,0.08);padding:5px 10px;font-size:11.5px;">📎 Đính kèm tệp / ảnh</button>
-          <span id="attach-hint" style="font-size:11px;color:#64748b;">Hỗ trợ ảnh, PDF, code, tài liệu</span>
+          <span id="attach-hint" style="font-size:11px;color:#64748b;">Hỗ trợ .zip, ảnh, PDF, code, tài liệu</span>
         </div>
         <div class="attach-row" id="attachment-list"></div>
       </div>
@@ -2938,9 +2938,81 @@
         });
       }
 
+      async function ensureJSZipLoaded() {
+        if (typeof JSZip !== 'undefined') return true;
+        await new Promise((res) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+          sc.onload = res;
+          sc.onerror = res;
+          document.head.appendChild(sc);
+        });
+        return typeof JSZip !== 'undefined';
+      }
+
+      async function unpackZipAttachment(file) {
+        const ok = await ensureJSZipLoaded();
+        if (!ok) {
+          appendLog('⚠️ Hệ thống', `Không thể tải bộ giải nén để đọc tệp "${file.name}".`, 'leader');
+          return;
+        }
+        try {
+          const buf = await file.arrayBuffer();
+          const zip = await JSZip.loadAsync(buf);
+          const entries = Object.values(zip.files).filter((zf) => {
+            if (zf.dir) return false;
+            const n = zf.name;
+            if (n.startsWith('__MACOSX/') || n.includes('/.')) return false;
+            return /\.(html?|js|ts|jsx|tsx|css|json|md|txt|csv|py|xml|ya?ml|png|jpe?g|webp|gif|pdf|svg)$/i.test(n);
+          });
+
+          if (!entries.length) {
+            appendLog('⚠️ Hệ thống', `Tệp "${file.name}" không chứa tệp văn bản/ảnh/code hợp lệ.`, 'leader');
+            return;
+          }
+
+          let extractedCount = 0;
+          for (const entry of entries.slice(0, 12)) {
+            const lower = entry.name.toLowerCase();
+            const isImg = /\.(png|jpe?g|webp|gif)$/i.test(lower);
+            const isPdf = /\.pdf$/i.test(lower);
+            if (isImg || isPdf) {
+              const b64 = await entry.async('base64');
+              const ext = lower.split('.').pop();
+              const mime = isPdf ? 'application/pdf' : (ext === 'jpg' ? 'image/jpeg' : `image/${ext}`);
+              const blob = await entry.async('blob');
+              pendingAttachments.push({
+                name: `${file.name} → ${entry.name}`,
+                mimeType: mime,
+                isBinary: true,
+                base64: b64,
+                previewUrl: isImg ? URL.createObjectURL(blob) : null
+              });
+            } else {
+              const txt = await entry.async('string');
+              pendingAttachments.push({
+                name: `${file.name} → ${entry.name}`,
+                mimeType: 'text/plain',
+                isBinary: false,
+                textContent: txt.slice(0, 60000),
+                previewUrl: null
+              });
+            }
+            extractedCount++;
+          }
+          appendLog('📦 Hệ thống', `Đã giải nén ${extractedCount} tệp từ "${file.name}" để gửi cho CEO và các phòng.`, 'leader');
+        } catch (err) {
+          appendLog('⚠️ Hệ thống', `Lỗi giải nén "${file.name}": ${err.message}`, 'leader');
+        }
+      }
+
       taskAttachmentsInput.addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []);
         for (const f of files) {
+          if (/\.zip$/i.test(f.name)) {
+            await unpackZipAttachment(f);
+            continue;
+          }
           if (f.size > 4 * 1024 * 1024) {
             appendLog('⚠️ Hệ thống', `Tệp "${f.name}" lớn hơn 4MB, có thể làm chậm trình duyệt.`, 'leader');
           }

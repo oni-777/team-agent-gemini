@@ -880,6 +880,104 @@
         width: 240px;
       }
     }
+
+    .meeting-chat-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 290px;
+      min-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .meeting-msg {
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid #38bdf8;
+      border-radius: 6px;
+      padding: 7px 9px;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+    .meeting-msg.host {
+      background: rgba(245, 158, 11, 0.14);
+      border-left-color: #f59e0b;
+    }
+    .meeting-msg.leader {
+      background: rgba(168, 85, 247, 0.14);
+      border-left-color: #a855f7;
+    }
+    .meeting-msg-head {
+      font-weight: 700;
+      font-size: 11px;
+      color: #7dd3fc;
+      margin-bottom: 3px;
+    }
+    .meeting-msg.host .meeting-msg-head { color: #fcd34d; }
+    .meeting-msg.leader .meeting-msg-head { color: #d8b4fe; }
+    .preview-body-split {
+      flex: 1;
+      display: flex;
+      gap: 0;
+      min-height: 0;
+      width: 100%;
+    }
+    .preview-code-editor {
+      width: 46%;
+      height: 100%;
+      background: #090e1a;
+      color: #e2e8f0;
+      border: none;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 14px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+    .preview-code-editor.hidden { display: none; }
+    .agent-direct-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .agent-direct-reply {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      max-height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .cmd-drawer.drag-over {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 18px 40px rgba(0, 0, 0, 0.45) !important;
+    }
+    .custom-agent-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: #e2e8f0;
+    }
   </style>
 </head>
 <body>
@@ -902,6 +1000,8 @@
       <button class="btn" id="btn-mode-night" type="button" title="Ánh sáng ban đêm">🌙 Đêm</button>
       <span class="divider-v"></span>
       <button class="btn" id="btn-open-cmd" type="button" title="Giao việc cho Leader & xem báo cáo">📋 Giao việc</button>
+      <button class="btn" id="btn-open-meeting" type="button" title="Tập hợp tất cả nhân viên vào Phòng Họp để Sếp làm Host hỏi & đáp">🎙️ Họp toàn thể</button>
+      <button class="btn" id="btn-roleplay-boss" type="button" title="Nhập vai nhân vật Sếp (WASD di chuyển quanh văn phòng, vào Phòng Họp)">👑 Nhập vai Sếp</button>
       <button class="btn active" id="btn-toggle-agents" type="button" title="Bật/Tạm dừng di chuyển của các Agent">🤖 Agents</button>
       <button class="btn" id="btn-auto-tour" type="button" title="Tự động quay tham quan văn phòng">🎥 Tham quan</button>
       <button class="btn" id="btn-ambient-sound" type="button" title="Bật/Tắt âm thanh thư giãn">🎵 Âm thanh</button>
@@ -933,7 +1033,7 @@
         <div class="attach-row">
           <input type="file" id="task-attachments" multiple accept="image/*,.zip,.txt,.md,.csv,.json,.html,.js,.ts,.py,.css,.pdf" style="display:none;" />
           <button class="btn" id="btn-add-attachment" type="button" style="background:rgba(255,255,255,0.08);padding:5px 10px;font-size:11.5px;">📎 Đính kèm tệp / ảnh</button>
-          <span id="attach-hint" style="font-size:11px;color:#64748b;">Hỗ trợ .zip, ảnh, PDF, code, tài liệu</span>
+          <span id="attach-hint" style="font-size:11px;color:#64748b;">Kéo-thả tệp vào bảng hoặc bấm chọn (.zip, ảnh, PDF, code)</span>
         </div>
         <div class="attach-row" id="attachment-list"></div>
       </div>
@@ -946,6 +1046,20 @@
           <button class="dept-chip active" type="button" data-dept-toggle="creative">🎨 P. Sáng tạo</button>
           <button class="dept-chip active" type="button" data-dept-toggle="qa">🛡️ P. QA</button>
         </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <select class="model-select" id="single-dept-select" style="flex:1;padding:6px 8px;font-size:11.5px;">
+          <option value="">-- Chạy lẻ 1 bộ phận (Tùy chọn) --</option>
+          <option value="coder">💻 Chỉ chạy Coder (x3)</option>
+          <option value="researcher">🌐 Chỉ chạy Web Researcher (x2)</option>
+          <option value="content">✍️ Chỉ chạy Content Creator (x2)</option>
+          <option value="analyst">📈 Chỉ chạy Data Analyst (x2)</option>
+          <option value="uiux">🎨 Chỉ chạy UI/UX Designer (x2)</option>
+          <option value="devops">⚙️ Chỉ chạy DevOps (x2)</option>
+          <option value="marketing">📣 Chỉ chạy Marketing (x2)</option>
+          <option value="qa">🛡️ Chỉ chạy QA Lead</option>
+        </select>
+        <button class="btn" id="btn-run-single-dept" type="button" style="background:rgba(56,189,248,0.18);color:#7dd3fc;padding:6px 10px;font-size:11.5px;white-space:nowrap;">⚡ Chạy lẻ</button>
       </div>
 
       <div>
@@ -969,6 +1083,41 @@
           <div class="model-cell"><label for="model-devops">DevOps (x2)</label><select class="model-select" id="model-devops" data-role="devops"></select></div>
           <div class="model-cell"><label for="model-marketing">Marketing (x2)</label><select class="model-select" id="model-marketing" data-role="marketing"></select></div>
         </div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;color:#cbd5e1;font-weight:600;">✏️ Prompt riêng cho từng vai trò</span>
+            <select class="model-select" id="custom-prompt-role" style="width:auto;font-size:11px;padding:3px 6px;">
+              <option value="leader">CEO / Leader</option>
+              <option value="coder">Coder (x3)</option>
+              <option value="researcher">Web Researcher</option>
+              <option value="content">Content Creator</option>
+              <option value="analyst">Data Analyst</option>
+              <option value="uiux">UI/UX Designer</option>
+              <option value="devops">DevOps</option>
+              <option value="marketing">Marketing</option>
+              <option value="qa">QA Lead</option>
+            </select>
+          </div>
+          <textarea class="cmd-textarea" id="custom-prompt-text" style="min-height:54px;font-size:11px;" placeholder="Nhập chỉ dẫn bổ sung riêng cho vai trò này (ví dụ: Luôn viết bằng giọng chuyên gia tài chính, dùng Tailwind CSS...)"></textarea>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" id="btn-save-custom-prompt" type="button" style="flex:1;justify-content:center;background:rgba(34,197,94,0.18);color:#86efac;font-size:11px;">💾 Lưu Prompt</button>
+            <button class="btn" id="btn-reset-custom-prompt" type="button" style="background:rgba(255,255,255,0.08);font-size:11px;">↺ Xóa</button>
+          </div>
+        </div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:6px;">
+          <span style="font-size:11px;color:#cbd5e1;font-weight:600;">➕ Tuyển thêm nhân viên / phòng ban mới</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+            <input class="cmd-input" id="new-agent-name" type="text" placeholder="Tên (VD: Bảo)" style="font-size:11px;padding:5px 7px;" />
+            <input class="cmd-input" id="new-agent-role" type="text" placeholder="Vai trò (VD: Chuyên gia SEO)" style="font-size:11px;padding:5px 7px;" />
+          </div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <select class="model-select" id="new-agent-model" style="flex:1;font-size:11px;padding:4px 6px;"></select>
+            <input type="color" id="new-agent-color" value="#ec4899" title="Màu áo/nhãn" style="width:30px;height:26px;border:none;background:transparent;cursor:pointer;" />
+          </div>
+          <textarea class="cmd-textarea" id="new-agent-prompt" style="min-height:42px;font-size:11px;" placeholder="Chuyên môn & nhiệm vụ của nhân viên mới..."></textarea>
+          <button class="btn" id="btn-add-custom-agent" type="button" style="justify-content:center;background:rgba(236,72,153,0.2);color:#f9a8d4;font-size:11px;">➕ Tuyển vào Văn phòng 3D</button>
+          <div id="custom-agents-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
       </details>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
@@ -979,8 +1128,38 @@
 
       <div class="cmd-tabs">
         <button class="cmd-tab active" id="tab-btn-log" type="button">Nhật ký</button>
+        <button class="cmd-tab" id="tab-btn-meeting" type="button">🎙️ Phòng Họp</button>
         <button class="cmd-tab" id="tab-btn-report" type="button">Báo cáo nộp</button>
         <button class="cmd-tab" id="tab-btn-history" type="button">🕘 Lịch sử (0)</button>
+      </div>
+
+      <div id="tab-panel-meeting" style="display:none;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" id="btn-meeting-gather" type="button" style="flex:1;justify-content:center;background:rgba(168,85,247,0.22);color:#e9d5ff;font-size:11.5px;">🔔 Tập hợp vào Phòng Họp</button>
+          <button class="btn" id="btn-meeting-release" type="button" style="background:rgba(255,255,255,0.08);font-size:11.5px;" title="Cho nhân viên quay lại bàn làm việc">↩️ Giải tán</button>
+          <button class="btn" id="btn-boss-sit-host" type="button" style="background:rgba(245,158,11,0.22);color:#fde68a;font-size:11.5px;" title="Đưa nhân vật của bạn ngồi vào ghế Host">🪑 Ngồi ghế Host</button>
+        </div>
+        <div class="meeting-chat-box" id="meeting-chat-log">
+          <div class="meeting-msg leader">
+            <div class="meeting-msg-head">🎙️ Hệ thống Phòng Họp (Host: Sếp)</div>
+            Bấm <strong>Tập hợp vào Phòng Họp</strong> hoặc nhập câu hỏi bên dưới để gọi toàn bộ 17 nhân viên vào Phòng Họp kính hỏi &amp; đáp trực tiếp cùng bạn.
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select class="model-select" id="meeting-target-role" style="flex:1;padding:5px 7px;font-size:11px;">
+            <option value="all">👥 Tất cả bộ phận đang bật (Họp toàn thể)</option>
+            <option value="leads">👔 Chỉ Leader &amp; QA Lead</option>
+            <option value="tech">💻 Phòng Kỹ thuật (Coder &amp; DevOps)</option>
+            <option value="data">📈 Phòng Dữ liệu (Researcher &amp; Analyst)</option>
+            <option value="creative">🎨 Phòng Sáng tạo (Content, UI/UX, Marketing)</option>
+          </select>
+        </div>
+        <textarea class="cmd-textarea" id="meeting-host-input" style="min-height:54px;font-size:12px;" placeholder="Host (Sếp) đặt câu hỏi hoặc chủ đề thảo luận với cả phòng họp..."></textarea>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="action-primary" id="btn-meeting-ask" type="button" style="flex:1;min-width:120px;">💬 Hỏi cả Phòng Họp</button>
+          <button class="btn" id="btn-meeting-debate" type="button" style="flex:1;min-width:120px;justify-content:center;background:rgba(56,189,248,0.2);color:#7dd3fc;font-size:11.5px;" title="Các phòng ban tự tranh luận và phản biện qua lại 2 vòng">🗣️ Tự tranh luận (2 vòng)</button>
+        </div>
+        <button class="btn-approve" id="btn-meeting-finalize" type="button" style="width:100%;" title="Leader tổng hợp toàn bộ cuộc họp rồi tự động phân công thực thi">👔 Quản lý Tổng hợp &amp; Phân công</button>
       </div>
 
       <div id="tab-panel-log">
@@ -1010,6 +1189,10 @@
           <button class="btn" id="btn-speak-report" type="button" style="flex:1;background:rgba(255,255,255,0.1);justify-content:center;">🗣️ Đọc tóm tắt</button>
         </div>
         <button class="zip-btn" id="btn-download-zip" type="button" style="display:none;">📦 Tải gói tổng hợp (.zip)</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="btn-export-html-report" type="button" style="flex:1;justify-content:center;background:rgba(56,189,248,0.16);color:#7dd3fc;font-size:11.5px;">🌐 Xuất Báo cáo (.html)</button>
+          <button class="btn" id="btn-export-json-session" type="button" style="flex:1;justify-content:center;background:rgba(168,85,247,0.16);color:#d8b4fe;font-size:11.5px;">🧾 Xuất Phiên (.json)</button>
+        </div>
         <div class="bundle-section" id="bundle-assets-box"></div>
       </div>
 
@@ -1029,9 +1212,17 @@
   <div class="preview-modal hidden" id="live-preview-modal">
     <div class="preview-bar">
       <span id="preview-modal-title">👁️ Xem trước sản phẩm</span>
-      <button class="close-btn" id="btn-close-preview" type="button" title="Đóng xem trước">✕</button>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn" id="btn-toggle-preview-edit" type="button" style="background:rgba(56,189,248,0.18);color:#7dd3fc;padding:4px 9px;font-size:11.5px;display:none;">✏️ Sửa code</button>
+        <button class="btn" id="btn-apply-preview-edit" type="button" style="background:rgba(34,197,94,0.2);color:#86efac;padding:4px 9px;font-size:11.5px;display:none;">▶ Chạy lại</button>
+        <button class="btn" id="btn-save-preview-edit" type="button" style="background:rgba(245,158,11,0.2);color:#fde68a;padding:4px 9px;font-size:11.5px;display:none;">💾 Lưu vào gói</button>
+        <button class="close-btn" id="btn-close-preview" type="button" title="Đóng xem trước">✕</button>
+      </div>
     </div>
-    <iframe class="preview-frame" id="live-preview-frame" sandbox="allow-scripts allow-forms"></iframe>
+    <div class="preview-body-split">
+      <textarea class="preview-code-editor hidden" id="preview-code-editor" spellcheck="false"></textarea>
+      <iframe class="preview-frame" id="live-preview-frame" style="flex:1;height:100%;" sandbox="allow-scripts allow-forms"></iframe>
+    </div>
   </div>
 
   <!-- Help Panel -->
@@ -1060,6 +1251,13 @@
     <div class="info-actions">
       <button class="action-primary" id="btn-object-action" type="button">Tương tác</button>
       <button class="btn" id="btn-focus-object" type="button" style="background: rgba(255,255,255,0.1);">Phóng tới</button>
+    </div>
+    <div class="agent-direct-box hidden" id="agent-direct-box">
+      <div style="display:flex;gap:6px;">
+        <input class="cmd-input" id="agent-direct-input" type="text" placeholder="Hỏi nhanh hoặc giao việc riêng cho nhân viên này..." style="font-size:11.5px;padding:6px 8px;" />
+        <button class="btn" id="btn-agent-direct-send" type="button" style="background:rgba(56,189,248,0.22);color:#7dd3fc;padding:6px 10px;font-size:11.5px;white-space:nowrap;">💬 Gửi</button>
+      </div>
+      <div class="agent-direct-reply hidden" id="agent-direct-reply"></div>
     </div>
   </section>
 
@@ -1513,7 +1711,7 @@
       addPartitionWall(-4, -10, -4, -2.2, neonGreenMat);
       addPartitionWall(-12, -2.2, -9.2, -2.2, neonGreenMat);
       addPartitionWall(-6.8, -2.2, -4, -2.2, neonGreenMat);
-      addRoomSign('📊 PHÒNG HỌP', -8.0, -2.5, '#10b981');
+      addRoomSign('🛋️ SẢNH CHỜ & TIẾP KHÁCH', -8.0, -2.5, '#10b981');
 
       // 3b. Tech & QA Lab (x: -4..12) - split at x=5 into Coder/DevOps (x: -4..5) & QA (x: 5..12)
       addPartitionWall(5, -10, 5, -2.2, neonCyanMat);
@@ -2271,35 +2469,242 @@
         }
       });
 
-      // Meeting Room Conference Table (North-West: x: -8.0, z: -6.2)
+      // --- New Interactive 3D Decor: Hologram Globe, Vending Machine, Trophy Stand ---
+      const holoGroup = new THREE.Group();
+      holoGroup.position.set(-2.2, 0, 0.0);
+      const holoPedestal = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.55, 0.72, 16),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.3 })
+      );
+      holoPedestal.position.y = 0.36;
+      holoGroup.add(holoPedestal);
+      const holoRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.44, 0.025, 10, 32),
+        new THREE.MeshBasicMaterial({ color: 0x00f5ff })
+      );
+      holoRing.rotation.x = Math.PI / 2;
+      holoRing.position.y = 0.74;
+      holoGroup.add(holoRing);
+      const holoGlobe = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.36, 1),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.85 })
+      );
+      holoGlobe.position.y = 1.28;
+      holoGroup.add(holoGlobe);
+      scene.add(holoGroup);
+      registerInteractive(holoGroup, {
+        category: 'Trang trí & Công nghệ',
+        title: 'Quả cầu Hologram Trung tâm',
+        desc: 'Biểu tượng kết nối dữ liệu thời gian thực giữa các phòng ban.',
+        actionLabel: 'Đổi màu Hologram',
+        focusPos: { x: -0.2, y: 2.2, z: 2.4 },
+        focusTarget: { x: -2.2, y: 1.1, z: 0.0 },
+        onAction: () => {
+          const palette = [0x38bdf8, 0xa855f7, 0x22c55e, 0xf59e0b, 0xec4899];
+          const next = palette[Math.floor(Math.random() * palette.length)];
+          holoGlobe.material.color.setHex(next);
+          holoRing.material.color.setHex(next);
+          return 'Đã đổi sắc thái Hologram trung tâm.';
+        }
+      });
+
+      const vendGroup = new THREE.Group();
+      vendGroup.position.set(16.3, 0, 5.4);
+      vendGroup.rotation.y = -Math.PI / 2;
+      const vendBody = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 2.0, 0.78),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.4 })
+      );
+      vendBody.position.y = 1.0;
+      vendBody.castShadow = true;
+      vendGroup.add(vendBody);
+      const vendGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 1.1, 0.05),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 })
+      );
+      vendGlass.position.set(-0.08, 1.22, 0.39);
+      vendGroup.add(vendGlass);
+      const vendSlot = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.28, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x334155 })
+      );
+      vendSlot.position.set(-0.08, 0.38, 0.39);
+      vendGroup.add(vendSlot);
+      scene.add(vendGroup);
+      registerInteractive(vendGroup, {
+        category: 'Phòng Nghỉ Trưa',
+        title: 'Máy bán nước tự động Cyber',
+        desc: 'Cung cấp cà phê lạnh và nước tăng lực miễn phí cho đội ngũ Coder & QA.',
+        actionLabel: 'Lấy 1 ly Cà phê',
+        focusPos: { x: 13.8, y: 2.0, z: 6.4 },
+        focusTarget: { x: 16.3, y: 1.0, z: 5.4 },
+        onAction: () => {
+          playOfficeSfx('step');
+          return 'Đã pha 1 ly Cà phê sữa đá năng lượng (+10% tốc độ tinh thần)!';
+        }
+      });
+
+      const trophyGroup = new THREE.Group();
+      trophyGroup.position.set(-11.4, 0, -2.5);
+      const trophyBase = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.95, 0.65),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+      );
+      trophyBase.position.y = 0.475;
+      trophyGroup.add(trophyBase);
+      const trophyCup = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.1, 0.42, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.2 })
+      );
+      trophyCup.position.y = 1.18;
+      trophyGroup.add(trophyCup);
+      scene.add(trophyGroup);
+      registerInteractive(trophyGroup, {
+        category: 'Vinh danh',
+        title: 'Cúp Đội ngũ Xuất sắc',
+        desc: 'Ghi nhận các sản phẩm hoàn chỉnh được Sếp phê duyệt.',
+        actionLabel: 'Xem thống kê phiên',
+        focusPos: { x: -9.5, y: 2.0, z: -0.8 },
+        focusTarget: { x: -11.4, y: 1.0, z: -2.5 },
+        onAction: () => `Hiện có ${sessionHistory.length} phiên làm việc đã lưu trong lịch sử.`
+      });
+
+      // Reception / Waiting Lounge in North-West Corner (x: -8.0, z: -6.2)
+      const loungeWaitGroup = new THREE.Group();
+      loungeWaitGroup.position.set(-8.0, 0, -6.2);
+      const waitTable = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.06, 24), woodMat);
+      waitTable.position.y = 0.55;
+      loungeWaitGroup.add(waitTable);
+      const waitPed = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 0.54, 16), darkMetalMat);
+      waitPed.position.y = 0.27;
+      loungeWaitGroup.add(waitPed);
+      [0, 1.57, 3.14, 4.71].forEach((ang) => {
+        const wc = createChair(0x334155);
+        wc.position.set(Math.cos(ang) * 1.6, 0, Math.sin(ang) * 1.6);
+        wc.rotation.y = -ang - Math.PI / 2;
+        loungeWaitGroup.add(wc);
+      });
+      scene.add(loungeWaitGroup);
+
+      // --- SEPARATE STANDALONE MEETING PAVILION (x: -32..-21, z: -6.5..+6.5) ---
       const meetingGroup = new THREE.Group();
-      meetingGroup.position.set(-8.0, 0, -6.2);
-      roomLightMeeting.position.set(-8.0, 3.8, -6.2);
-      const confTop = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 1.6), woodMat);
+      meetingGroup.position.set(-26.5, 0, 0);
+      roomLightMeeting.position.set(-26.5, 4.0, 0);
+      roomLightMeeting.distance = 22;
+      roomLightMeeting.intensity = 0.9;
+
+      // Pavilion Floor + Walkway Bridge connecting to Main Building (x: -21..-18)
+      const meetFloor = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.2, 13.0), floorMat);
+      meetFloor.position.set(0, -0.1, 0);
+      meetFloor.receiveShadow = true;
+      meetingGroup.add(meetFloor);
+
+      const bridgeFloor = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 3.2), woodMat);
+      bridgeFloor.position.set(7.2, -0.08, 0);
+      meetingGroup.add(bridgeFloor);
+      [-1.55, 1.55].forEach((bz) => {
+        const bRail = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 0.08), glassMat);
+        bRail.position.set(7.2, 0.45, bz);
+        meetingGroup.add(bRail);
+        const bNeon = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.04, 0.05), neonPurpleMat);
+        bNeon.position.set(7.2, 0.04, bz);
+        meetingGroup.add(bNeon);
+      });
+
+      // Pavilion Pillars & Glass Walls (height 4.4m)
+      [[-5.4, -6.3], [5.4, -6.3], [-5.4, 6.3], [5.4, 6.3]].forEach(([px, pz]) => {
+        const pCol = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.4, 0.35), darkMetalMat);
+        pCol.position.set(px, 2.2, pz);
+        pCol.castShadow = true;
+        meetingGroup.add(pCol);
+      });
+      // Back, Left, Front Glass Walls + East wall with 3.2m doorway to bridge
+      const mNorthGlass = new THREE.Mesh(new THREE.BoxGeometry(10.6, 3.8, 0.08), glassMat);
+      mNorthGlass.position.set(0, 2.0, -6.3);
+      meetingGroup.add(mNorthGlass);
+      const mSouthGlass = new THREE.Mesh(new THREE.BoxGeometry(10.6, 3.8, 0.08), glassMat);
+      mSouthGlass.position.set(0, 2.0, 6.3);
+      meetingGroup.add(mSouthGlass);
+      const mWestWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.0, 12.6), accentWallMat);
+      mWestWall.position.set(-5.4, 2.0, 0);
+      meetingGroup.add(mWestWall);
+      [-4.0, 4.0].forEach((ez) => {
+        const mEastGlass = new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.8, 4.6), glassMat);
+        mEastGlass.position.set(5.4, 2.0, ez);
+        meetingGroup.add(mEastGlass);
+      });
+      const mRoofRim = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.25, 13.2), darkMetalMat);
+      mRoofRim.position.set(0, 4.35, 0);
+      meetingGroup.add(mRoofRim);
+      const mNeonRim = new THREE.Mesh(new THREE.BoxGeometry(11.45, 0.06, 13.25), neonPurpleMat);
+      mNeonRim.position.set(0, 4.2, 0);
+      meetingGroup.add(mNeonRim);
+
+      // Presentation Screen on West Wall facing the Host & Team
+      const mScreenFrame = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 4.6), darkMetalMat);
+      mScreenFrame.position.set(-5.25, 2.2, 0);
+      meetingGroup.add(mScreenFrame);
+      const mScreenFace = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 2.05), new THREE.MeshBasicMaterial({ map: chartTex }));
+      mScreenFace.rotation.y = Math.PI / 2;
+      mScreenFace.position.set(-5.18, 2.2, 0);
+      meetingGroup.add(mScreenFace);
+
+      // Grand Conference Table (7.6m x 2.4m) + 12 Seats (Host + CEO + QA + 7 Team Leads + 2 Extra)
+      const confTop = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.09, 2.4), woodMat);
       confTop.position.y = 0.76;
+      confTop.castShadow = true;
+      confTop.receiveShadow = true;
       meetingGroup.add(confTop);
-      const confLed = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.03, 1.62), neonGreenMat);
-      confLed.position.y = 0.73;
+      const confLed = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.035, 2.44), neonPurpleMat);
+      confLed.position.y = 0.725;
       meetingGroup.add(confLed);
-      [-1.6, 1.6].forEach((lx) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.74, 1.0), darkMetalMat);
+      [-2.6, 0, 2.6].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.74, 1.3), darkMetalMat);
         leg.position.set(lx, 0.37, 0);
         meetingGroup.add(leg);
       });
-      [-1.4, 0, 1.4].forEach((cx) => {
-        const c1 = createChair(0x334155);
-        c1.position.set(cx, 0, -1.05);
-        meetingGroup.add(c1);
-        const c2 = createChair(0x334155);
-        c2.position.set(cx, 0, 1.05);
-        c2.rotation.y = Math.PI;
-        meetingGroup.add(c2);
+
+      // Host (Bạn) Throne at West Head of Table (x: -4.4 relative -> -30.9 world)
+      const hostMeetChair = createChair(0xf59e0b);
+      hostMeetChair.position.set(-4.35, 0, 0);
+      hostMeetChair.rotation.y = Math.PI / 2;
+      meetingGroup.add(hostMeetChair);
+      const hostMic = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.22, 12), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+      hostMic.position.set(-3.4, 0.89, 0);
+      meetingGroup.add(hostMic);
+
+      // 4 Chairs North side + 4 Chairs South side + 3 Chairs East side (11 team seats + Host = 12 seats)
+      [-2.5, -0.8, 0.9, 2.6].forEach((cx) => {
+        const cNorth = createChair(0x334155);
+        cNorth.position.set(cx, 0, -1.75);
+        meetingGroup.add(cNorth);
+        const cSouth = createChair(0x334155);
+        cSouth.position.set(cx, 0, 1.75);
+        cSouth.rotation.y = Math.PI;
+        meetingGroup.add(cSouth);
       });
-      const ceoMeetChair = createChair(0xf59e0b);
-      ceoMeetChair.position.set(-2.7, 0, 0);
-      ceoMeetChair.rotation.y = Math.PI / 2;
-      meetingGroup.add(ceoMeetChair);
+      [-1.0, 0, 1.0].forEach((ez) => {
+        const cEast = createChair(0x1e293b);
+        cEast.position.set(4.3, 0, ez);
+        cEast.rotation.y = -Math.PI / 2;
+        meetingGroup.add(cEast);
+      });
+
+      addRoomSign('🎙️ PHÒNG HỌP ĐỘC LẬP', -26.5, 6.2, '#a855f7');
       scene.add(meetingGroup);
+      registerInteractive(meetingGroup, {
+        category: 'Phòng Họp Riêng',
+        title: 'Phòng Họp Ban Lãnh Đạo (12 Ghế)',
+        desc: 'Khu phòng họp tách biệt dành cho Sếp (Host), CEO, QA và các nhóm trưởng ngồi họp trực tiếp.',
+        actionLabel: 'Mở bảng Họp Toàn Thể',
+        focusPos: { x: -26.5, y: 7.2, z: 11.2 },
+        focusTarget: { x: -26.5, y: 1.0, z: 0.0 },
+        onAction: () => {
+          document.getElementById('cmd-drawer').classList.remove('hidden');
+          switchCmdTab('meeting');
+          return 'Đã mở bảng điều khiển Phòng Họp (Sếp Host).';
+        }
+      });
 
       // Decorative Plants along Corridor & Corners
       [
@@ -2486,7 +2891,7 @@
         }
         applyPose(Boolean(cfg.seated));
 
-        g.scale.setScalar(0.74);
+        g.scale.setScalar(cfg.isBoss ? 0.82 : 0.74);
         g.position.set(cfg.x, 0, cfg.z);
         g.rotation.y = cfg.rotY || 0;
         scene.add(g);
@@ -2533,6 +2938,14 @@
       }
 
       const agents = [
+        createAgent3D({
+          id: 'boss', isBoss: true, shortName: '👑 SẾP (BẠN)', fullName: 'Sếp (Bạn) — Host & Chủ tịch',
+          shirtColor: 0x0f172a, hairColor: 0x1e293b, accentColor: 0xfbbf24, accentHex: '#fbbf24',
+          x: -13.2, z: 0.0, rotY: -Math.PI / 2, seated: false,
+          deskSeat: { x: -30.85, z: 0.0, rotY: Math.PI / 2 },
+          waypoints: [],
+          tasks: ['Nhân vật nhập vai của bạn! Bấm "👑 Nhập vai Sếp" và dùng W A S D để đi quanh văn phòng hoặc ngồi ghế Host họp cùng đội ngũ.']
+        }),
         createAgent3D({
           id: 'leader', isLeader: true, shortName: 'CEO / Leader', fullName: 'CEO / Leader — Phòng CEO (Cuối hành lang trái)',
           shirtColor: 0x1e293b, hairColor: 0x0f172a, accentColor: 0xf59e0b, accentHex: '#f59e0b',
@@ -2738,16 +3151,78 @@
 
       function switchCmdTab(tab) {
         document.getElementById('tab-btn-log').classList.toggle('active', tab === 'log');
+        document.getElementById('tab-btn-meeting').classList.toggle('active', tab === 'meeting');
         document.getElementById('tab-btn-report').classList.toggle('active', tab === 'report');
         document.getElementById('tab-btn-history').classList.toggle('active', tab === 'history');
         document.getElementById('tab-panel-log').style.display = tab === 'log' ? 'block' : 'none';
+        document.getElementById('tab-panel-meeting').style.display = tab === 'meeting' ? 'flex' : 'none';
         document.getElementById('tab-panel-report').style.display = tab === 'report' ? 'flex' : 'none';
         document.getElementById('tab-panel-history').style.display = tab === 'history' ? 'flex' : 'none';
       }
 
       document.getElementById('tab-btn-log').addEventListener('click', () => switchCmdTab('log'));
+      document.getElementById('tab-btn-meeting').addEventListener('click', () => switchCmdTab('meeting'));
       document.getElementById('tab-btn-report').addEventListener('click', () => switchCmdTab('report'));
       document.getElementById('tab-btn-history').addEventListener('click', () => switchCmdTab('history'));
+
+      document.getElementById('btn-open-meeting').addEventListener('click', () => {
+        cmdDrawer.classList.remove('hidden');
+        switchCmdTab('meeting');
+      });
+
+      function playOfficeSfx(type) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const now = ctx.currentTime;
+          const notes = type === 'gather' ? [523.25, 659.25, 783.99] : type === 'done' ? [587.33, 783.99, 1046.5] : [659.25, 880];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.25);
+          });
+          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 800);
+        } catch (e) {}
+      }
+
+      const CUSTOM_PROMPTS_KEY = 'gemini_office_custom_prompts';
+      let customRolePrompts = {};
+      try { customRolePrompts = JSON.parse(localStorage.getItem(CUSTOM_PROMPTS_KEY) || '{}'); } catch (e) { customRolePrompts = {}; }
+      const customPromptRoleEl = document.getElementById('custom-prompt-role');
+      const customPromptTextEl = document.getElementById('custom-prompt-text');
+      function syncCustomPromptBox() {
+        customPromptTextEl.value = customRolePrompts[customPromptRoleEl.value] || '';
+      }
+      syncCustomPromptBox();
+      customPromptRoleEl.addEventListener('change', syncCustomPromptBox);
+      document.getElementById('btn-save-custom-prompt').addEventListener('click', () => {
+        const r = customPromptRoleEl.value;
+        const val = customPromptTextEl.value.trim();
+        if (val) customRolePrompts[r] = val;
+        else delete customRolePrompts[r];
+        try { localStorage.setItem(CUSTOM_PROMPTS_KEY, JSON.stringify(customRolePrompts)); } catch (e) {}
+        const b = document.getElementById('btn-save-custom-prompt');
+        b.textContent = '✓ Đã lưu';
+        setTimeout(() => { b.textContent = '💾 Lưu Prompt'; }, 1200);
+      });
+      document.getElementById('btn-reset-custom-prompt').addEventListener('click', () => {
+        delete customRolePrompts[customPromptRoleEl.value];
+        customPromptTextEl.value = '';
+        try { localStorage.setItem(CUSTOM_PROMPTS_KEY, JSON.stringify(customRolePrompts)); } catch (e) {}
+      });
+      function withCustomPrompt(roleKey, baseSys) {
+        const extra = customRolePrompts[roleKey];
+        return extra ? `${baseSys}\n\n[CHỈ DẪN RIÊNG CỦA SẾP CHO VAI TRÒ ${roleKey.toUpperCase()}]: ${extra}` : baseSys;
+      }
 
       document.getElementById('btn-copy-report').addEventListener('click', () => {
         const text = finalReportBox.textContent || '';
@@ -3005,8 +3480,8 @@
         }
       }
 
-      taskAttachmentsInput.addEventListener('change', async (e) => {
-        const files = Array.from(e.target.files || []);
+      async function handleIncomingFiles(fileList) {
+        const files = Array.from(fileList || []);
         for (const f of files) {
           if (/\.zip$/i.test(f.name)) {
             await unpackZipAttachment(f);
@@ -3018,8 +3493,28 @@
           const parsed = await readFileAsData(f);
           pendingAttachments.push(parsed);
         }
-        taskAttachmentsInput.value = '';
         renderAttachmentChips();
+      }
+
+      taskAttachmentsInput.addEventListener('change', async (e) => {
+        await handleIncomingFiles(e.target.files);
+        taskAttachmentsInput.value = '';
+      });
+
+      cmdDrawer.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        cmdDrawer.classList.add('drag-over');
+      });
+      cmdDrawer.addEventListener('dragleave', () => {
+        cmdDrawer.classList.remove('drag-over');
+      });
+      cmdDrawer.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        cmdDrawer.classList.remove('drag-over');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          await handleIncomingFiles(e.dataTransfer.files);
+          appendLog('📎 Hệ thống', `Đã nhận ${e.dataTransfer.files.length} tệp kéo-thả vào bảng điều phối.`, 'leader');
+        }
       });
 
       function buildUserParts(userPrompt, attachments) {
@@ -3221,7 +3716,11 @@
 
       function buildSceneSnapshotBlob() {
         return new Promise((resolve) => {
-          renderer.render(scene, camera);
+          if (typeof holoGlobe !== 'undefined') {
+          holoGlobe.rotation.y += dt * 0.65;
+          holoGlobe.rotation.x = Math.sin(t * 0.8) * 0.2;
+        }
+        renderer.render(scene, camera);
           renderer.domElement.toBlob((blob) => resolve(blob), 'image/png');
         });
       }
@@ -3553,17 +4052,31 @@
           prevBtn.textContent = '👁️ Xem trước';
           prevBtn.addEventListener('click', async (e) => {
             e.preventDefault();
+            window.__activePreviewFile = f;
             const titleEl = document.getElementById('preview-modal-title');
             const frameEl = document.getElementById('live-preview-frame');
+            const editorEl = document.getElementById('preview-code-editor');
+            const btnEdit = document.getElementById('btn-toggle-preview-edit');
+            const btnApply = document.getElementById('btn-apply-preview-edit');
+            const btnSave = document.getElementById('btn-save-preview-edit');
             titleEl.textContent = '👁️ Xem trước: ' + f.name;
+            editorEl.classList.add('hidden');
+
+            const isImg = /\.(png|jpg|jpeg|gif|webp|svg)$/i.test(f.name);
+            btnEdit.style.display = isImg ? 'none' : 'inline-flex';
+            btnApply.style.display = 'none';
+            btnSave.style.display = 'none';
 
             if (/\.html?$/i.test(f.name)) {
-              frameEl.srcdoc = await f.blob.text();
-            } else if (/\.(png|jpg|jpeg|gif|webp|svg)$/i.test(f.name)) {
+              const txt = await f.blob.text();
+              editorEl.value = txt;
+              frameEl.srcdoc = txt;
+            } else if (isImg) {
               const imgUrl = URL.createObjectURL(f.blob);
               frameEl.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#0b1120;display:grid;place-items:center;min-height:100vh;"><img src="${imgUrl}" style="max-width:95%;max-height:95vh;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,0.5);" /></body></html>`;
             } else if (/\.csv$/i.test(f.name)) {
               const rawCsv = (await f.blob.text()).replace(/^\uFEFF/, '');
+              editorEl.value = rawCsv;
               const rows = rawCsv.trim().split(/\r?\n/).map((line) => {
                 const cells = [];
                 let cur = '', inQ = false;
@@ -3582,6 +4095,7 @@
               frameEl.srcdoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Inter,sans-serif;background:#0f172a;color:#e2e8f0;padding:24px;margin:0}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #334155;padding:10px;text-align:left;vertical-align:top}th{background:#1e293b;color:#38bdf8}</style></head><body><table>${tableHtml}</table></body></html>`;
             } else {
               const rawText = await f.blob.text();
+              editorEl.value = rawText;
               const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
               frameEl.srcdoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:ui-monospace,Consolas,Inter,monospace;background:#0b1120;color:#e2e8f0;padding:24px;margin:0;line-height:1.6}pre{white-space:pre-wrap;word-break:break-word;background:#111827;border:1px solid #1f2937;padding:18px;border-radius:12px;font-size:13.5px}</style></head><body><pre>${esc(rawText)}</pre></body></html>`;
             }
@@ -3811,9 +4325,411 @@
         });
       });
 
+      document.getElementById('btn-toggle-preview-edit').addEventListener('click', () => {
+        const editorEl = document.getElementById('preview-code-editor');
+        const showing = !editorEl.classList.contains('hidden');
+        editorEl.classList.toggle('hidden', showing);
+        document.getElementById('btn-apply-preview-edit').style.display = showing ? 'none' : 'inline-flex';
+        document.getElementById('btn-save-preview-edit').style.display = showing ? 'none' : 'inline-flex';
+      });
+      document.getElementById('btn-apply-preview-edit').addEventListener('click', () => {
+        const f = window.__activePreviewFile;
+        if (!f) return;
+        const txt = document.getElementById('preview-code-editor').value;
+        const frameEl = document.getElementById('live-preview-frame');
+        if (/\.html?$/i.test(f.name)) {
+          frameEl.srcdoc = txt;
+        } else {
+          const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          frameEl.srcdoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:ui-monospace,Consolas,Inter,monospace;background:#0b1120;color:#e2e8f0;padding:24px;margin:0;line-height:1.6}pre{white-space:pre-wrap;word-break:break-word;background:#111827;border:1px solid #1f2937;padding:18px;border-radius:12px;font-size:13.5px}</style></head><body><pre>${esc(txt)}</pre></body></html>`;
+        }
+      });
+      document.getElementById('btn-save-preview-edit').addEventListener('click', () => {
+        const f = window.__activePreviewFile;
+        if (!f) return;
+        const txt = document.getElementById('preview-code-editor').value;
+        f.blob = new Blob([txt], { type: f.blob.type || 'text/plain;charset=utf-8' });
+        document.getElementById('btn-apply-preview-edit').click();
+        const b = document.getElementById('btn-save-preview-edit');
+        b.textContent = '✓ Đã lưu';
+        setTimeout(() => { b.textContent = '💾 Lưu vào gói'; }, 1200);
+      });
       document.getElementById('btn-close-preview').addEventListener('click', () => {
         document.getElementById('live-preview-modal').classList.add('hidden');
         document.getElementById('live-preview-frame').srcdoc = '';
+        document.getElementById('preview-code-editor').classList.add('hidden');
+      });
+
+      // --- Meeting Room Host Q&A Logic ---
+      const meetingChatLogEl = document.getElementById('meeting-chat-log');
+      const meetingHostInputEl = document.getElementById('meeting-host-input');
+      let meetingTranscript = [];
+      let isMeetingActive = false;
+
+      function appendMeetingMsg(speaker, text, kind = 'agent') {
+        const div = document.createElement('div');
+        div.className = 'meeting-msg' + (kind === 'host' ? ' host' : kind === 'leader' ? ' leader' : '');
+        const head = document.createElement('div');
+        head.className = 'meeting-msg-head';
+        head.textContent = speaker;
+        const body = document.createElement('div');
+        body.textContent = text;
+        div.appendChild(head);
+        div.appendChild(body);
+        meetingChatLogEl.appendChild(div);
+        meetingChatLogEl.scrollTop = meetingChatLogEl.scrollHeight;
+      }
+
+      function gatherAllToMeeting() {
+        isMeetingActive = true;
+        // Exact seated spots on the 11 team chairs around the conference table at (-26.5, 0)
+        // Host (Sếp) sits at (-30.85, 0) facing +x
+        const prioritySeats = {
+          boss:        { x: -30.85, z: 0.0,  rotY: Math.PI / 2 },
+          leader:      { x: -29.0, z: -1.75, rotY: 0 },
+          qa:          { x: -27.3, z: -1.75, rotY: 0 },
+          coder1:      { x: -25.6, z: -1.75, rotY: 0 },
+          devops1:     { x: -23.9, z: -1.75, rotY: 0 },
+          researcher1: { x: -29.0, z: 1.75,  rotY: Math.PI },
+          analyst1:    { x: -27.3, z: 1.75,  rotY: Math.PI },
+          content1:    { x: -25.6, z: 1.75,  rotY: Math.PI },
+          uiux1:       { x: -23.9, z: 1.75,  rotY: Math.PI },
+          marketing1:  { x: -22.2, z: 0.0,   rotY: -Math.PI / 2 }
+        };
+        const overflowSpots = [
+          { x: -22.2, z: -1.0, rotY: -Math.PI / 2 },
+          { x: -22.2, z: 1.0,  rotY: -Math.PI / 2 },
+          { x: -29.5, z: -4.2, rotY: 0 }, { x: -27.8, z: -4.2, rotY: 0 },
+          { x: -26.0, z: -4.2, rotY: 0 }, { x: -24.2, z: -4.2, rotY: 0 },
+          { x: -29.5, z: 4.2,  rotY: Math.PI }, { x: -27.8, z: 4.2,  rotY: Math.PI },
+          { x: -26.0, z: 4.2,  rotY: Math.PI }, { x: -24.2, z: 4.2,  rotY: Math.PI }
+        ];
+        let ovIdx = 0;
+        agents.forEach((ag) => {
+          const sp = prioritySeats[ag.id] || overflowSpots[ovIdx++ % overflowSpots.length];
+          ag.overrideTarget = { x: sp.x, z: sp.z };
+          ag.overrideSeatedRotY = sp.rotY;
+          setAgentRing(ag.id, 0xa855f7, 0.9);
+        });
+        animateCameraTo({ x: -26.5, y: 7.4, z: 11.2 }, { x: -26.5, y: 1.0, z: 0.0 });
+        jumboState.modeLabel = 'HỌP PHÒNG RIÊNG (HOST: SẾP)';
+        jumboState.modeColor = '#a855f7';
+        renderJumbotron();
+        updateRoomBoard('ceo', 'Đang họp phòng riêng', { leader: { step: 'Host: Sếp', detail: 'Sếp, CEO, QA và các Nhóm trưởng đã ngồi vào bàn họp.' } });
+        playOfficeSfx('gather');
+      }
+
+      function releaseFromMeeting() {
+        isMeetingActive = false;
+        agents.forEach((ag) => {
+          ag.overrideTarget = null;
+          ag.overrideSeatedRotY = null;
+          setAgentRing(ag.id, ag.cfg.accentColor, 0.35);
+          if (!ag.cfg.isLeader && ag.waypoints.length > 0) {
+            ag.isSeatedNow = false;
+            ag.applyPose(false);
+            ag.pauseTimer = 0;
+          }
+        });
+      }
+
+      document.getElementById('btn-meeting-gather').addEventListener('click', () => {
+        gatherAllToMeeting();
+        appendMeetingMsg('🎙️ Phòng Họp', 'Toàn bộ 17 nhân viên đã tập hợp vào Phòng Họp. Sếp (Host) hãy đặt câu hỏi bên dưới!', 'leader');
+      });
+
+      document.getElementById('btn-boss-sit-host').addEventListener('click', () => {
+        const bossAg = getAgent('boss');
+        if (!bossAg) return;
+        bossAg.overrideTarget = { x: -30.85, z: 0.0 };
+        bossAg.overrideSeatedRotY = Math.PI / 2;
+        setAgentRing('boss', 0xfbbf24, 1.0);
+        animateCameraTo({ x: -26.5, y: 7.4, z: 11.2 }, { x: -26.5, y: 1.0, z: 0.0 });
+        playOfficeSfx('step');
+      });
+
+      document.getElementById('btn-meeting-release').addEventListener('click', () => {
+        releaseFromMeeting();
+        appendMeetingMsg('🎙️ Phòng Họp', 'Đã giải tán cuộc họp, các nhân viên quay lại vị trí làm việc.', 'leader');
+      });
+
+      document.getElementById('btn-meeting-ask').addEventListener('click', async () => {
+        const q = meetingHostInputEl.value.trim();
+        if (!q || isWorkflowRunning) return;
+        if (!isMeetingActive) gatherAllToMeeting();
+        meetingHostInputEl.value = '';
+        appendMeetingMsg('👑 Sếp (Host)', q, 'host');
+        meetingTranscript.push(`Sếp (Host): ${q}`);
+
+        const scope = document.getElementById('meeting-target-role').value;
+        const apiKey = apiKeyEl.value.trim();
+        const speakers = scope === 'leads'
+          ? [['leader', '👔 CEO / Leader'], ['qa', '🛡️ QA Lead']]
+          : scope === 'tech'
+            ? [['coder', '💻 Coder Lead'], ['devops', '⚙️ DevOps']]
+            : scope === 'data'
+              ? [['researcher', '🌐 Web Researcher'], ['analyst', '📈 Data Analyst']]
+              : scope === 'creative'
+                ? [['content', '✍️ Content Creator'], ['uiux', '🎨 UI/UX Designer'], ['marketing', '📣 Marketing']]
+                : [
+                    ['leader', '👔 CEO / Leader'], ['coder', '💻 Coder Lead'], ['researcher', '🌐 Web Researcher'],
+                    ['content', '✍️ Content Creator'], ['analyst', '📈 Data Analyst'], ['uiux', '🎨 UI/UX Designer'],
+                    ['devops', '⚙️ DevOps'], ['marketing', '📣 Marketing'], ['qa', '🛡️ QA Lead']
+                  ];
+
+        const btnAsk = document.getElementById('btn-meeting-ask');
+        btnAsk.disabled = true;
+        btnAsk.textContent = '⏳ Đang thảo luận...';
+        const transcriptCtx = meetingTranscript.slice(-14).join('\n');
+
+        try {
+          if (apiKey) {
+            let idx = 0;
+            async function mWorker() {
+              while (idx < speakers.length) {
+                const [rKey, rLabel] = speakers[idx++];
+                const sys = withCustomPrompt(rKey, `Bạn là ${rLabel} đang ngồi trong Phòng Họp toàn thể cùng Sếp (Host) và các đồng nghiệp. Trả lời trực tiếp câu hỏi của Sếp bằng tiếng Việt, cụ thể, có quan điểm/đề xuất thực tế (3-5 câu súc tích), không nói sáo rỗng.`);
+                const ans = await callGemini(apiKey, sys, `Biên bản cuộc họp tới hiện tại:\n${transcriptCtx}\n\nCâu hỏi mới nhất của Sếp (Host): "${q}"`, roleModels[rKey], pendingAttachments, 900);
+                appendMeetingMsg(rLabel, ans, rKey === 'leader' ? 'leader' : 'agent');
+                meetingTranscript.push(`${rLabel}: ${ans}`);
+                const agId = rKey === 'leader' || rKey === 'qa' ? rKey : `${rKey}1`;
+                showInteractionBeam(agId, 'leader', 0xf59e0b, 1800);
+              }
+            }
+            await Promise.all([mWorker(), mWorker(), mWorker()]);
+          } else {
+            await sleep(600);
+            speakers.forEach(([rKey, rLabel]) => {
+              const sim = `[Mô phỏng] ${rLabel} ghi nhận câu hỏi "${q}" của Sếp và đề xuất tập trung vào giải pháp thực tế, dữ liệu rõ ràng và kiểm thử kỹ trước khi xuất bản.`;
+              appendMeetingMsg(rLabel, sim, rKey === 'leader' ? 'leader' : 'agent');
+              meetingTranscript.push(`${rLabel}: ${sim}`);
+            });
+          }
+          playOfficeSfx('step');
+        } catch (err) {
+          appendMeetingMsg('⚠️ Hệ thống', 'Lỗi khi thảo luận: ' + err.message, 'leader');
+        } finally {
+          btnAsk.disabled = false;
+          btnAsk.textContent = '💬 Hỏi cả Phòng Họp';
+        }
+      });
+
+      document.getElementById('btn-meeting-finalize').addEventListener('click', async () => {
+        if (isWorkflowRunning) return;
+        if (meetingTranscript.length === 0) {
+          appendMeetingMsg('⚠️ Phòng Họp', 'Hãy đặt ít nhất 1 câu hỏi để cả đội thảo luận trước khi chốt họp!', 'leader');
+          return;
+        }
+        const apiKey = apiKeyEl.value.trim();
+        const btnFin = document.getElementById('btn-meeting-finalize');
+        btnFin.disabled = true;
+        btnFin.textContent = '⏳ Leader đang tổng hợp...';
+        try {
+          const fullLog = meetingTranscript.join('\n');
+          let summary = `Kết luận cuộc họp do Sếp Host:\n${fullLog.slice(0, 2500)}`;
+          if (apiKey) {
+            summary = await callGemini(
+              apiKey,
+              withCustomPrompt('leader', 'Bạn là CEO/Leader. Hãy tổng hợp toàn bộ cuộc họp Hỏi & Đáp giữa Sếp (Host) và các nhân viên thành BẢN KẾT LUẬN CUỘC HỌP & ĐỀ BÀI TRIỂN KHAI RÕ RÀNG (mục tiêu cuối, yêu cầu chức năng, nội dung cần có, tiêu chuẩn kiểm thử) để phân công cho các phòng ban thực thi ngay.'),
+              `Toàn bộ biên bản cuộc họp:\n${fullLog}`,
+              roleModels.leader,
+              pendingAttachments,
+              1800
+            );
+          }
+          appendMeetingMsg('👔 CEO / Leader (Tổng hợp & Chốt họp)', summary, 'leader');
+          taskPromptEl.value = `[KẾT LUẬN TỪ CUỘC HỌP HOST]\n${summary}`;
+          releaseFromMeeting();
+          playOfficeSfx('done');
+          btnRunWorkflow.click();
+        } catch (err) {
+          appendMeetingMsg('⚠️ Hệ thống', 'Không thể tổng hợp cuộc họp: ' + err.message, 'leader');
+        } finally {
+          btnFin.disabled = false;
+          btnFin.textContent = '👔 Chốt họp & Phân công';
+        }
+      });
+
+      // --- Custom Agents (Dynamic Hiring) ---
+      const CUSTOM_AGENTS_KEY = 'gemini_office_custom_agents';
+      let customAgentsConfig = [];
+      try { customAgentsConfig = JSON.parse(localStorage.getItem(CUSTOM_AGENTS_KEY) || '[]'); } catch (e) { customAgentsConfig = []; }
+
+      const newAgentModelEl = document.getElementById('new-agent-model');
+      FREE_GEMINI_MODELS.forEach((m) => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.label;
+        newAgentModelEl.appendChild(opt);
+      });
+      newAgentModelEl.value = 'gemini-3.8-flash';
+
+      function spawnCustomAgentIn3D(ca, idxOffset = 0) {
+        if (agents.some((a) => a.id === ca.id)) return;
+        const hexNum = parseInt((ca.color || '#ec4899').replace('#', ''), 16);
+        const sx = -1.5 + ((idxOffset % 5) * 1.4);
+        const sz = 2.6 + Math.floor(idxOffset / 5) * 1.3;
+        const ag = createAgent3D({
+          id: ca.id,
+          shortName: ca.name,
+          fullName: `${ca.name} — ${ca.role}`,
+          shirtColor: hexNum,
+          hairColor: 0x0f172a,
+          accentColor: hexNum,
+          accentHex: ca.color || '#ec4899',
+          x: sx,
+          z: sz,
+          rotY: 0,
+          seated: false,
+          deskSeat: { x: sx, z: sz, rotY: 0 },
+          waypoints: [
+            { x: sx, z: sz, sitAtRest: false, rotY: 0 },
+            { x: 0.5, z: 0.2 },
+            { x: 13.0, z: 0.4 }
+          ],
+          tasks: [ca.prompt || `Phụ trách chuyên môn: ${ca.role}`]
+        });
+        ag.isCustomAgent = true;
+        ag.customMeta = ca;
+        roleModels[ca.id] = ca.model || 'gemini-3.8-flash';
+        agents.push(ag);
+      }
+
+      function renderCustomAgentsList() {
+        const listEl = document.getElementById('custom-agents-list');
+        listEl.innerHTML = '';
+        customAgentsConfig.forEach((ca) => {
+          const row = document.createElement('div');
+          row.className = 'custom-agent-row';
+          row.innerHTML = `<span><strong style="color:${ca.color}">${ca.name}</strong> (${ca.role})</span>`;
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn';
+          delBtn.style.cssText = 'padding:2px 6px;font-size:10px;color:#f87171;';
+          delBtn.textContent = '🗑️';
+          delBtn.addEventListener('click', () => {
+            customAgentsConfig = customAgentsConfig.filter((x) => x.id !== ca.id);
+            localStorage.setItem(CUSTOM_AGENTS_KEY, JSON.stringify(customAgentsConfig));
+            const idx = agents.findIndex((a) => a.id === ca.id);
+            if (idx !== -1) {
+              scene.remove(agents[idx].group);
+              agents.splice(idx, 1);
+            }
+            renderCustomAgentsList();
+          });
+          row.appendChild(delBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      customAgentsConfig.forEach((ca, idx) => spawnCustomAgentIn3D(ca, idx));
+      renderCustomAgentsList();
+
+      document.getElementById('btn-add-custom-agent').addEventListener('click', () => {
+        const name = document.getElementById('new-agent-name').value.trim();
+        const role = document.getElementById('new-agent-role').value.trim();
+        const color = document.getElementById('new-agent-color').value || '#ec4899';
+        const model = newAgentModelEl.value || 'gemini-3.8-flash';
+        const prompt = document.getElementById('new-agent-prompt').value.trim();
+        if (!name || !role) return;
+        const ca = { id: 'custom_' + Date.now(), name, role, color, model, prompt };
+        customAgentsConfig.push(ca);
+        try { localStorage.setItem(CUSTOM_AGENTS_KEY, JSON.stringify(customAgentsConfig)); } catch (e) {}
+        spawnCustomAgentIn3D(ca, customAgentsConfig.length - 1);
+        renderCustomAgentsList();
+        document.getElementById('new-agent-name').value = '';
+        document.getElementById('new-agent-role').value = '';
+        document.getElementById('new-agent-prompt').value = '';
+        appendLog('➕ Nhân sự mới', `Đã tuyển ${name} (${role}) vào Văn phòng 3D!`, 'leader');
+        playOfficeSfx('step');
+      });
+
+      // --- Inter-Department Autonomous Debate (2 Rounds) ---
+      document.getElementById('btn-meeting-debate').addEventListener('click', async () => {
+        if (isWorkflowRunning) return;
+        const topic = meetingHostInputEl.value.trim() || taskPromptEl.value.trim() || 'Thống nhất giải pháp kỹ thuật, giao diện, dữ liệu và kiểm thử tốt nhất cho dự án hiện tại';
+        if (!isMeetingActive) gatherAllToMeeting();
+        meetingHostInputEl.value = '';
+        appendMeetingMsg('🗣️ Chủ đề Tự Tranh Luận (2 Vòng)', topic, 'host');
+        meetingTranscript.push(`Chủ đề tranh luận liên phòng: ${topic}`);
+
+        const debaters = [
+          ['coder', '💻 Coder Lead', 'coder1'],
+          ['uiux', '🎨 UI/UX Designer', 'uiux1'],
+          ['analyst', '📈 Data Analyst', 'analyst1'],
+          ['qa', '🛡️ QA Lead', 'qa']
+        ];
+        customAgentsConfig.forEach((ca) => debaters.push([ca.id, `🌟 ${ca.name} (${ca.role})`, ca.id]));
+
+        const btnDeb = document.getElementById('btn-meeting-debate');
+        btnDeb.disabled = true;
+        btnDeb.textContent = '⏳ Đang tranh luận...';
+        const apiKey = apiKeyEl.value.trim();
+
+        try {
+          for (let round = 1; round <= 2; round++) {
+            appendMeetingMsg('🎙️ Phòng Họp', `--- VÒNG TRANH LUẬN ${round}/2 ---`, 'leader');
+            for (let i = 0; i < debaters.length; i++) {
+              const [rKey, rLabel, agId] = debaters[i];
+              const nextAgId = debaters[(i + 1) % debaters.length][2];
+              showInteractionBeam(agId, nextAgId, round === 1 ? 0x38bdf8 : 0xa855f7, 1600);
+              if (apiKey) {
+                const sys = withCustomPrompt(rKey, `Bạn là ${rLabel} đang tranh luận trực tiếp với các phòng ban khác tại Phòng Họp (Vòng ${round}/2). Hãy phản biện thẳng thắn vào điểm yếu/rủi ro của phòng khác và đề xuất phương án cụ thể (3-4 câu).`);
+                const ctx = meetingTranscript.slice(-10).join('\n');
+                const reply = await callGemini(apiKey, sys, `Diễn biến tranh luận:\n${ctx}\n\nĐến lượt ${rLabel} phát biểu vòng ${round}:`, roleModels[rKey] || 'gemini-3.8-flash', pendingAttachments, 750);
+                appendMeetingMsg(`${rLabel} (Vòng ${round})`, reply, 'agent');
+                meetingTranscript.push(`${rLabel} (Vòng ${round}): ${reply}`);
+              } else {
+                await sleep(220);
+                const sim = `[Mô phỏng Vòng ${round}] ${rLabel} phản biện về "${topic.slice(0, 60)}" và đề nghị đồng bộ chặt chẽ chuẩn đầu ra trước khi QA nghiệm thu.`;
+                appendMeetingMsg(`${rLabel} (Vòng ${round})`, sim, 'agent');
+                meetingTranscript.push(`${rLabel} (Vòng ${round}): ${sim}`);
+              }
+            }
+          }
+          playOfficeSfx('done');
+        } catch (err) {
+          appendMeetingMsg('⚠️ Hệ thống', 'Lỗi khi tranh luận: ' + err.message, 'leader');
+        } finally {
+          btnDeb.disabled = false;
+          btnDeb.textContent = '🗣️ Tự tranh luận (2 vòng)';
+        }
+      });
+
+      // --- Export Standalone HTML Report & JSON Session ---
+      document.getElementById('btn-export-html-report').addEventListener('click', () => {
+        const sess = sessionHistory.find((x) => x.id === currentSessionId) || sessionHistory[0];
+        if (!sess) return;
+        const esc = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const deptCards = Object.entries(sess.outputs || {}).map(([k, v]) => `<section style="background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px;margin-bottom:14px;"><h3 style="margin-top:0;color:#38bdf8;text-transform:uppercase;">${esc(k)}</h3><pre style="white-space:pre-wrap;font-family:inherit;line-height:1.55;margin:0;">${esc(v)}</pre></section>`).join('');
+        const htmlDoc = `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Báo cáo: ${esc(sess.goal)}</title><style>body{font-family:Inter,system-ui,sans-serif;background:#0b1120;color:#e2e8f0;max-width:960px;margin:0 auto;padding:28px;}h1{color:#f8fafc;border-bottom:1px solid #334155;padding-bottom:12px;}</style></head><body><h1>👔 Báo cáo Tổng hợp — Văn phòng 3D</h1><p><strong>Thời gian:</strong> ${esc(sess.timeStr)} | <strong>Mục tiêu:</strong> ${esc(sess.goal)}</p><section style="background:#1e293b;border-radius:12px;padding:16px;margin-bottom:16px;"><h2 style="margin-top:0;color:#fbbf24;">Kết luận của CEO / Leader</h2><pre style="white-space:pre-wrap;font-family:inherit;line-height:1.6;">${esc(sess.finalReport)}</pre></section><section style="background:#1e1b4b;border-radius:12px;padding:16px;margin-bottom:16px;"><h2 style="margin-top:0;color:#c084fc;">Kiểm tra chéo</h2><pre style="white-space:pre-wrap;font-family:inherit;line-height:1.6;">${esc(sess.crossNotes)}</pre></section>${deptCards}</body></html>`;
+        triggerBlobDownload(new Blob([htmlDoc], { type: 'text/html;charset=utf-8' }), 'bao_cao_van_phong.html');
+      });
+
+      document.getElementById('btn-export-json-session').addEventListener('click', () => {
+        const sess = sessionHistory.find((x) => x.id === currentSessionId) || sessionHistory[0];
+        if (!sess) return;
+        const payload = { ...sess, meetingTranscript };
+        triggerBlobDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), 'phien_van_phong_3d.json');
+      });
+
+      document.getElementById('btn-run-single-dept').addEventListener('click', () => {
+        const target = document.getElementById('single-dept-select').value;
+        if (!target) return;
+        const mapGroup = {
+          coder: 'tech', devops: 'tech',
+          researcher: 'data', analyst: 'data',
+          content: 'creative', uiux: 'creative', marketing: 'creative',
+          qa: 'qa'
+        };
+        const grp = mapGroup[target];
+        Object.keys(selectedRoomGroups).forEach((k) => {
+          selectedRoomGroups[k] = (k === grp);
+          const btn = document.querySelector(`[data-dept-toggle="${k}"]`);
+          if (btn) btn.classList.toggle('active', k === grp);
+        });
+        window.__singleRoleOnly = target;
+        btnRunWorkflow.click();
       });
 
       const btnStopWorkflow = document.getElementById('btn-stop-workflow');
@@ -3876,7 +4792,7 @@
           updateRoomBoard('creative', 'Đang chờ việc', {});
           updateRoomBoard('qa', 'Đang chờ việc', { qa: { step: 'Chờ', detail: 'Chuẩn bị tiêu chí kiểm thử.' }, cross: { step: 'Chờ', detail: 'Chờ kết quả các phòng.' } });
           setAgentRing('leader', 0xf59e0b, 0.95);
-          leader.overrideTarget = { x: -10.5, z: -6.2 };
+          leader.overrideTarget = { x: -29.0, z: -1.75 };
           leader.overrideSeatedRotY = Math.PI / 2;
           appendLog('👔 CEO / Leader', 'Đang tập hợp tại Phòng họp kính để phân công công việc cho 7 bộ phận (mỗi bộ phận 2 nhân viên) và QA...', 'leader');
 
@@ -3918,7 +4834,7 @@
           }
 
           if (apiKey) {
-            const leaderSys = revCtx
+            const leaderSys = withCustomPrompt('leader', revCtx
               ? 'Bạn là CEO/Leader đang điều phối VÒNG CHỈNH SỬA (REVISION) trên sản phẩm đã nộp ở vòng trước. ' +
                 'QUY TẮC BẮT BUỘC: Giữ nguyên chủ đề & yêu cầu gốc, KHÔNG được tự ý đổi sang đề tài/ứng dụng khác. ' +
                 'Chỉ điều chỉnh phân công cho các bộ phận cần sửa lỗi, đào sâu nội dung ("làm cái ruột") hoặc bổ sung đúng theo góp ý của sếp và QA/Kiểm tra chéo. ' +
@@ -3926,7 +4842,7 @@
                 'Trả lời đúng 8 dòng bắt đầu bằng: CODER:, RESEARCHER:, CONTENT:, QA:, ANALYST:, UIUX:, DEVOPS:, MARKETING:.'
               : 'Bạn là CEO/Leader điều phối công ty gồm 7 bộ phận (mỗi bộ phận 2 nhân viên: Coder, Web Researcher, Content Creator, Data Analyst, UI/UX Designer, DevOps, Marketing) và 1 QA. ' +
                 'Hãy phân công cụ thể, chi tiết đầu ra thực tế (không chỉ làm dàn ý sườn) cho đúng bộ phận (bộ phận nào không cần thiết thì ghi "Không cần tham gia"). ' +
-                'Trả lời đúng 8 dòng bắt đầu bằng: CODER:, RESEARCHER:, CONTENT:, QA:, ANALYST:, UIUX:, DEVOPS:, MARKETING:.';
+                'Trả lời đúng 8 dòng bắt đầu bằng: CODER:, RESEARCHER:, CONTENT:, QA:, ANALYST:, UIUX:, DEVOPS:, MARKETING:.');
             const leaderUserMsg = revCtx
               ? `Yêu cầu GỐC (BẮT BUỘC GIỮ NGUYÊN): ${userGoal}\n\n` +
                 `Phân công vòng trước:\n` +
@@ -3934,7 +4850,7 @@
                 `\n\nGóp ý trực tiếp của sếp: ${revCtx.feedbackNote || '(Chỉnh sửa theo kiểm tra chéo & đề xuất Leader)'}\n` +
                 `Kiểm tra chéo vòng trước:\n${(revCtx.crossNotes || '').slice(0, 1200)}\n` +
                 `Báo cáo Leader vòng trước:\n${(revCtx.finalReport || '').slice(0, 1200)}`
-              : `Yêu cầu từ sếp: ${userGoal}`;
+              : `Yêu cầu từ sếp: ${userGoal}`; /* custom applied */
             const planText = await callGemini(
               apiKey,
               leaderSys,
@@ -3969,6 +4885,13 @@
           }
           if (!selectedRoomGroups.qa) {
             assignments.qa = 'Không cần tham gia (đã tắt Phòng QA).';
+          }
+          if (window.__singleRoleOnly) {
+            const onlyRole = window.__singleRoleOnly;
+            window.__singleRoleOnly = null;
+            Object.keys(assignments).forEach((k) => {
+              if (k !== onlyRole) assignments[k] = `Không cần tham gia (đang chạy lẻ ${onlyRole.toUpperCase()}).`;
+            });
           }
           if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
 
@@ -4055,7 +4978,7 @@
               await sleep(320);
               const part1 = await callGemini(
                 apiKey,
-                sysPrompt1 + (prevDeptOutput ? ' BẮT BUỘC giữ đúng chủ đề gốc và kế thừa, sửa/đào sâu trực tiếp trên bản vòng trước của bộ phận bạn.' : ''),
+                withCustomPrompt(roleKey, sysPrompt1) + (prevDeptOutput ? ' BẮT BUỘC giữ đúng chủ đề gốc và kế thừa, sửa/đào sâu trực tiếp trên bản vòng trước của bộ phận bạn.' : ''),
                 `Yêu cầu gốc: ${userGoal}\nNhiệm vụ của bạn: ${taskText}${revHeader}`,
                 roleModels[roleKey],
                 activeAttachments,
@@ -4073,7 +4996,7 @@
               const part2Tokens = roleKey === 'coder' ? 16384 : roleKey === 'devops' ? 2400 : 3600;
               const part2 = await callGemini(
                 apiKey,
-                sysPrompt2 + (prevDeptOutput ? ' BẮT BUỘC hoàn thiện bản nâng cấp dựa trên sản phẩm vòng trước và phần của NV1, không viết lại sườn chung chung.' : ''),
+                withCustomPrompt(roleKey, sysPrompt2) + (prevDeptOutput ? ' BẮT BUỘC hoàn thiện bản nâng cấp dựa trên sản phẩm vòng trước và phần của NV1, không viết lại sườn chung chung.' : ''),
                 `Yêu cầu gốc: ${userGoal}\nNhiệm vụ: ${taskText}${revHeader}\n\nPhần của ${roleTitle} 1 đã làm:\n${part1}`,
                 roleModels[roleKey],
                 roleKey === 'coder' ? activeAttachments : undefined,
@@ -4252,6 +5175,17 @@
               activeAttachments,
               2200
             ));
+            customAgentsConfig.forEach((ca) => {
+              queue(ca.id, async () => {
+                if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
+                const sys = withCustomPrompt(ca.id, `Bạn là ${ca.name} (${ca.role}). ${ca.prompt || ''} Hãy đóng góp phân tích/sản phẩm thực tế, chi tiết bằng tiếng Việt bám sát yêu cầu gốc.`);
+                const out = await callGemini(apiKey, sys, `Yêu cầu gốc: ${userGoal}`, ca.model || 'gemini-3.8-flash', activeAttachments, 2200);
+                appendLog(`🌟 ${ca.name} (${ca.role})`, out);
+                const agObj = agents.find((a) => a.id === ca.id);
+                if (agObj) { agObj.currentTaskText = out.slice(0, 180); showInteractionBeam(ca.id, 'leader', 0xec4899, 2000); }
+                return out;
+              });
+            });
             await runQueue(2);
           } else {
             await sleep(1400);
@@ -4383,6 +5317,7 @@
           jumboState.modeColor = '#f59e0b';
           jumboState.depts.forEach((d) => { d.progress = 1.0; d.status = 'Hoàn tất ✓'; });
           renderJumbotron();
+          playOfficeSfx('done');
           switchCmdTab('report');
         } catch (err) {
           if (workflowCancelled || err.name === 'AbortError' || /hủy/i.test(err.message)) {
@@ -4431,8 +5366,8 @@
 
       const presets = {
         overview: {
-          pos: { x: 0.0, y: 20.5, z: 30.0 },
-          target: { x: 0, y: 3.5, z: -2.0 }
+          pos: { x: -4.5, y: 23.0, z: 34.5 },
+          target: { x: -4.5, y: 3.0, z: -1.5 }
         },
         hallway: {
           pos: { x: 0.0, y: 4.0, z: 6.5 },
@@ -4447,8 +5382,8 @@
           target: { x: 15.0, y: 0.9, z: 0.0 }
         },
         meeting: {
-          pos: { x: -8.0, y: 3.6, z: 0.2 },
-          target: { x: -8.0, y: 1.0, z: -6.2 }
+          pos: { x: -26.5, y: 7.4, z: 11.2 },
+          target: { x: -26.5, y: 1.0, z: 0.0 }
         },
         tech: {
           pos: { x: 0.5, y: 4.0, z: 0.2 },
@@ -4601,7 +5536,7 @@
       }
 
       function clampTarget() {
-        camState.desiredTarget.x = THREE.MathUtils.clamp(camState.desiredTarget.x, -17.0, 17.0);
+        camState.desiredTarget.x = THREE.MathUtils.clamp(camState.desiredTarget.x, -31.5, 17.0);
         camState.desiredTarget.z = THREE.MathUtils.clamp(camState.desiredTarget.z, -9.2, 9.2);
         camState.desiredTarget.y = THREE.MathUtils.clamp(camState.desiredTarget.y, 0.4, 2.8);
       }
@@ -4609,7 +5544,29 @@
       // --- Keyboard & D-Pad Movement ---
       const keys = { w: false, a: false, s: false, d: false, up: false, down: false, left: false, right: false };
 
+      let isRoleplayBoss = false;
+      const btnRoleplayBoss = document.getElementById('btn-roleplay-boss');
+      btnRoleplayBoss.addEventListener('click', () => {
+        isRoleplayBoss = !isRoleplayBoss;
+        btnRoleplayBoss.classList.toggle('active', isRoleplayBoss);
+        const bossAg = getAgent('boss');
+        if (isRoleplayBoss && bossAg) {
+          bossAg.overrideTarget = null;
+          bossAg.overrideSeatedRotY = null;
+          bossAg.isSeatedNow = false;
+          bossAg.applyPose(false);
+          setAgentRing('boss', 0xfbbf24, 1.0);
+          camState.desiredSpherical.radius = 5.2;
+          camState.desiredSpherical.phi = 1.08;
+          const p = bossAg.group.position;
+          camState.desiredTarget.set(p.x, 1.15, p.z);
+          playOfficeSfx('step');
+        }
+      });
+
       window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
         const k = e.key.toLowerCase();
         if (k === 'w') keys.w = true;
         if (k === 'a') keys.a = true;
@@ -4696,8 +5653,54 @@
         infoTitle.textContent = meta.title;
         infoDesc.textContent = clickedAgent ? clickedAgent.currentTaskText : meta.desc;
         btnObjectAction.textContent = meta.actionLabel;
+        const directBox = document.getElementById('agent-direct-box');
+        const directReply = document.getElementById('agent-direct-reply');
+        if (clickedAgent) {
+          directBox.classList.remove('hidden');
+          directReply.classList.add('hidden');
+          directReply.textContent = '';
+          window.__selectedDirectAgent = clickedAgent;
+        } else {
+          directBox.classList.add('hidden');
+          window.__selectedDirectAgent = null;
+        }
         infoCard.classList.remove('hidden');
       }
+
+      document.getElementById('btn-agent-direct-send').addEventListener('click', async () => {
+        const ag = window.__selectedDirectAgent;
+        const inp = document.getElementById('agent-direct-input');
+        const replyEl = document.getElementById('agent-direct-reply');
+        const msg = inp.value.trim();
+        if (!ag || !msg) return;
+        const roleKey = ag.id.replace(/\d+$/, '');
+        const apiKey = apiKeyEl.value.trim();
+        inp.value = '';
+        replyEl.classList.remove('hidden');
+        replyEl.textContent = '⏳ Đang suy nghĩ...';
+        ag.currentTaskText = `[Sếp hỏi riêng] ${msg}`;
+        setAgentRing(ag.id, 0x38bdf8, 1.0);
+        try {
+          if (apiKey) {
+            const ans = await callGemini(
+              apiKey,
+              withCustomPrompt(roleKey, `Bạn là ${ag.cfg.shortName} (${ag.cfg.fullName}). Hãy trả lời trực tiếp, súc tích và hữu ích yêu cầu riêng của Sếp bằng tiếng Việt.`),
+              msg,
+              roleModels[roleKey] || roleModels.leader,
+              pendingAttachments,
+              1200
+            );
+            replyEl.textContent = ans;
+            ag.currentTaskText = ans.slice(0, 180);
+          } else {
+            await sleep(450);
+            replyEl.textContent = `[Mô phỏng - ${ag.cfg.shortName}]: Đã nhận lệnh "${msg}". Nhập Gemini API Key để tôi xử lý và trả lời bằng AI thật.`;
+          }
+          playOfficeSfx('step');
+        } catch (err) {
+          replyEl.textContent = '⚠️ Lỗi: ' + err.message;
+        }
+      });
 
       btnObjectAction.addEventListener('click', () => {
         if (!selectedObject || !selectedObject.userData.interactiveMeta) return;
@@ -4953,9 +5956,54 @@
         const dt = Math.min(clock.getDelta(), 0.05);
         const f = dt * 60; // 1.0 at 60fps
 
-        // Keyboard / D-pad movement
-        const moveStep = 0.085 * f;
-        if (keys.w || keys.up || keys.s || keys.down || keys.a || keys.left || keys.d || keys.right) {
+        // Keyboard / D-pad movement (Free Camera OR 3rd-Person Roleplay Boss)
+        const moveStep = (isRoleplayBoss ? 0.068 : 0.085) * f;
+        const movingInput = keys.w || keys.up || keys.s || keys.down || keys.a || keys.left || keys.d || keys.right;
+        if (isRoleplayBoss) {
+          const bossAg = getAgent('boss');
+          if (bossAg) {
+            if (movingInput) {
+              bossAg.overrideTarget = null;
+              bossAg.overrideSeatedRotY = null;
+              if (bossAg.isSeatedNow) {
+                bossAg.isSeatedNow = false;
+                bossAg.applyPose(false);
+              }
+              camera.getWorldDirection(moveForwardVec);
+              moveForwardVec.y = 0;
+              moveForwardVec.normalize();
+              moveRightVec.crossVectors(moveForwardVec, upAxis).normalize();
+
+              const moveVec = new THREE.Vector3();
+              if (keys.w || keys.up) moveVec.add(moveForwardVec);
+              if (keys.s || keys.down) moveVec.sub(moveForwardVec);
+              if (keys.a || keys.left) moveVec.sub(moveRightVec);
+              if (keys.d || keys.right) moveVec.add(moveRightVec);
+
+              if (moveVec.lengthSq() > 0.0001) {
+                moveVec.normalize();
+                bossAg.group.position.x = THREE.MathUtils.clamp(bossAg.group.position.x + moveVec.x * moveStep, -31.2, 17.0);
+                bossAg.group.position.z = THREE.MathUtils.clamp(bossAg.group.position.z + moveVec.z * moveStep, -9.2, 9.2);
+                const targetRot = Math.atan2(moveVec.x, moveVec.z);
+                let diff = targetRot - bossAg.group.rotation.y;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                bossAg.group.rotation.y += diff * (1 - Math.pow(1 - 0.18, f));
+                const sw = Math.sin(performance.now() * 0.009) * 0.42;
+                bossAg.parts.leftLeg.rotation.x = sw;
+                bossAg.parts.rightLeg.rotation.x = -sw;
+                bossAg.parts.leftArm.rotation.x = -sw * 0.65;
+                bossAg.parts.rightArm.rotation.x = sw * 0.65;
+              }
+            } else if (!bossAg.overrideTarget && !bossAg.isSeatedNow) {
+              bossAg.parts.leftLeg.rotation.x *= 0.82;
+              bossAg.parts.rightLeg.rotation.x *= 0.82;
+              bossAg.parts.leftArm.rotation.x *= 0.82;
+              bossAg.parts.rightArm.rotation.x *= 0.82;
+            }
+            camState.desiredTarget.set(bossAg.group.position.x, 1.15, bossAg.group.position.z);
+          }
+        } else if (movingInput) {
           camera.getWorldDirection(moveForwardVec);
           moveForwardVec.y = 0;
           moveForwardVec.normalize();

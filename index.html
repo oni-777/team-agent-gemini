@@ -152,7 +152,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                 <!-- Nút đính kèm File -->
                 <label class="p-2.5 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer transition rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-700" title="Tải lên tài liệu (PDF, Word, Code...)">
                     <i class="fa-solid fa-paperclip text-lg"></i>
-                    <input accept=".pdf,.docx,.txt,.md,.csv,.json,.py,.js,.ts,.c,.cpp,.h,.ino,.java,.html,.css,.xml,.yml,.yaml,.log" type="file" id="file-upload-input" class="hidden">
+                    <input accept=".pdf,.docx,.xlsx,.xls,.stl,.txt,.md,.csv,.json,.py,.js,.ts,.c,.cpp,.h,.ino,.java,.html,.css,.xml,.yml,.yaml,.log,.gcode,.scad,.svg,image/*" type="file" id="file-upload-input" class="hidden">
                 </label>
 
                 <!-- Nút đính kèm Ảnh -->
@@ -693,7 +693,7 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             const b = document.getElementById(type === 'image' ? 'preview-img-box' : 'preview-file-box'); if (b) b.parentElement === document.getElementById('preview-container') ? b.remove() : b.parentElement.remove();
             document.getElementById(type === 'image' ? 'image-upload-input' : 'file-upload-input').value = '';
         };
-        const isTextFile = f => f.type.startsWith('text/') || /\.(txt|md|csv|json|py|js|ts|c|cpp|h|ino|java|html|css|xml|ya?ml|log)$/i.test(f.name);
+        const isTextFile = f => f.type.startsWith('text/') || /\.(txt|md|csv|tsv|json|py|js|ts|c|cpp|h|hpp|ino|java|html|css|xml|ya?ml|log|ini|cfg|toml|sh|sql|tex|gcode|scad|svg|m|r|rs|go|php|cs|kt|swift|lua|v|sv|vhd)$/i.test(f.name);
 
         // ===== Markdown, code, flashcard & trắc nghiệm =====
         function renderMd(t) {
@@ -913,7 +913,9 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             const run = async (messages, model, img) => { const r = img ? await puter.ai.chat((text || 'Hãy mô tả và giải bài tập trong ảnh này.') + (appState.useRAG ? '\n(Không bịa đặt; nếu không chắc hãy nói rõ.)' : ''), img, { model, stream: true }) : await puter.ai.chat(messages, { model, stream: true }); let t = ''; for await (const part of r) { if (part && part.text) { t += part.text; hooks.delta(t); } } return t; };
             const M = settings.puterModel, C = settings.puterChecker, trace = [`${M} giải đáp`];
             try {
-                let answer = await run(msgs, M, imgUrl);
+                let answer;
+                try { answer = await run(msgs, M, imgUrl); }
+                catch (e) { if (!imgUrl || !C || C === M) throw e; trace.push(`${M} không đọc được ảnh`); answer = await run(msgs, C, imgUrl); trace[trace.length - 1] += ` → ${C} đọc ảnh`; }
                 const complex = !!doc || text.length > 200 || /code|lỗi|tính|giải|chứng minh|bài tập|trắc nghiệm|quiz|flashcard|so sánh|tại sao|\d\s*[+\-*/^=]\s*\d/i.test(text);
                 if (complex && !imgUrl && C && C !== M) {
                     hooks.status('Đang kiểm tra chéo…');
@@ -1045,6 +1047,30 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
             apply();
         }
         const loadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('Không tải được thư viện đọc file — kiểm tra kết nối mạng.')); document.head.appendChild(el); });
+        async function readStl(file) {
+            const buf = await file.arrayBuffer(), dv = new DataView(buf);
+            const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity]; let n = 0, vol = 0, area = 0;
+            const add = (a, b, c) => {
+                n++;
+                for (const p of [a, b, c]) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], p[k]); mx[k] = Math.max(mx[k], p[k]); }
+                vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+                const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+                area += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+            };
+            const binary = buf.byteLength >= 84 && 84 + dv.getUint32(80, true) * 50 === buf.byteLength;
+            if (binary) {
+                const cnt = dv.getUint32(80, true); if (cnt > 3000000) throw new Error('File STL quá lớn để đọc trong trình duyệt.');
+                const vt = (o) => [dv.getFloat32(o, true), dv.getFloat32(o + 4, true), dv.getFloat32(o + 8, true)];
+                for (let i = 0; i < cnt; i++) { const o = 84 + i * 50 + 12; add(vt(o), vt(o + 12), vt(o + 24)); }
+            } else {
+                const t = new TextDecoder().decode(buf), re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g; let m; const vs = [];
+                while ((m = re.exec(t))) vs.push([+m[1], +m[2], +m[3]]);
+                for (let i = 0; i + 2 < vs.length; i += 3) add(vs[i], vs[i + 1], vs[i + 2]);
+            }
+            if (!n) throw new Error('Không đọc được hình học từ file STL này.');
+            const f = x => x.toFixed(2), d = mx.map((v, k) => v - mn[k]);
+            return `[Tóm tắt hình học file STL "${file.name}" — đơn vị thường là mm nhưng không chắc chắn]\n- Dạng file: ${binary ? 'nhị phân' : 'văn bản (ASCII)'}\n- Số tam giác: ${n}\n- Kích thước bao (X × Y × Z): ${f(d[0])} × ${f(d[1])} × ${f(d[2])}\n- Khoảng tọa độ: X ${f(mn[0])}..${f(mx[0])}, Y ${f(mn[1])}..${f(mx[1])}, Z ${f(mn[2])}..${f(mx[2])}\n- Thể tích ước tính: ${f(Math.abs(vol))} (đơn vị³)\n- Diện tích bề mặt ước tính: ${f(area)} (đơn vị²)\nLưu ý: AI chỉ nhận số liệu tóm tắt này, không nhìn thấy hình dạng 3D.`;
+        }
         async function readDoc(file) {
             const n = file.name.toLowerCase();
             if (isTextFile(file)) return file.text();
@@ -1060,7 +1086,13 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
                 if (!window.mammoth) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
                 return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
             }
-            throw new Error('Định dạng này chưa đọc được. Hỗ trợ: PDF, Word (.docx), văn bản và code.');
+            if (n.endsWith('.stl')) return readStl(file);
+            if (/\.(xlsx|xls|ods)$/.test(n)) {
+                if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+                const wb = XLSX.read(await file.arrayBuffer());
+                return wb.SheetNames.map(nm => `## Sheet: ${nm}\n` + XLSX.utils.sheet_to_csv(wb.Sheets[nm])).join('\n\n');
+            }
+            throw new Error('Định dạng này chưa đọc được. Hỗ trợ: ảnh, PDF, Word (.docx), Excel, STL (tóm tắt số liệu), văn bản và code.');
         }
         function exportAnswer(fmt, text) {
             if (!fmt) return;
@@ -1147,7 +1179,8 @@ html.has-bg #sidebar{background-color:rgb(15 23 42/var(--panel-a))!important;bac
         async function handleSendMessage() {
             if (appState.isGenerating) return;
             const input = document.getElementById("user-input"), text = input.value.trim();
-            const file = appState.activeFile, image = appState.activeImage;
+            let file = appState.activeFile, image = appState.activeImage;
+            if (file && file.type.startsWith('image/') && !image) { image = file; file = null; }
             if (!text && !file && !image) return;
             const s = curSession();
             if (!s.messages.length) s.title = (text || (file && file.name) || 'Ảnh bài tập').slice(0, 40);

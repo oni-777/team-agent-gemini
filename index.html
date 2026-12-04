@@ -2804,23 +2804,22 @@
       }
 
       const FREE_GEMINI_MODELS = [
-        { id: 'gemini-3.8-flash', label: 'gemini-3.8-flash (Free - Mới nhất)' },
+        { id: 'gemini-4-hydrogen', label: 'gemini-4-hydrogen (Free - Gemini 4)' },
+        { id: 'gemini-3.8-flash', label: 'gemini-3.8-flash (Free)' },
         { id: 'gemini-3.6-flash', label: 'gemini-3.6-flash (Free)' },
         { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite (Free - Nhanh)' },
-        { id: 'gemini-2.5-flash', label: 'gemini-2.5-flash (Cũ)' },
-        { id: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite (Cũ)' },
-        { id: 'gemini-2.0-flash', label: 'gemini-2.0-flash (Cũ)' },
-        { id: 'gemini-2.0-flash-lite', label: 'gemini-2.0-flash-lite (Cũ)' }
+        { id: 'gemini-3.1-flash-lite', label: 'gemini-3.1-flash-lite (Free)' },
+        { id: 'gemini-3-flash-preview', label: 'gemini-3-flash-preview (Free)' }
       ];
 
       const roleModels = {
-        leader: 'gemini-3.8-flash',
-        coder: 'gemini-3.8-flash',
+        leader: 'gemini-4-hydrogen',
+        coder: 'gemini-4-hydrogen',
         researcher: 'gemini-3.8-flash',
         content: 'gemini-3.8-flash',
         qa: 'gemini-3.5-flash-lite',
         analyst: 'gemini-3.8-flash',
-        uiux: 'gemini-3.5-flash-lite',
+        uiux: 'gemini-3.1-flash-lite',
         devops: 'gemini-3.8-flash',
         marketing: 'gemini-3.5-flash-lite'
       };
@@ -3066,7 +3065,7 @@
           resp = await doFetch(chosenModel);
         }
         if (!resp.ok && (resp.status === 404 || resp.status === 400 || resp.status === 503 || resp.status === 429 || resp.status === 500 || resp.status === 408)) {
-          const fallbacks = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.1-flash-lite'];
+          const fallbacks = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
           for (const fb of fallbacks) {
             if (tried.has(fb)) continue;
             tried.add(fb);
@@ -3374,6 +3373,20 @@
           blocks.push({ lang: (openMatch[1] || 'txt').toLowerCase(), code: openMatch[2].trim() });
         }
         return blocks;
+      }
+
+      function extractPrimaryHtmlCode(coderOutput) {
+        if (!coderOutput || /không cần tham gia|không cần viết mã/i.test(coderOutput)) return '';
+        let srcText = coderOutput;
+        const c3Marker = srcText.indexOf('[Coder 3');
+        const c2Marker = srcText.indexOf('[Coder 2');
+        if (c3Marker !== -1) srcText = srcText.slice(c3Marker);
+        else if (c2Marker !== -1) srcText = srcText.slice(c2Marker);
+        const blocks = extractCodeBlocks(srcText);
+        const htmlBlk = blocks.find((b) => b.lang === 'html' || /<!doctype\s+html|<html/i.test(b.code));
+        if (htmlBlk && htmlBlk.code) return htmlBlk.code.slice(0, 55000);
+        if (blocks.length > 0 && blocks[0].code) return blocks[0].code.slice(0, 55000);
+        return '';
       }
 
       async function generateDeliverableBundle(userGoal, outputs, crossNotes, finalReport) {
@@ -3746,6 +3759,11 @@
         renderJumbotron();
       });
 
+      let pendingRevisionContext = null;
+      taskPromptEl.addEventListener('input', () => {
+        pendingRevisionContext = null;
+      });
+
       document.getElementById('btn-approve-feedback').addEventListener('click', () => {
         if (!currentSessionId || isWorkflowRunning) return;
         const sess = sessionHistory.find((x) => x.id === currentSessionId);
@@ -3758,24 +3776,21 @@
         renderJumbotron();
 
         const extraNote = ceoFeedbackNoteEl.value.trim();
-        const prevCode = (sess.outputs && sess.outputs.coder) ? sess.outputs.coder.slice(0, 12000) : '';
+        const prevHtmlCode = extractPrimaryHtmlCode(sess.outputs && sess.outputs.coder);
+        pendingRevisionContext = {
+          sessionId: sess.id,
+          originalGoal: sess.rawPrompt || sess.goal,
+          prevAssignments: sess.assignments || {},
+          prevOutputs: sess.outputs || {},
+          prevHtmlCode,
+          crossNotes: sess.crossNotes || '',
+          finalReport: sess.finalReport || '',
+          feedbackNote: extraNote
+        };
+
         taskPromptEl.value =
-          `[DUYỆT GÓP Ý & CHỈNH SỬA VÒNG TIẾP THEO]
-` +
-          `Yêu cầu gốc: ${sess.rawPrompt || sess.goal}
-` +
-          (extraNote ? `Chỉ đạo thêm của sếp: ${extraNote}
-` : '') +
-          `Hãy thực hiện các góp ý kiểm tra chéo & đề xuất của Leader dưới đây để nâng cấp bản hoàn chỉnh:
-` +
-          `${sess.crossNotes}
-
-Đề xuất Leader:
-${sess.finalReport.slice(0, 2000)}` +
-          (prevCode && !/không cần tham gia/i.test(prevCode) ? `
-
-Mã/Sản phẩm vòng trước để sửa tiếp:
-${prevCode}` : '');
+          `[SỬA TIẾP VÒNG TRƯỚC] ${pendingRevisionContext.originalGoal}` +
+          (extraNote ? `\nGóp ý của sếp: ${extraNote}` : '\n(Chỉnh sửa theo góp ý kiểm tra chéo & đề xuất của Leader vòng trước)');
 
         ceoFeedbackNoteEl.value = '';
         btnRunWorkflow.click();
@@ -3818,7 +3833,8 @@ ${prevCode}` : '');
       let isWorkflowRunning = false;
       btnRunWorkflow.addEventListener('click', async () => {
         if (isWorkflowRunning) return;
-        const rawPrompt = taskPromptEl.value.trim();
+        const revCtx = pendingRevisionContext;
+        const rawPrompt = revCtx ? revCtx.originalGoal : taskPromptEl.value.trim();
         const attNames = pendingAttachments.map((a) => a.name);
         const attSummary = attNames.length ? ` (Đính kèm ${attNames.length} tệp: ${attNames.join(', ')})` : '';
         const userGoal = (rawPrompt || 'Phân tích và triển khai theo tệp/hình ảnh đính kèm') + attSummary;
@@ -3888,15 +3904,41 @@ ${prevCode}` : '');
                 qa: `Kiểm thử chức năng, rà soát lỗi và kiểm tra chéo cho: "${userGoal}"`
               };
 
+          if (revCtx && revCtx.prevAssignments) {
+            const fbSuffix = revCtx.feedbackNote
+              ? ` [SỬA THEO GÓP Ý SẾP: ${revCtx.feedbackNote}]`
+              : ' [NÂNG CẤP & SỬA LỖI THEO GÓP Ý KIỂM TRA CHÉO VÒNG TRƯỚC]';
+            Object.keys(assignments).forEach((k) => {
+              if (revCtx.prevAssignments[k]) {
+                assignments[k] = /không cần tham gia/i.test(revCtx.prevAssignments[k])
+                  ? revCtx.prevAssignments[k]
+                  : `${revCtx.prevAssignments[k]}${fbSuffix}`;
+              }
+            });
+          }
+
           if (apiKey) {
-            const leaderSys =
-              'Bạn là CEO/Leader điều phối công ty gồm 7 bộ phận (mỗi bộ phận 2 nhân viên: Coder, Web Researcher, Content Creator, Data Analyst, UI/UX Designer, DevOps, Marketing) và 1 QA. ' +
-              'Hãy phân công đúng bộ phận (bộ phận nào không cần thiết thì ghi "Không cần tham gia"). ' +
-              'Trả lời đúng 8 dòng bắt đầu bằng: CODER:, RESEARCHER:, CONTENT:, QA:, ANALYST:, UIUX:, DEVOPS:, MARKETING:.';
+            const leaderSys = revCtx
+              ? 'Bạn là CEO/Leader đang điều phối VÒNG CHỈNH SỬA (REVISION) trên sản phẩm đã nộp ở vòng trước. ' +
+                'QUY TẮC BẮT BUỘC: Giữ nguyên chủ đề & yêu cầu gốc, KHÔNG được tự ý đổi sang đề tài/ứng dụng khác. ' +
+                'Chỉ điều chỉnh phân công cho các bộ phận cần sửa lỗi, đào sâu nội dung ("làm cái ruột") hoặc bổ sung đúng theo góp ý của sếp và QA/Kiểm tra chéo. ' +
+                'Bộ phận nào không cần sửa thì ghi giữ nguyên hoặc "Không cần tham gia". ' +
+                'Trả lời đúng 8 dòng bắt đầu bằng: CODER:, RESEARCHER:, CONTENT:, QA:, ANALYST:, UIUX:, DEVOPS:, MARKETING:.'
+              : 'Bạn là CEO/Leader điều phối công ty gồm 7 bộ phận (mỗi bộ phận 2 nhân viên: Coder, Web Researcher, Content Creator, Data Analyst, UI/UX Designer, DevOps, Marketing) và 1 QA. ' +
+                'Hãy phân công cụ thể, chi tiết đầu ra thực tế (không chỉ làm dàn ý sườn) cho đúng bộ phận (bộ phận nào không cần thiết thì ghi "Không cần tham gia"). ' +
+                'Trả lời đúng 8 dòng bắt đầu bằng: CODER:, RESEARCHER:, CONTENT:, QA:, ANALYST:, UIUX:, DEVOPS:, MARKETING:.';
+            const leaderUserMsg = revCtx
+              ? `Yêu cầu GỐC (BẮT BUỘC GIỮ NGUYÊN): ${userGoal}\n\n` +
+                `Phân công vòng trước:\n` +
+                Object.entries(revCtx.prevAssignments || {}).map(([k, v]) => `- ${k.toUpperCase()}: ${v}`).join('\n') +
+                `\n\nGóp ý trực tiếp của sếp: ${revCtx.feedbackNote || '(Chỉnh sửa theo kiểm tra chéo & đề xuất Leader)'}\n` +
+                `Kiểm tra chéo vòng trước:\n${(revCtx.crossNotes || '').slice(0, 1200)}\n` +
+                `Báo cáo Leader vòng trước:\n${(revCtx.finalReport || '').slice(0, 1200)}`
+              : `Yêu cầu từ sếp: ${userGoal}`;
             const planText = await callGemini(
               apiKey,
               leaderSys,
-              `Yêu cầu từ sếp: ${userGoal}`,
+              leaderUserMsg,
               roleModels.leader,
               activeAttachments
             );
@@ -3997,6 +4039,13 @@ ${prevCode}` : '');
                 setJumboDept(roleKey, 1.0, 'Không cần');
                 return 'Không cần tham gia tác vụ này.';
               }
+              const prevDeptOutput = revCtx && revCtx.prevOutputs && revCtx.prevOutputs[roleKey] && !/không cần tham gia/i.test(revCtx.prevOutputs[roleKey])
+                ? revCtx.prevOutputs[roleKey].slice(0, 3500)
+                : '';
+              const revHeader = prevDeptOutput
+                ? `\n\n[VÒNG CHỈNH SỬA - KẾ THỪA & ĐÀO SÂU BẢN VÒNG TRƯỚC CỦA ${roleTitle.toUpperCase()}]:\n${prevDeptOutput}\n[GÓP Ý SẾP]: ${(revCtx.feedbackNote || 'Nâng cấp, bổ sung nội dung thực tế thay vì chỉ làm dàn ý')}`
+                : '';
+
               const pair = deptPairs[roleKey] || [];
               setJumboDept(roleKey, 0.25, `${roleTitle} 1 đang làm`);
               updateRoleOnBoard(roleKey, 'Đang làm (25%)', taskText, 'Chờ NV1', 'Đang chuẩn bị tiếp nhận...');
@@ -4004,7 +4053,14 @@ ${prevCode}` : '');
               if (pair[0]) pair[0].currentTaskText = `[Đang làm] ${taskText}`;
 
               await sleep(320);
-              const part1 = await callGemini(apiKey, sysPrompt1, taskText, roleModels[roleKey], activeAttachments, 1400);
+              const part1 = await callGemini(
+                apiKey,
+                sysPrompt1 + (prevDeptOutput ? ' BẮT BUỘC giữ đúng chủ đề gốc và kế thừa, sửa/đào sâu trực tiếp trên bản vòng trước của bộ phận bạn.' : ''),
+                `Yêu cầu gốc: ${userGoal}\nNhiệm vụ của bạn: ${taskText}${revHeader}`,
+                roleModels[roleKey],
+                activeAttachments,
+                2000
+              );
 
               setJumboDept(roleKey, 0.55, `${roleTitle} 2 đang hoàn thiện`);
               updateRoleOnBoard(roleKey, 'Xong ✓', part1, 'Đang làm (65%)', 'Đang hoàn thiện sản phẩm từ phần của NV1...');
@@ -4014,11 +4070,11 @@ ${prevCode}` : '');
               if (pair[0] && pair[1]) showInteractionBeam(pair[0].id, pair[1].id, 0x38bdf8, 2200);
 
               await sleep(320);
-              const part2Tokens = roleKey === 'coder' ? 16384 : roleKey === 'content' ? 3000 : 1400;
+              const part2Tokens = roleKey === 'coder' ? 16384 : roleKey === 'devops' ? 2400 : 3600;
               const part2 = await callGemini(
                 apiKey,
-                sysPrompt2,
-                `Yêu cầu gốc: ${userGoal}\nNhiệm vụ: ${taskText}\n\nPhần của ${roleTitle} 1 đã làm:\n${part1}`,
+                sysPrompt2 + (prevDeptOutput ? ' BẮT BUỘC hoàn thiện bản nâng cấp dựa trên sản phẩm vòng trước và phần của NV1, không viết lại sườn chung chung.' : ''),
+                `Yêu cầu gốc: ${userGoal}\nNhiệm vụ: ${taskText}${revHeader}\n\nPhần của ${roleTitle} 1 đã làm:\n${part1}`,
                 roleModels[roleKey],
                 roleKey === 'coder' ? activeAttachments : undefined,
                 part2Tokens
@@ -4043,23 +4099,33 @@ ${prevCode}` : '');
                 return 'Không cần tham gia tác vụ này.';
               }
 
+              const hasPrevHtml = !!(revCtx && revCtx.prevHtmlCode);
+              const prevHtmlSnippet = hasPrevHtml ? revCtx.prevHtmlCode.slice(0, 3000) : '';
+              const revFeedbackStr = revCtx ? (revCtx.feedbackNote || revCtx.crossNotes || 'Sửa lỗi & làm đầy đủ nội dung thực tế') : '';
+
               // Step 1: Coder 1 internally divides work among Coder 1, Coder 2, Coder 3
-              setJumboDept('coder', 0.2, 'Coder 1 tự chia việc');
-              updateRoomBoard('tech', 'Coder tự chia việc', {
+              setJumboDept('coder', 0.2, hasPrevHtml ? 'Coder 1 chia việc sửa tiếp' : 'Coder 1 tự chia việc');
+              updateRoomBoard('tech', hasPrevHtml ? 'Sửa tiếp file vòng trước' : 'Coder tự chia việc', {
                 coder1: { step: 'Chia việc (20%)', detail: `Phân tích & chia nhiệm vụ cho 3 Coder: ${userGoal}` },
                 coder2: { step: 'Chờ chia việc', detail: 'Chờ Coder 1 phân công phần logic...' },
                 coder3: { step: 'Chờ chia việc', detail: 'Chờ Coder 1 & 2 bàn giao để tích hợp...' }
               });
-              appendLog('💻 Coder 1 (Nội bộ)', `Đang tự chia việc cho nhóm 3 Coder theo yêu cầu: "${userGoal}"`);
+              appendLog('💻 Coder 1 (Nội bộ)', hasPrevHtml ? `Đang chia việc NÂNG CẤP trực tiếp tệp index.html vòng trước theo góp ý.` : `Đang tự chia việc cho nhóm 3 Coder theo yêu cầu: "${userGoal}"`);
 
               await sleep(280);
+              const splitSys = hasPrevHtml
+                ? 'Bạn là Coder 1 (Trưởng nhóm kỹ thuật) ở VÒNG CHỈNH SỬA. BẮT BUỘC giữ nguyên đề tài và tệp index.html vòng trước, KHÔNG được đổi sang ứng dụng khác. Hãy chia nhỏ việc NÂNG CẤP/SỬA LỖI thành 3 phần cho 3 thành viên (KHÔNG viết code HTML ở bước này). Trả lời đúng 3 dòng bắt đầu bằng: CODER1: (Phần giữ nguyên & phần sửa ở khung HTML/CSS), CODER2: (Phần logic JS/dữ liệu thực tế cần sửa hoặc bổ sung), CODER3: (Tích hợp bản sửa vào index.html vòng trước & kiểm tra chạy thật).'
+                : 'Bạn là Coder 1 (Trưởng nhóm kỹ thuật). Hãy tự chia nhỏ yêu cầu của sếp thành 3 phần rõ ràng cho 3 thành viên nội bộ (KHÔNG viết code HTML ở bước này). Trả lời đúng 3 dòng bắt đầu bằng: CODER1: (Khung giao diện HTML/CSS, nội dung thực tế & CDN), CODER2: (Logic JS, dữ liệu/tính toán lõi, biểu đồ thời gian thực/3D), CODER3: (Tích hợp đầy đủ cả "cái ruột", gắn sự kiện nút bấm & xuất tệp hoàn chỉnh).';
+              const splitUser = hasPrevHtml
+                ? `Yêu cầu GỐC (BẮT BUỘC GIỮ NGUYÊN): "${userGoal}"\nGóp ý cần sửa: ${revFeedbackStr}\nPhân công từ Leader: ${assignments.coder}\nĐầu tệp index.html vòng trước:\n${prevHtmlSnippet}`
+                : `Yêu cầu GỐC của sếp (BẮT BUỘC bám sát): "${userGoal}"\nPhân công từ Leader: ${assignments.coder}`;
               const splitText = await callGemini(
                 apiKey,
-                'Bạn là Coder 1 (Trưởng nhóm kỹ thuật). Hãy tự chia nhỏ yêu cầu của sếp thành 3 phần rõ ràng cho 3 thành viên nội bộ (KHÔNG viết code HTML ở bước này). Trả lời đúng 3 dòng bắt đầu bằng: CODER1: (Khung giao diện HTML/CSS & CDN), CODER2: (Logic JS, biểu đồ thời gian thực/3D & dữ liệu), CODER3: (Tích hợp, gắn sự kiện nút bấm & xuất tệp hoàn chỉnh).',
-                `Yêu cầu GỐC của sếp (BẮT BUỘC bám sát): "${userGoal}"\nPhân công từ Leader: ${assignments.coder}`,
+                splitSys,
+                splitUser,
                 roleModels.coder,
                 activeAttachments,
-                1200
+                1400
               );
 
               let c1Task = 'Thiết kế khung HTML/CSS & chọn thư viện CDN chuẩn.';
@@ -4083,30 +4149,42 @@ ${prevCode}` : '');
               // Step 2: Coder 2 builds core JS / Chart / 3D logic
               if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
               await sleep(280);
+              const c2Sys = hasPrevHtml
+                ? 'Bạn là Coder 2 ở VÒNG CHỈNH SỬA. Đọc kỹ tệp index.html vòng trước và góp ý sửa đổi. Hãy viết phần mã JavaScript/dữ liệu NÂNG CẤP hoặc SỬA LỖI cụ thể (khớp đúng ID phần tử và hàm đang có trong tệp vòng trước, KHÔNG viết giả lập TODO hay đổi sang ứng dụng khác) để Coder 3 ghép trực tiếp vào tệp vòng trước.'
+                : 'Bạn là Coder 2. KHÔNG viết giả lập hoặc placeholder rỗng. Hãy viết phần logic JavaScript cốt lõi đầy đủ, dữ liệu mẫu thực tế phong phú, hàm cập nhật thời gian thực / thuật toán hoàn chỉnh và danh sách ID phần tử HTML cần có để Coder 3 ghép vào tệp hoàn chỉnh.';
+              const c2User = hasPrevHtml
+                ? `Yêu cầu GỐC: "${userGoal}"\nGóp ý cần sửa: ${revFeedbackStr}\nNhiệm vụ của bạn (Coder 2): ${c2Task}\nKhung Coder 1: ${c1Task}\nMã index.html vòng trước (tham chiếu ID & cấu trúc):\n${revCtx.prevHtmlCode.slice(0, 18000)}`
+                : `Yêu cầu GỐC của sếp: "${userGoal}"\nNhiệm vụ của bạn (Coder 2): ${c2Task}\nKhung từ Coder 1: ${c1Task}`;
               const c2Logic = await callGemini(
                 apiKey,
-                'Bạn là Coder 2. Hãy viết phần logic JavaScript cốt lõi, cấu trúc dữ liệu, hàm cập nhật thời gian thực / thuật toán và danh sách ID phần tử HTML cần có (ngắn gọn, chính xác, bám sát yêu cầu gốc) để Coder 3 ghép vào tệp hoàn chỉnh.',
-                `Yêu cầu GỐC của sếp: "${userGoal}"\nNhiệm vụ của bạn (Coder 2): ${c2Task}\nKhung từ Coder 1: ${c1Task}`,
+                c2Sys,
+                c2User,
                 roleModels.coder,
                 activeAttachments,
-                2200
+                3200
               );
 
               showInteractionBeam('coder2', 'coder3', 0x38bdf8, 2600);
               setJumboDept('coder', 0.6, 'Coder 3 tích hợp');
               updateRoomBoard('tech', 'Coder 3 tích hợp', {
                 coder2: { step: 'Xong logic ✓', detail: c2Logic.slice(0, 120) },
-                coder3: { step: 'Đang ghép (75%)', detail: 'Tích hợp HTML/CSS/JS & kiểm tra nút bấm...' }
+                coder3: { step: 'Đang ghép (75%)', detail: hasPrevHtml ? 'Sửa trực tiếp trên index.html vòng trước...' : 'Tích hợp HTML/CSS/JS & kiểm tra nút bấm...' }
               });
               appendLog('✅ Coder 2', `Đã hoàn thành phần logic lõi và chuyển giao sang Coder 3.`);
 
               // Step 3: Coder 3 integrates & outputs complete single-file index.html
               if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
               await sleep(280);
+              const c3Sys = hasPrevHtml
+                ? 'Bạn là Coder 3 (Tích hợp & Xuất bản) ở VÒNG CHỈNH SỬA. BẮT BUỘC sửa trực tiếp trên TỆP index.html VÒNG TRƯỚC được cung cấp dưới đây — giữ nguyên chủ đề gốc, giao diện và các phần đang chạy tốt; chỉ nâng cấp/sửa lỗi/điền đầy đủ "cái ruột" (dữ liệu, tính năng, tương tác thật, không TODO/placeholder) theo đúng góp ý của sếp và logic của Coder 2. Xuất DUY NHẤT MỘT tệp HTML hoàn chỉnh 100% trong khối ```html ... ``` (đóng đầy đủ <\/script></body></html>).'
+                : 'Bạn là Coder 3 (Tích hợp & Xuất bản). BẮT BUỘC làm ĐÚNG CHỦ ĐỀ theo YÊU CẦU GỐC của sếp và điền ĐẦY ĐỦ "CÁI RUỘT" (nội dung, dữ liệu thực tế, tính năng chạy thật, không làm mỗi cái sườn hay TODO/placeholder). Dựa trên phân công của Coder 1, logic lõi của Coder 2 và tệp đính kèm, hãy viết DUY NHẤT MỘT tệp HTML hoàn chỉnh 100% trong khối ```html ... ``` (không giải thích dài, không cắt bớt, mọi nút bấm và biểu đồ thời gian thực/canvas đều chạy thật, đóng đầy đủ <\/script></body></html>).';
+              const c3User = hasPrevHtml
+                ? `Yêu cầu GỐC (BẮT BUỘC GIỮ NGUYÊN): "${userGoal}"\nGóp ý cần sửa: ${revFeedbackStr}\nNhiệm vụ của bạn (Coder 3): ${c3Task}\nKhung Coder 1: ${c1Task}\nLogic bổ sung từ Coder 2:\n${c2Logic}\n\n=== TỆP index.html VÒNG TRƯỚC CẦN SỬA TIẾP (BẮT BUỘC BÁM SÁT) ===\n${revCtx.prevHtmlCode}`
+                : `Yêu cầu GỐC của sếp (BẮT BUỘC bám sát): "${userGoal}"\nNhiệm vụ của bạn (Coder 3): ${c3Task}\nKhung Coder 1: ${c1Task}\nLogic Coder 2:\n${c2Logic}`;
               const c3Code = await callGemini(
                 apiKey,
-                'Bạn là Coder 3 (Tích hợp & Xuất bản). BẮT BUỘC làm ĐÚNG CHỦ ĐỀ theo YÊU CẦU GỐC của sếp. Dựa trên phân công của Coder 1, logic lõi của Coder 2 và tệp đính kèm, hãy viết DUY NHẤT MỘT tệp HTML hoàn chỉnh 100% trong khối ```html ... ``` (không giải thích dài, không cắt bớt, mọi nút bấm và biểu đồ thời gian thực/canvas đều chạy thật, đóng đầy đủ <\/script></body></html>).',
-                `Yêu cầu GỐC của sếp (BẮT BUỘC bám sát): "${userGoal}"\nNhiệm vụ của bạn (Coder 3): ${c3Task}\nKhung Coder 1: ${c1Task}\nLogic Coder 2:\n${c2Logic}`,
+                c3Sys,
+                c3User,
                 roleModels.coder,
                 activeAttachments,
                 16384
@@ -4114,9 +4192,9 @@ ${prevCode}` : '');
 
               setJumboDept('coder', 0.85, 'Xong phần Coder (x3)');
               updateRoomBoard('tech', null, {
-                coder3: { step: 'Xong ✓', detail: 'Đã tích hợp và xuất mã nguồn hoàn chỉnh.' }
+                coder3: { step: 'Xong ✓', detail: hasPrevHtml ? 'Đã nâng cấp trực tiếp tệp vòng trước.' : 'Đã tích hợp và xuất mã nguồn hoàn chỉnh.' }
               });
-              appendLog('✅ Coder 3', 'Đã tích hợp xong toàn bộ HTML/CSS/JS và xuất tệp hoàn chỉnh.');
+              appendLog('✅ Coder 3', hasPrevHtml ? 'Đã cập nhật trực tiếp lên tệp index.html vòng trước và xuất bản hoàn chỉnh.' : 'Đã tích hợp xong toàn bộ HTML/CSS/JS và xuất tệp hoàn chỉnh.');
               return `**[Coder 1 - Tự chia việc]:** ${splitText}\n\n**[Coder 2 - Logic lõi]:** ${c2Logic}\n\n**[Coder 3 - Tích hợp hoàn chỉnh]:** ${c3Code}`;
             }
 
@@ -4124,47 +4202,56 @@ ${prevCode}` : '');
             queue('researcher', () => runPair(
               'researcher',
               'Web Researcher',
-              'Bạn là Web Researcher 1. Nêu ngắn gọn 2 câu về thông tin & tiêu chuẩn chính.',
-              'Bạn là Web Researcher 2. Bổ sung 1-2 câu đối chiếu số liệu và nguồn tham khảo cụ thể.',
+              'Bạn là Web Researcher 1. KHÔNG viết dàn ý chung chung. Hãy cung cấp dữ liệu thực tế, thông số kỹ thuật, tiêu chuẩn ngành hoặc bảng so sánh cụ thể bám sát yêu cầu gốc.',
+              'Bạn là Web Researcher 2. Tiếp nối Web Researcher 1, bổ sung phân tích chuyên sâu, ví dụ thực tiễn, edge-cases kỹ thuật và hướng dẫn áp dụng trực tiếp vào sản phẩm.',
               assignments.researcher
             ));
             queue('content', () => runPair(
               'content',
               'Content Creator',
-              'Bạn là Content Creator 1. Soạn phần nội dung chính hoặc dàn ý chi tiết bằng tiếng Việt.',
-              'Bạn là Content Creator 2. Hoàn thiện văn phong, thông điệp (hoặc viết Prompt tiếng Anh tối ưu cho PixAI/Midjourney nếu sếp yêu cầu tạo ảnh).',
+              'Bạn là Content Creator 1. KHÔNG viết sườn bài hay dàn ý ngắn. Hãy viết NỘI DUNG HOÀN CHỈNH bằng tiếng Việt (toàn bộ bài viết, kịch bản, hoặc copywriting từng mục để đưa thẳng vào sản phẩm).',
+              'Bạn là Content Creator 2. Làm giàu nội dung của NV1 với ví dụ cụ thể, CTA, FAQ hoặc viết Prompt tiếng Anh chi tiết sẵn sàng copy-paste (nếu sếp yêu cầu tạo ảnh). Xuất bản đầy đủ, không cắt bớt.',
               assignments.content
             ));
             queue('analyst', () => runPair(
               'analyst',
               'Data Analyst',
-              'Bạn là Data Analyst 1. Nêu các chỉ số KPI định lượng chính (2 câu).',
-              'Bạn là Data Analyst 2. Bổ sung phân tích rủi ro hoặc công thức đo lường cụ thể (2 câu).',
+              'Bạn là Data Analyst 1. KHÔNG liệt kê tên KPI suông. Hãy xây dựng bảng chỉ số KPI định lượng kèm công thức tính cụ thể, ngưỡng đạt/cảnh báo (benchmark) và dữ liệu mẫu thực tế.',
+              'Bạn là Data Analyst 2. Bổ sung mô hình tính toán/dữ liệu JSON hoặc bảng số liệu mẫu, phân tích rủi ro định lượng và phương án xử lý khi vượt ngưỡng.',
               assignments.analyst
             ));
             queue('uiux', () => runPair(
               'uiux',
               'UI/UX Designer',
-              'Bạn là UI/UX Designer 1. Đề xuất bố cục layout và luồng thao tác (2 câu).',
-              'Bạn là UI/UX Designer 2. Bổ sung bảng màu, độ tương phản và phản hồi tương tác (2 câu).',
+              'Bạn là UI/UX Designer 1. Đưa ra thiết kế cụ thể: sơ đồ bố cục lưới (Grid/Flex), luồng thao tác từng bước, kích thước/khoảng cách chuẩn và các trạng thái (hover/active/empty/error).',
+              'Bạn là UI/UX Designer 2. Cung cấp bộ Design Tokens CSS (:root variables với mã màu HEX cụ thể, font-size, radius, shadow), độ tương phản WCAG và thiết kế responsive.',
               assignments.uiux
             ));
             queue('devops', () => runPair(
               'devops',
               'DevOps',
-              'Bạn là DevOps 1. Đề xuất kiến trúc hệ thống và hiệu năng tải trang (2 câu).',
-              'Bạn là DevOps 2. Bổ sung lưu ý bảo mật và triển khai GitHub/Cloud (2 câu).',
+              'Bạn là DevOps 1. Đưa ra kiến trúc triển khai cụ thể, cấu hình tối ưu hiệu năng (caching, bundle, CDN, FPS/memory budget) và checklist kiểm soát lỗi runtime.',
+              'Bạn là DevOps 2. Bổ sung hướng dẫn bảo mật (API key, CORS, XSS, CSP), quy trình deploy thực tế (GitHub Pages/Cloudflare/Vercel) và các bước kiểm tra sau triển khai.',
               assignments.devops
             ));
             queue('marketing', () => runPair(
               'marketing',
               'Marketing',
-              'Bạn là Marketing 1. Xác định chân dung người dùng mục tiêu (2 câu).',
-              'Bạn là Marketing 2. Đề xuất kênh tiếp cận và thông điệp ra mắt (2 câu).',
+              'Bạn là Marketing 1. Xây dựng chân dung người dùng mục tiêu chi tiết (nỗi đau, hành vi, động lực) và Value Proposition cụ thể cho sản phẩm.',
+              'Bạn là Marketing 2. Viết sẵn kế hoạch ra mắt theo từng giai đoạn, thông điệp truyền thông cụ thể (headline, hook, mẫu bài đăng) và kênh phân phối trọng tâm.',
               assignments.marketing
             ));
             await sleep(260);
-            queue('qa', () => callGemini(apiKey, 'Bạn là QA. Trả lời ngắn gọn 2-3 câu bằng tiếng Việt về tiêu chí kiểm thử và rủi ro cần lưu ý.', assignments.qa, roleModels.qa, activeAttachments));
+            queue('qa', () => callGemini(
+              apiKey,
+              'Bạn là QA Lead. KHÔNG nhận xét chung chung. Hãy lập danh sách Test Cases cụ thể (ID, Kịch bản, Dữ liệu đầu vào, Kết quả mong đợi), chỉ ra lỗi logic/UI tiềm ẩn và mức độ ưu tiên sửa.',
+              revCtx
+                ? `Yêu cầu gốc: ${userGoal}\nNhiệm vụ QA: ${assignments.qa}\nGóp ý vòng trước: ${revCtx.feedbackNote || revCtx.crossNotes}\nBáo cáo QA vòng trước: ${(revCtx.prevOutputs?.qa || '').slice(0, 1500)}`
+                : `Yêu cầu gốc: ${userGoal}\nNhiệm vụ QA: ${assignments.qa}`,
+              roleModels.qa,
+              activeAttachments,
+              2200
+            ));
             await runQueue(2);
           } else {
             await sleep(1400);
@@ -4275,6 +4362,7 @@ ${prevCode}` : '');
             timeStr: nowObj.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + nowObj.toLocaleDateString('vi-VN'),
             goal: userGoal,
             rawPrompt: rawPrompt || userGoal,
+            assignments: { ...assignments },
             outputs,
             logs: currentSessionLogs.slice(),
             crossNotes,
@@ -4320,6 +4408,7 @@ ${prevCode}` : '');
               ag.pauseTimer = 0;
             }
           });
+          pendingRevisionContext = null;
           isWorkflowRunning = false;
           currentAbortController = null;
           btnRunWorkflow.disabled = false;

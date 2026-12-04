@@ -886,8 +886,8 @@
       border: 1px solid rgba(168, 85, 247, 0.28);
       border-radius: 10px;
       padding: 10px;
-      max-height: 290px;
-      min-height: 150px;
+      max-height: 410px;
+      min-height: 220px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -1027,6 +1027,7 @@
     </div>
 
     <div class="cmd-body">
+      <div id="workflow-setup-section" style="display:flex;flex-direction:column;gap:10px;">
       <div>
         <label class="cmd-label" for="task-prompt">Yêu cầu gửi cho Leader</label>
         <textarea class="cmd-textarea" id="task-prompt" placeholder="Ví dụ: Phân tích bản thiết kế đính kèm, đề xuất giao diện và kế hoạch triển khai..."></textarea>
@@ -1119,6 +1120,7 @@
           <div id="custom-agents-list" style="display:flex;flex-direction:column;gap:4px;"></div>
         </div>
       </details>
+      </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
         <button class="action-primary" id="btn-run-workflow" type="button">▶ Giao việc cho Leader</button>
@@ -1138,6 +1140,7 @@
           <button class="btn" id="btn-meeting-gather" type="button" style="flex:1;justify-content:center;background:rgba(168,85,247,0.22);color:#e9d5ff;font-size:11.5px;">🔔 Tập hợp vào Phòng Họp</button>
           <button class="btn" id="btn-meeting-release" type="button" style="background:rgba(255,255,255,0.08);font-size:11.5px;" title="Cho nhân viên quay lại bàn làm việc">↩️ Giải tán</button>
           <button class="btn" id="btn-boss-sit-host" type="button" style="background:rgba(245,158,11,0.22);color:#fde68a;font-size:11.5px;" title="Đưa nhân vật của bạn ngồi vào ghế Host">🪑 Ngồi ghế Host</button>
+          <button class="btn" id="btn-meeting-clear" type="button" style="background:rgba(239,68,68,0.16);color:#fca5a5;font-size:11.5px;" title="Xóa biên bản cũ để bắt đầu cuộc họp mới">🧹 Họp mới</button>
         </div>
         <div class="meeting-chat-box" id="meeting-chat-log">
           <div class="meeting-msg leader">
@@ -2768,7 +2771,7 @@
         tex.encoding = THREE.sRGBEncoding;
         const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
         const sprite = new THREE.Sprite(mat);
-        sprite.scale.set(1.5, 0.38, 1);
+        sprite.scale.set(1.05, 0.27, 1);
         return sprite;
       }
 
@@ -3150,6 +3153,8 @@
       });
 
       function switchCmdTab(tab) {
+        const setupSec = document.getElementById('workflow-setup-section');
+        if (setupSec) setupSec.style.display = tab === 'log' ? 'flex' : 'none';
         document.getElementById('tab-btn-log').classList.toggle('active', tab === 'log');
         document.getElementById('tab-btn-meeting').classList.toggle('active', tab === 'meeting');
         document.getElementById('tab-btn-report').classList.toggle('active', tab === 'report');
@@ -3260,7 +3265,8 @@
         meta.className = 'log-meta';
         meta.textContent = speaker;
         const body = document.createElement('div');
-        body.textContent = text;
+        const escTxt = String(text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        body.innerHTML = escTxt.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
         item.appendChild(meta);
         item.appendChild(body);
         workflowLogEl.appendChild(item);
@@ -4411,7 +4417,11 @@
           ag.overrideSeatedRotY = sp.rotY;
           setAgentRing(ag.id, 0xa855f7, 0.9);
         });
-        animateCameraTo({ x: -26.5, y: 7.4, z: 11.2 }, { x: -26.5, y: 1.0, z: 0.0 });
+        if (typeof isRoleplayBoss !== 'undefined' && isRoleplayBoss) {
+          isRoleplayBoss = false;
+          if (typeof btnRoleplayBoss !== 'undefined') btnRoleplayBoss.classList.remove('active');
+        }
+        animateCameraTo({ x: -20.8, y: 6.4, z: 8.6 }, { x: -26.8, y: 0.9, z: 0.0 });
         jumboState.modeLabel = 'HỌP PHÒNG RIÊNG (HOST: SẾP)';
         jumboState.modeColor = '#a855f7';
         renderJumbotron();
@@ -4441,10 +4451,14 @@
       document.getElementById('btn-boss-sit-host').addEventListener('click', () => {
         const bossAg = getAgent('boss');
         if (!bossAg) return;
+        if (typeof isRoleplayBoss !== 'undefined' && isRoleplayBoss) {
+          isRoleplayBoss = false;
+          if (typeof btnRoleplayBoss !== 'undefined') btnRoleplayBoss.classList.remove('active');
+        }
         bossAg.overrideTarget = { x: -30.85, z: 0.0 };
         bossAg.overrideSeatedRotY = Math.PI / 2;
         setAgentRing('boss', 0xfbbf24, 1.0);
-        animateCameraTo({ x: -26.5, y: 7.4, z: 11.2 }, { x: -26.5, y: 1.0, z: 0.0 });
+        animateCameraTo({ x: -20.8, y: 6.4, z: 8.6 }, { x: -26.8, y: 0.9, z: 0.0 });
         playOfficeSfx('step');
       });
 
@@ -4480,7 +4494,10 @@
         const btnAsk = document.getElementById('btn-meeting-ask');
         btnAsk.disabled = true;
         btnAsk.textContent = '⏳ Đang thảo luận...';
-        const transcriptCtx = meetingTranscript.slice(-14).join('\n');
+        const transcriptCtx = meetingTranscript.slice(-12).join('\n');
+        const projTask = taskPromptEl.value.trim();
+        const projAtt = pendingAttachments.map((a) => a.name).join(', ');
+        const projCtx = (projTask ? `Đề bài/Dự án hiện tại: ${projTask}\n` : '') + (projAtt ? `Tệp đính kèm: ${projAtt}\n` : '');
 
         try {
           if (apiKey) {
@@ -4488,8 +4505,22 @@
             async function mWorker() {
               while (idx < speakers.length) {
                 const [rKey, rLabel] = speakers[idx++];
-                const sys = withCustomPrompt(rKey, `Bạn là ${rLabel} đang ngồi trong Phòng Họp toàn thể cùng Sếp (Host) và các đồng nghiệp. Trả lời trực tiếp câu hỏi của Sếp bằng tiếng Việt, cụ thể, có quan điểm/đề xuất thực tế (3-5 câu súc tích), không nói sáo rỗng.`);
-                const ans = await callGemini(apiKey, sys, `Biên bản cuộc họp tới hiện tại:\n${transcriptCtx}\n\nCâu hỏi mới nhất của Sếp (Host): "${q}"`, roleModels[rKey], pendingAttachments, 900);
+                const sys = withCustomPrompt(
+                  rKey,
+                  `Bạn là ${rLabel} đang họp trực tiếp với Sếp (Host) trong Phòng Họp. ` +
+                  `QUY TẮC BẮT BUỘC: ` +
+                  `1) Trả lời thẳng, thực tế, bám sát 100% câu hỏi của Sếp và đề bài/tệp đính kèm hiện tại. ` +
+                  `2) TUYỆT ĐỐI KHÔNG tự bịa số liệu giả (như 15%, 99.9%, 2 tuần), không tự bịa lỗi hệ thống tài chính/giao dịch hay kịch bản drama ngoài đề bài. ` +
+                  `3) Chỉ nêu góc nhìn chuyên môn RIÊNG của ${rLabel} (2-4 câu rõ ràng, có ích cho việc thực thi). Nếu câu hỏi còn thiếu thông tin, hỏi lại Sếp 1 câu ngắn để chốt.`
+                );
+                const ans = await callGemini(
+                  apiKey,
+                  sys,
+                  `${projCtx}Biên bản cuộc họp tới hiện tại:\n${transcriptCtx}\n\nCâu hỏi mới nhất của Sếp (Host): "${q}"`,
+                  roleModels[rKey],
+                  pendingAttachments,
+                  900
+                );
                 appendMeetingMsg(rLabel, ans, rKey === 'leader' ? 'leader' : 'agent');
                 meetingTranscript.push(`${rLabel}: ${ans}`);
                 const agId = rKey === 'leader' || rKey === 'qa' ? rKey : `${rKey}1`;
@@ -4530,7 +4561,7 @@
           if (apiKey) {
             summary = await callGemini(
               apiKey,
-              withCustomPrompt('leader', 'Bạn là CEO/Leader. Hãy tổng hợp toàn bộ cuộc họp Hỏi & Đáp giữa Sếp (Host) và các nhân viên thành BẢN KẾT LUẬN CUỘC HỌP & ĐỀ BÀI TRIỂN KHAI RÕ RÀNG (mục tiêu cuối, yêu cầu chức năng, nội dung cần có, tiêu chuẩn kiểm thử) để phân công cho các phòng ban thực thi ngay.'),
+              withCustomPrompt('leader', 'Bạn là CEO/Leader. Hãy tổng hợp trung thực những gì Sếp (Host) và các phòng ban đã thống nhất trong biên bản (KHÔNG tự bịa thêm thời hạn, số liệu hay yêu cầu ngoài cuộc họp) thành BẢN KẾT LUẬN & ĐỀ BÀI TRIỂN KHAI RÕ RÀNG để phân công thực thi ngay.'),
               `Toàn bộ biên bản cuộc họp:\n${fullLog}`,
               roleModels.leader,
               pendingAttachments,
@@ -4644,10 +4675,21 @@
         playOfficeSfx('step');
       });
 
+      document.getElementById('btn-meeting-clear').addEventListener('click', () => {
+        meetingTranscript = [];
+        meetingChatLogEl.innerHTML = '';
+        appendMeetingMsg('🎙️ Phòng Họp', 'Đã làm mới biên bản cuộc họp. Sếp (Host) có thể đặt câu hỏi mới!', 'leader');
+      });
+
       // --- Inter-Department Autonomous Debate (2 Rounds) ---
       document.getElementById('btn-meeting-debate').addEventListener('click', async () => {
         if (isWorkflowRunning) return;
-        const topic = meetingHostInputEl.value.trim() || taskPromptEl.value.trim() || 'Thống nhất giải pháp kỹ thuật, giao diện, dữ liệu và kiểm thử tốt nhất cho dự án hiện tại';
+        const attNames = pendingAttachments.map((a) => a.name).join(', ');
+        const topic = meetingHostInputEl.value.trim() || taskPromptEl.value.trim() || (attNames ? `Phân tích và triển khai tối ưu cho các tệp: ${attNames}` : '');
+        if (!topic) {
+          appendMeetingMsg('⚠️ Phòng Họp', 'Sếp vui lòng nhập chủ đề cần tranh luận vào ô câu hỏi (hoặc nhập Yêu cầu ở tab Nhật ký) trước khi bấm Tự tranh luận để tránh các phòng nói lan man ngoài đề!', 'leader');
+          return;
+        }
         if (!isMeetingActive) gatherAllToMeeting();
         meetingHostInputEl.value = '';
         appendMeetingMsg('🗣️ Chủ đề Tự Tranh Luận (2 Vòng)', topic, 'host');
@@ -4674,7 +4716,7 @@
               const nextAgId = debaters[(i + 1) % debaters.length][2];
               showInteractionBeam(agId, nextAgId, round === 1 ? 0x38bdf8 : 0xa855f7, 1600);
               if (apiKey) {
-                const sys = withCustomPrompt(rKey, `Bạn là ${rLabel} đang tranh luận trực tiếp với các phòng ban khác tại Phòng Họp (Vòng ${round}/2). Hãy phản biện thẳng thắn vào điểm yếu/rủi ro của phòng khác và đề xuất phương án cụ thể (3-4 câu).`);
+                const sys = withCustomPrompt(rKey, `Bạn là ${rLabel} đang thảo luận chuyên môn cùng các phòng ban khác tại Phòng Họp (Vòng ${round}/2) về đúng chủ đề: "${topic}". TUYỆT ĐỐI KHÔNG tự bịa ra lỗi hệ thống tài chính, số liệu giả (15%, 99.9%, 2 tuần) hay tranh cãi vô căn cứ. Hãy đưa ra 1 đề xuất triển khai thực tế từ chuyên môn của ${rLabel} và 1 điểm cần phối hợp với phòng khác (2-4 câu).`);
                 const ctx = meetingTranscript.slice(-10).join('\n');
                 const reply = await callGemini(apiKey, sys, `Diễn biến tranh luận:\n${ctx}\n\nĐến lượt ${rLabel} phát biểu vòng ${round}:`, roleModels[rKey] || 'gemini-3.8-flash', pendingAttachments, 750);
                 appendMeetingMsg(`${rLabel} (Vòng ${round})`, reply, 'agent');
@@ -4943,7 +4985,30 @@
           }
 
           let outputs = {};
+          let qaStage1 = '';
+          let qaStage2 = '';
+          const qaActive = selectedRoomGroups.qa && !/không cần tham gia/i.test(assignments.qa || '');
+
           if (apiKey) {
+            // --- QA STAGE 1: Early Acceptance Criteria & Risk Gate (Before teams build) ---
+            if (qaActive) {
+              workflowStatusEl.textContent = 'QA Giai đoạn 1: Nghiệm thu sớm';
+              setJumboDept('qa', 0.35, 'QA GĐ 1: Tiêu chí sớm');
+              updateRoomBoard('qa', 'GĐ 1/3: Kiểm tra sớm', { qa: { step: 'GĐ 1 (33%)', detail: 'Lập tiêu chí nghiệm thu sớm trước khi Coder/Phòng ban thực thi...' } });
+              qaStage1 = await callGemini(
+                apiKey,
+                withCustomPrompt('qa', 'Bạn là QA Lead tham gia TỪ ĐẦU (Giai đoạn 1/3). Hãy lập bộ Tiêu chí Nghiệm thu Sớm (Acceptance Criteria), các Test Case bắt buộc phải đạt và cảnh báo lỗi tiềm ẩn để Coder & các phòng ban bám theo ngay từ bước thiết kế. Ngắn gọn, cụ thể, không bịa số liệu giả.'),
+                `Yêu cầu gốc: ${userGoal}\nPhân công của Leader:\n` + Object.entries(assignments).map(([k, v]) => `- ${k.toUpperCase()}: ${v}`).join('\n'),
+                roleModels.qa,
+                activeAttachments,
+                1400
+              );
+              appendLog('🛡️ QA — Giai đoạn 1 (Nghiệm thu sớm)', qaStage1);
+              showInteractionBeam('qa', 'coder1', 0x34d399, 2400);
+              showInteractionBeam('qa', 'leader', 0x34d399, 2400);
+              updateRoomBoard('qa', 'GĐ 1/3: Đã chốt tiêu chí ✓', { qa: { step: 'GĐ 1 ✓', detail: qaStage1.slice(0, 140) } });
+            }
+
             const jobs = [];
             function queue(key, fn) { jobs.push([key, fn]); }
             async function runQueue(limit) {
@@ -4979,7 +5044,7 @@
               const part1 = await callGemini(
                 apiKey,
                 withCustomPrompt(roleKey, sysPrompt1) + (prevDeptOutput ? ' BẮT BUỘC giữ đúng chủ đề gốc và kế thừa, sửa/đào sâu trực tiếp trên bản vòng trước của bộ phận bạn.' : ''),
-                `Yêu cầu gốc: ${userGoal}\nNhiệm vụ của bạn: ${taskText}${revHeader}`,
+                `Yêu cầu gốc: ${userGoal}\nNhiệm vụ của bạn: ${taskText}${qaStage1 ? `\n\n[TIÊU CHÍ QA GIAI ĐOẠN 1 BẮT BUỘC ĐẠT]:\n${qaStage1.slice(0, 1200)}` : ``}${revHeader}`,
                 roleModels[roleKey],
                 activeAttachments,
                 2000
@@ -5095,6 +5160,25 @@
               });
               appendLog('✅ Coder 2', `Đã hoàn thành phần logic lõi và chuyển giao sang Coder 3.`);
 
+              // QA STAGE 2: Mid-pipeline Logic & ID Audit before Coder 3 assembles index.html
+              if (qaActive) {
+                if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
+                setJumboDept('qa', 0.66, 'QA GĐ 2: Test Logic');
+                updateRoomBoard('qa', 'GĐ 2/3: Test Logic Coder 2', { qa: { step: 'GĐ 2 (66%)', detail: 'Kiểm tra logic JS & ID phần tử của Coder 2 trước khi tích hợp...' } });
+                qaStage2 = await callGemini(
+                  apiKey,
+                  withCustomPrompt('qa', 'Bạn là QA Lead ở GIAI ĐOẠN 2/3 (Test Logic giữa quy trình). Kiểm tra nhanh mã logic của Coder 2 xem có thiếu ID phần tử HTML, lỗi sự kiện nút bấm, thiếu vòng lặp cập nhật hoặc chỗ nào còn làm sơ sài/TODO không. Nêu đúng các điểm Coder 3 phải vá khi tích hợp (3-5 gạch đầu dòng cụ thể).'),
+                  `Yêu cầu gốc: ${userGoal}\nTiêu chí QA GĐ 1:\n${qaStage1.slice(0, 800)}\n\nLogic của Coder 2:\n${c2Logic.slice(0, 6000)}`,
+                  roleModels.qa,
+                  undefined,
+                  1000
+                );
+                showInteractionBeam('qa', 'coder2', 0x34d399, 2200);
+                showInteractionBeam('qa', 'coder3', 0x34d399, 2200);
+                appendLog('🛡️ QA — Giai đoạn 2 (Test Logic trước tích hợp)', qaStage2);
+                updateRoomBoard('qa', 'GĐ 2/3: Đã rà logic ✓', { qa: { step: 'GĐ 2 ✓', detail: qaStage2.slice(0, 140) } });
+              }
+
               // Step 3: Coder 3 integrates & outputs complete single-file index.html
               if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
               await sleep(280);
@@ -5103,7 +5187,7 @@
                 : 'Bạn là Coder 3 (Tích hợp & Xuất bản). BẮT BUỘC làm ĐÚNG CHỦ ĐỀ theo YÊU CẦU GỐC của sếp và điền ĐẦY ĐỦ "CÁI RUỘT" (nội dung, dữ liệu thực tế, tính năng chạy thật, không làm mỗi cái sườn hay TODO/placeholder). Dựa trên phân công của Coder 1, logic lõi của Coder 2 và tệp đính kèm, hãy viết DUY NHẤT MỘT tệp HTML hoàn chỉnh 100% trong khối ```html ... ``` (không giải thích dài, không cắt bớt, mọi nút bấm và biểu đồ thời gian thực/canvas đều chạy thật, đóng đầy đủ <\/script></body></html>).';
               const c3User = hasPrevHtml
                 ? `Yêu cầu GỐC (BẮT BUỘC GIỮ NGUYÊN): "${userGoal}"\nGóp ý cần sửa: ${revFeedbackStr}\nNhiệm vụ của bạn (Coder 3): ${c3Task}\nKhung Coder 1: ${c1Task}\nLogic bổ sung từ Coder 2:\n${c2Logic}\n\n=== TỆP index.html VÒNG TRƯỚC CẦN SỬA TIẾP (BẮT BUỘC BÁM SÁT) ===\n${revCtx.prevHtmlCode}`
-                : `Yêu cầu GỐC của sếp (BẮT BUỘC bám sát): "${userGoal}"\nNhiệm vụ của bạn (Coder 3): ${c3Task}\nKhung Coder 1: ${c1Task}\nLogic Coder 2:\n${c2Logic}`;
+                : `Yêu cầu GỐC của sếp (BẮT BUỘC bám sát): "${userGoal}"\nNhiệm vụ của bạn (Coder 3): ${c3Task}\nKhung Coder 1: ${c1Task}\nLogic Coder 2:\n${c2Logic}${qaStage2 ? `\n\n[LƯU Ý SỬA LỖI TỪ QA GIAI ĐOẠN 2]:\n${qaStage2}` : qaStage1 ? `\n\n[TIÊU CHÍ QA GIAI ĐOẠN 1]:\n${qaStage1.slice(0, 1000)}` : ``}`;
               const c3Code = await callGemini(
                 apiKey,
                 c3Sys,
@@ -5164,17 +5248,6 @@
               'Bạn là Marketing 2. Viết sẵn kế hoạch ra mắt theo từng giai đoạn, thông điệp truyền thông cụ thể (headline, hook, mẫu bài đăng) và kênh phân phối trọng tâm.',
               assignments.marketing
             ));
-            await sleep(260);
-            queue('qa', () => callGemini(
-              apiKey,
-              'Bạn là QA Lead. KHÔNG nhận xét chung chung. Hãy lập danh sách Test Cases cụ thể (ID, Kịch bản, Dữ liệu đầu vào, Kết quả mong đợi), chỉ ra lỗi logic/UI tiềm ẩn và mức độ ưu tiên sửa.',
-              revCtx
-                ? `Yêu cầu gốc: ${userGoal}\nNhiệm vụ QA: ${assignments.qa}\nGóp ý vòng trước: ${revCtx.feedbackNote || revCtx.crossNotes}\nBáo cáo QA vòng trước: ${(revCtx.prevOutputs?.qa || '').slice(0, 1500)}`
-                : `Yêu cầu gốc: ${userGoal}\nNhiệm vụ QA: ${assignments.qa}`,
-              roleModels.qa,
-              activeAttachments,
-              2200
-            ));
             customAgentsConfig.forEach((ca) => {
               queue(ca.id, async () => {
                 if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
@@ -5187,6 +5260,30 @@
               });
             });
             await runQueue(2);
+
+            // --- QA STAGE 3: Final Product & Output Verification ---
+            if (qaActive) {
+              if (workflowCancelled) throw new Error('Đã hủy theo yêu cầu');
+              workflowStatusEl.textContent = 'QA Giai đoạn 3: Nghiệm thu cuối';
+              setJumboDept('qa', 0.85, 'QA GĐ 3: Nghiệm thu cuối');
+              updateRoomBoard('qa', 'GĐ 3/3: Kiểm thử sản phẩm cuối', { qa: { step: 'GĐ 3 (90%)', detail: 'Đang đối chiếu mã nguồn & kết quả các phòng với tiêu chí...' } });
+              const builtHtml = extractPrimaryHtmlCode(outputs.coder || '');
+              const qaStage3 = await callGemini(
+                apiKey,
+                withCustomPrompt('qa', 'Bạn là QA Lead ở GIAI ĐOẠN 3/3 (Nghiệm thu sản phẩm cuối). Hãy kiểm tra sản phẩm thực tế của Coder và các phòng ban đối chiếu với Tiêu chí GĐ 1 & Lỗi GĐ 2: lập bảng Test Cases (Pass/Fail/Cần lưu ý), kiểm tra xem đã làm đủ "cái ruột" chưa hay còn TODO/sườn rỗng.'),
+                `Yêu cầu gốc: ${userGoal}\n\n[GĐ 1]: ${qaStage1.slice(0, 900)}\n[GĐ 2]: ${qaStage2.slice(0, 900)}\n\n[SẢN PHẨM CODE THỰC TẾ (trích đoạn)]:\n${builtHtml.slice(0, 9000) || (outputs.coder || '').slice(0, 2000)}\n\n[TÓM TẮT CÁC PHÒNG]:\nContent: ${(outputs.content || '').slice(0, 800)}\nUI/UX: ${(outputs.uiux || '').slice(0, 800)}\nAnalyst: ${(outputs.analyst || '').slice(0, 800)}`,
+                roleModels.qa,
+                activeAttachments,
+                1800
+              );
+              outputs.qa =
+                `### 🛡️ QA GIAI ĐOẠN 1 — TIÊU CHÍ SỚM (ĐẦU QUY TRÌNH)\n${qaStage1}\n\n` +
+                (qaStage2 ? `### 🛡️ QA GIAI ĐOẠN 2 — TEST LOGIC TRƯỚC TÍCH HỢP\n${qaStage2}\n\n` : '') +
+                `### 🛡️ QA GIAI ĐOẠN 3 — NGHIỆM THU SẢN PHẨM CUỐI\n${qaStage3}`;
+              updateRoomBoard('qa', 'Hoàn tất 3 giai đoạn ✓', { qa: { step: '3/3 GĐ ✓', detail: qaStage3.slice(0, 140) } });
+            } else {
+              outputs.qa = 'Không cần tham gia tác vụ này.';
+            }
           } else {
             await sleep(1400);
             outputs = {
@@ -5199,7 +5296,7 @@
               uiux: `**[UI/UX 1]:** Phác thảo bố cục lưới và luồng thao tác.\n**[UI/UX 2]:** Hoàn thiện bảng màu tương phản cao và hiệu ứng mượt mà.`,
               devops: `**[DevOps 1]:** Tối ưu cấu trúc chạy nhẹ trên trình duyệt.\n**[DevOps 2]:** Kiểm tra bảo mật API Key và triển khai GitHub Pages.`,
               marketing: `**[Marketing 1]:** Định vị tệp khách hàng mục tiêu.\n**[Marketing 2]:** Đề xuất kế hoạch truyền thông ra mắt.`,
-              qa: `Xây dựng checklist kiểm thử chức năng, kiểm tra lỗi hiển thị và rà soát tính nhất quán.`
+              qa: `**[Giai đoạn 1 - Nghiệm thu sớm]:** Chốt tiêu chí đầu vào & edge-case.\n**[Giai đoạn 2 - Test Logic]:** Rà soát ID phần tử & hàm JS trước tích hợp.\n**[Giai đoạn 3 - Nghiệm thu cuối]:** Kiểm tra toàn bộ nút bấm, hiển thị và xuất gói.`
             };
           }
 
@@ -5218,9 +5315,9 @@
             if (!/không cần tham gia/i.test(outputs.uiux)) appendLog('🎨 UI/UX Designer (x2)', outputs.uiux);
             if (!/không cần tham gia/i.test(outputs.devops)) appendLog('⚙️ DevOps (x2)', outputs.devops);
             if (!/không cần tham gia/i.test(outputs.marketing)) appendLog('📣 Marketing (x2)', outputs.marketing);
-            appendLog('🛡️ QA', outputs.qa);
+            appendLog('🛡️ QA — Giai đoạn 3 (Nghiệm thu cuối)', outputs.qa);
           } else {
-            appendLog('🛡️ QA', outputs.qa);
+            appendLog('🛡️ QA — Giai đoạn 3 (Nghiệm thu cuối)', outputs.qa);
             setJumboDept('qa', 0.78, 'QA đã rà soát');
           }
 
@@ -5382,8 +5479,8 @@
           target: { x: 15.0, y: 0.9, z: 0.0 }
         },
         meeting: {
-          pos: { x: -26.5, y: 7.4, z: 11.2 },
-          target: { x: -26.5, y: 1.0, z: 0.0 }
+          pos: { x: -20.8, y: 6.4, z: 8.6 },
+          target: { x: -26.8, y: 0.9, z: 0.0 }
         },
         tech: {
           pos: { x: 0.5, y: 4.0, z: 0.2 },
@@ -5474,6 +5571,10 @@
         }
 
         if (!pointerDown) {
+          if (e.target !== domEl) {
+            tooltip.style.opacity = '0';
+            return;
+          }
           handleHover(e.clientX, e.clientY);
           return;
         }

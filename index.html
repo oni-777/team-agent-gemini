@@ -978,6 +978,46 @@
       font-size: 11px;
       color: #e2e8f0;
     }
+
+    .meeting-window {
+      position: fixed;
+      top: 68px;
+      left: 14px;
+      z-index: 28;
+      width: 560px;
+      max-width: calc(100vw - 28px);
+      height: calc(100vh - 90px);
+      max-height: 760px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.2s ease, transform 0.2s ease, width 0.2s ease;
+    }
+    .meeting-window.expanded {
+      width: min(820px, calc(100vw - 28px));
+    }
+    .meeting-window.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px) scale(0.98);
+    }
+    .meeting-win-body {
+      flex: 1;
+      min-height: 0;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .meeting-window .meeting-chat-box {
+      flex: 1;
+      min-height: 220px;
+      max-height: none;
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 12px;
+    }
   </style>
 </head>
 <body>
@@ -1135,34 +1175,9 @@
         <button class="cmd-tab" id="tab-btn-history" type="button">🕘 Lịch sử (0)</button>
       </div>
 
-      <div id="tab-panel-meeting" style="display:none;flex-direction:column;gap:8px;">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn" id="btn-meeting-gather" type="button" style="flex:1;justify-content:center;background:rgba(168,85,247,0.22);color:#e9d5ff;font-size:11.5px;">🔔 Tập hợp vào Phòng Họp</button>
-          <button class="btn" id="btn-meeting-release" type="button" style="background:rgba(255,255,255,0.08);font-size:11.5px;" title="Cho nhân viên quay lại bàn làm việc">↩️ Giải tán</button>
-          <button class="btn" id="btn-boss-sit-host" type="button" style="background:rgba(245,158,11,0.22);color:#fde68a;font-size:11.5px;" title="Đưa nhân vật của bạn ngồi vào ghế Host">🪑 Ngồi ghế Host</button>
-          <button class="btn" id="btn-meeting-clear" type="button" style="background:rgba(239,68,68,0.16);color:#fca5a5;font-size:11.5px;" title="Xóa biên bản cũ để bắt đầu cuộc họp mới">🧹 Họp mới</button>
-        </div>
-        <div class="meeting-chat-box" id="meeting-chat-log">
-          <div class="meeting-msg leader">
-            <div class="meeting-msg-head">🎙️ Hệ thống Phòng Họp (Host: Sếp)</div>
-            Bấm <strong>Tập hợp vào Phòng Họp</strong> hoặc nhập câu hỏi bên dưới để gọi toàn bộ 17 nhân viên vào Phòng Họp kính hỏi &amp; đáp trực tiếp cùng bạn.
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <select class="model-select" id="meeting-target-role" style="flex:1;padding:5px 7px;font-size:11px;">
-            <option value="all">👥 Tất cả bộ phận đang bật (Họp toàn thể)</option>
-            <option value="leads">👔 Chỉ Leader &amp; QA Lead</option>
-            <option value="tech">💻 Phòng Kỹ thuật (Coder &amp; DevOps)</option>
-            <option value="data">📈 Phòng Dữ liệu (Researcher &amp; Analyst)</option>
-            <option value="creative">🎨 Phòng Sáng tạo (Content, UI/UX, Marketing)</option>
-          </select>
-        </div>
-        <textarea class="cmd-textarea" id="meeting-host-input" style="min-height:54px;font-size:12px;" placeholder="Host (Sếp) đặt câu hỏi hoặc chủ đề thảo luận với cả phòng họp..."></textarea>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="action-primary" id="btn-meeting-ask" type="button" style="flex:1;min-width:120px;">💬 Hỏi cả Phòng Họp</button>
-          <button class="btn" id="btn-meeting-debate" type="button" style="flex:1;min-width:120px;justify-content:center;background:rgba(56,189,248,0.2);color:#7dd3fc;font-size:11.5px;" title="Các phòng ban tự tranh luận và phản biện qua lại 2 vòng">🗣️ Tự tranh luận (2 vòng)</button>
-        </div>
-        <button class="btn-approve" id="btn-meeting-finalize" type="button" style="width:100%;" title="Leader tổng hợp toàn bộ cuộc họp rồi tự động phân công thực thi">👔 Quản lý Tổng hợp &amp; Phân công</button>
+      <div id="tab-panel-meeting" style="display:none;flex-direction:column;gap:8px;padding:8px 0;">
+        <div style="font-size:12px;color:#cbd5e1;line-height:1.5;">Phòng Họp đã có khung chat riêng rộng rãi hơn để họp cùng các Trưởng nhóm và gọi chat riêng 1-1.</div>
+        <button class="action-primary" id="btn-popout-meeting" type="button">🎙️ Mở Khung Chat Phòng Họp Riêng</button>
       </div>
 
       <div id="tab-panel-log">
@@ -1210,6 +1225,61 @@
       </div>
     </div>
   </aside>
+
+  <!-- Dedicated Spacious Meeting Chat Window -->
+  <section class="hud-panel meeting-window hidden" id="meeting-window">
+    <div class="cmd-header">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:16px;">🎙️</span>
+        <div>
+          <div style="font-size:14px;font-weight:600;">Phòng Họp Trưởng Nhóm &amp; Chat Riêng</div>
+          <div style="font-size:11px;color:#94a3b8;">Host: Sếp • Chỉ Trưởng nhóm họp • Có thể gọi chat riêng 1-1</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="close-btn" id="btn-expand-meeting" type="button" title="Mở rộng / Thu gọn khung chat">⤢</button>
+        <button class="close-btn" id="btn-close-meeting" type="button" title="Đóng khung chat">✕</button>
+      </div>
+    </div>
+    <div class="meeting-win-body">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn" id="btn-meeting-gather" type="button" style="flex:1;justify-content:center;background:rgba(168,85,247,0.22);color:#e9d5ff;font-size:11.5px;">🔔 Tập hợp Trưởng nhóm</button>
+        <button class="btn" id="btn-boss-sit-host" type="button" style="background:rgba(245,158,11,0.22);color:#fde68a;font-size:11.5px;" title="Đưa nhân vật của bạn ngồi vào ghế Host">🪑 Ngồi ghế Host</button>
+        <button class="btn" id="btn-meeting-release" type="button" style="background:rgba(255,255,255,0.08);font-size:11.5px;" title="Cho trưởng nhóm quay lại bàn làm việc">↩️ Giải tán</button>
+        <button class="btn" id="btn-meeting-clear" type="button" style="background:rgba(239,68,68,0.16);color:#fca5a5;font-size:11.5px;" title="Xóa biên bản cũ để bắt đầu cuộc họp mới">🧹 Họp mới</button>
+      </div>
+      <div class="meeting-chat-box" id="meeting-chat-log">
+        <div class="meeting-msg leader">
+          <div class="meeting-msg-head">🎙️ Phòng Họp Ban Lãnh Đạo (Host: Sếp)</div>
+          Bấm <strong>🔔 Tập hợp Trưởng nhóm</strong> để gọi CEO, QA và 7 Trưởng nhóm vào bàn họp (nhân viên khác vẫn làm việc bình thường). Bạn có thể chọn <strong>Họp chung</strong> hoặc chọn <strong>Gọi riêng 1-1</strong> từng thành viên ở ô bên dưới!
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <select class="model-select" id="meeting-target-role" style="flex:1;padding:7px 9px;font-size:12px;">
+          <option value="all">👥 Họp tất cả Trưởng nhóm (CEO, QA &amp; 7 Lead)</option>
+          <option value="leads">👔 Chỉ CEO / Leader &amp; QA Lead</option>
+          <option value="tech">💻 Nhóm Kỹ thuật (Coder Lead &amp; DevOps Lead)</option>
+          <option value="data">📈 Nhóm Dữ liệu (Researcher &amp; Analyst Lead)</option>
+          <option value="creative">🎨 Nhóm Sáng tạo (Content, UI/UX, Marketing Lead)</option>
+          <option value="solo:leader">💬 Gọi riêng 1-1: CEO / Leader</option>
+          <option value="solo:qa">💬 Gọi riêng 1-1: QA Lead</option>
+          <option value="solo:coder">💬 Gọi riêng 1-1: Coder Lead (Coder 1)</option>
+          <option value="solo:devops">💬 Gọi riêng 1-1: DevOps Lead</option>
+          <option value="solo:researcher">💬 Gọi riêng 1-1: Web Researcher Lead</option>
+          <option value="solo:analyst">💬 Gọi riêng 1-1: Data Analyst Lead</option>
+          <option value="solo:content">💬 Gọi riêng 1-1: Content Creator Lead</option>
+          <option value="solo:uiux">💬 Gọi riêng 1-1: UI/UX Designer Lead</option>
+          <option value="solo:marketing">💬 Gọi riêng 1-1: Marketing Lead</option>
+        </select>
+      </div>
+      <textarea class="cmd-textarea" id="meeting-host-input" style="min-height:68px;font-size:13px;" placeholder="Nhập câu hỏi cho Trưởng nhóm hoặc gõ @coder, @qa, @uiux... (Enter để gửi, Shift+Enter xuống dòng)"></textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="action-primary" id="btn-meeting-ask" type="button" style="flex:1;min-width:140px;">💬 Gửi / Hỏi Phòng Họp</button>
+        <button class="btn" id="btn-meeting-debate" type="button" style="flex:1;min-width:140px;justify-content:center;background:rgba(56,189,248,0.2);color:#7dd3fc;font-size:12px;">🗣️ Tự thảo luận (2 vòng)</button>
+      </div>
+      <button class="btn-approve" id="btn-meeting-finalize" type="button" style="width:100%;">👔 Quản lý Tổng hợp &amp; Phân công</button>
+    </div>
+  </section>
 
   <!-- Live HTML Preview Modal -->
   <div class="preview-modal hidden" id="live-preview-modal">
@@ -3170,9 +3240,21 @@
       document.getElementById('tab-btn-report').addEventListener('click', () => switchCmdTab('report'));
       document.getElementById('tab-btn-history').addEventListener('click', () => switchCmdTab('history'));
 
+      const meetingWindowEl = document.getElementById('meeting-window');
+      function openMeetingWindow() {
+        meetingWindowEl.classList.remove('hidden');
+        cmdDrawer.classList.add('hidden');
+      }
       document.getElementById('btn-open-meeting').addEventListener('click', () => {
-        cmdDrawer.classList.remove('hidden');
-        switchCmdTab('meeting');
+        if (meetingWindowEl.classList.contains('hidden')) openMeetingWindow();
+        else meetingWindowEl.classList.add('hidden');
+      });
+      document.getElementById('btn-popout-meeting').addEventListener('click', openMeetingWindow);
+      document.getElementById('btn-close-meeting').addEventListener('click', () => {
+        meetingWindowEl.classList.add('hidden');
+      });
+      document.getElementById('btn-expand-meeting').addEventListener('click', () => {
+        meetingWindowEl.classList.toggle('expanded');
       });
 
       function playOfficeSfx(type) {
@@ -4412,10 +4494,11 @@
         ];
         let ovIdx = 0;
         agents.forEach((ag) => {
-          const sp = prioritySeats[ag.id] || overflowSpots[ovIdx++ % overflowSpots.length];
+          const sp = prioritySeats[ag.id] || (ag.isCustomAgent ? overflowSpots[ovIdx++ % overflowSpots.length] : null);
+          if (!sp) return; // Non-lead staff stay at their desks working
           ag.overrideTarget = { x: sp.x, z: sp.z };
           ag.overrideSeatedRotY = sp.rotY;
-          setAgentRing(ag.id, 0xa855f7, 0.9);
+          setAgentRing(ag.id, ag.id === 'boss' ? 0xfbbf24 : 0xa855f7, 0.9);
         });
         if (typeof isRoleplayBoss !== 'undefined' && isRoleplayBoss) {
           isRoleplayBoss = false;
@@ -4445,7 +4528,7 @@
 
       document.getElementById('btn-meeting-gather').addEventListener('click', () => {
         gatherAllToMeeting();
-        appendMeetingMsg('🎙️ Phòng Họp', 'Toàn bộ 17 nhân viên đã tập hợp vào Phòng Họp. Sếp (Host) hãy đặt câu hỏi bên dưới!', 'leader');
+        appendMeetingMsg('🎙️ Phòng Họp', 'CEO, QA và 7 Trưởng nhóm đã vào ngồi bàn họp (các nhân viên khác vẫn làm việc tại bàn). Sếp có thể hỏi chung hoặc chọn gọi riêng 1-1!', 'leader');
       });
 
       document.getElementById('btn-boss-sit-host').addEventListener('click', () => {
@@ -4475,21 +4558,45 @@
         appendMeetingMsg('👑 Sếp (Host)', q, 'host');
         meetingTranscript.push(`Sếp (Host): ${q}`);
 
-        const scope = document.getElementById('meeting-target-role').value;
+        let scope = document.getElementById('meeting-target-role').value;
+        const mentionMap = {
+          '@ceo': 'solo:leader', '@leader': 'solo:leader', '@qa': 'solo:qa',
+          '@coder': 'solo:coder', '@devops': 'solo:devops', '@researcher': 'solo:researcher',
+          '@analyst': 'solo:analyst', '@content': 'solo:content', '@uiux': 'solo:uiux', '@marketing': 'solo:marketing'
+        };
+        const qLower = q.toLowerCase();
+        for (const [mTag, mScope] of Object.entries(mentionMap)) {
+          if (qLower.includes(mTag)) { scope = mScope; break; }
+        }
+        const soloLabels = {
+          leader: '👔 CEO / Leader', qa: '🛡️ QA Lead', coder: '💻 Coder Lead',
+          devops: '⚙️ DevOps Lead', researcher: '🌐 Web Researcher Lead',
+          analyst: '📈 Data Analyst Lead', content: '✍️ Content Creator Lead',
+          uiux: '🎨 UI/UX Designer Lead', marketing: '📣 Marketing Lead'
+        };
+        customAgentsConfig.forEach((ca) => { soloLabels[ca.id] = `🌟 ${ca.name} (${ca.role})`; });
+
         const apiKey = apiKeyEl.value.trim();
-        const speakers = scope === 'leads'
-          ? [['leader', '👔 CEO / Leader'], ['qa', '🛡️ QA Lead']]
-          : scope === 'tech'
-            ? [['coder', '💻 Coder Lead'], ['devops', '⚙️ DevOps']]
-            : scope === 'data'
-              ? [['researcher', '🌐 Web Researcher'], ['analyst', '📈 Data Analyst']]
-              : scope === 'creative'
-                ? [['content', '✍️ Content Creator'], ['uiux', '🎨 UI/UX Designer'], ['marketing', '📣 Marketing']]
-                : [
-                    ['leader', '👔 CEO / Leader'], ['coder', '💻 Coder Lead'], ['researcher', '🌐 Web Researcher'],
-                    ['content', '✍️ Content Creator'], ['analyst', '📈 Data Analyst'], ['uiux', '🎨 UI/UX Designer'],
-                    ['devops', '⚙️ DevOps'], ['marketing', '📣 Marketing'], ['qa', '🛡️ QA Lead']
-                  ];
+        let speakers = [];
+        if (scope.startsWith('solo:')) {
+          const rk = scope.slice(5);
+          speakers = [[rk, soloLabels[rk] || rk]];
+        } else if (scope === 'leads') {
+          speakers = [['leader', '👔 CEO / Leader'], ['qa', '🛡️ QA Lead']];
+        } else if (scope === 'tech') {
+          speakers = [['coder', '💻 Coder Lead'], ['devops', '⚙️ DevOps Lead']];
+        } else if (scope === 'data') {
+          speakers = [['researcher', '🌐 Web Researcher Lead'], ['analyst', '📈 Data Analyst Lead']];
+        } else if (scope === 'creative') {
+          speakers = [['content', '✍️ Content Creator Lead'], ['uiux', '🎨 UI/UX Designer Lead'], ['marketing', '📣 Marketing Lead']];
+        } else {
+          speakers = [
+            ['leader', '👔 CEO / Leader'], ['coder', '💻 Coder Lead'], ['researcher', '🌐 Web Researcher Lead'],
+            ['content', '✍️ Content Creator Lead'], ['analyst', '📈 Data Analyst Lead'], ['uiux', '🎨 UI/UX Designer Lead'],
+            ['devops', '⚙️ DevOps Lead'], ['marketing', '📣 Marketing Lead'], ['qa', '🛡️ QA Lead']
+          ];
+          customAgentsConfig.forEach((ca) => speakers.push([ca.id, `🌟 ${ca.name} (${ca.role})`]));
+        }
 
         const btnAsk = document.getElementById('btn-meeting-ask');
         btnAsk.disabled = true;
@@ -4523,8 +4630,8 @@
                 );
                 appendMeetingMsg(rLabel, ans, rKey === 'leader' ? 'leader' : 'agent');
                 meetingTranscript.push(`${rLabel}: ${ans}`);
-                const agId = rKey === 'leader' || rKey === 'qa' ? rKey : `${rKey}1`;
-                showInteractionBeam(agId, 'leader', 0xf59e0b, 1800);
+                const agId = (rKey === 'leader' || rKey === 'qa' || rKey.startsWith('custom_')) ? rKey : `${rKey}1`;
+                showInteractionBeam(agId, scope.startsWith('solo:') ? 'boss' : 'leader', 0xf59e0b, 1800);
               }
             }
             await Promise.all([mWorker(), mWorker(), mWorker()]);
@@ -4541,7 +4648,14 @@
           appendMeetingMsg('⚠️ Hệ thống', 'Lỗi khi thảo luận: ' + err.message, 'leader');
         } finally {
           btnAsk.disabled = false;
-          btnAsk.textContent = '💬 Hỏi cả Phòng Họp';
+          btnAsk.textContent = '💬 Gửi / Hỏi Phòng Họp';
+        }
+      });
+
+      meetingHostInputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById('btn-meeting-ask').click();
         }
       });
 
@@ -4653,7 +4767,20 @@
         });
       }
 
+      function syncCustomAgentsInMeetingSelect() {
+        const sel = document.getElementById('meeting-target-role');
+        if (!sel) return;
+        Array.from(sel.querySelectorAll('option[data-custom-solo="1"]')).forEach((o) => o.remove());
+        customAgentsConfig.forEach((ca) => {
+          const opt = document.createElement('option');
+          opt.value = 'solo:' + ca.id;
+          opt.setAttribute('data-custom-solo', '1');
+          opt.textContent = `💬 Gọi riêng 1-1: ${ca.name} (${ca.role})`;
+          sel.appendChild(opt);
+        });
+      }
       customAgentsConfig.forEach((ca, idx) => spawnCustomAgentIn3D(ca, idx));
+      syncCustomAgentsInMeetingSelect();
       renderCustomAgentsList();
 
       document.getElementById('btn-add-custom-agent').addEventListener('click', () => {
@@ -4668,6 +4795,7 @@
         try { localStorage.setItem(CUSTOM_AGENTS_KEY, JSON.stringify(customAgentsConfig)); } catch (e) {}
         spawnCustomAgentIn3D(ca, customAgentsConfig.length - 1);
         renderCustomAgentsList();
+        syncCustomAgentsInMeetingSelect();
         document.getElementById('new-agent-name').value = '';
         document.getElementById('new-agent-role').value = '';
         document.getElementById('new-agent-prompt').value = '';
@@ -5800,6 +5928,12 @@
           playOfficeSfx('step');
         } catch (err) {
           replyEl.textContent = '⚠️ Lỗi: ' + err.message;
+        }
+      });
+      document.getElementById('agent-direct-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('btn-agent-direct-send').click();
         }
       });
 

@@ -981,26 +981,31 @@
 
     .meeting-window {
       position: fixed;
-      top: 68px;
-      left: 14px;
-      z-index: 28;
-      width: 560px;
-      max-width: calc(100vw - 28px);
-      height: calc(100vh - 90px);
-      max-height: 760px;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 32;
+      width: min(920px, calc(100vw - 32px));
+      height: min(86vh, 820px);
       border-radius: 18px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: opacity 0.2s ease, transform 0.2s ease, width 0.2s ease;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.2s ease, transform 0.2s ease, width 0.2s ease, height 0.2s ease;
     }
     .meeting-window.expanded {
-      width: min(820px, calc(100vw - 28px));
+      width: 96vw;
+      height: 92vh;
     }
     .meeting-window.hidden {
       opacity: 0;
       pointer-events: none;
-      transform: translateY(10px) scale(0.98);
+      transform: translate(-50%, -48%) scale(0.97);
+    }
+    .meeting-window.drag-over {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.5), 0 24px 70px rgba(0, 0, 0, 0.65) !important;
     }
     .meeting-win-body {
       flex: 1;
@@ -1074,6 +1079,8 @@
         <div class="attach-row">
           <input type="file" id="task-attachments" multiple accept="image/*,.zip,.txt,.md,.csv,.json,.html,.js,.ts,.py,.css,.pdf" style="display:none;" />
           <button class="btn" id="btn-add-attachment" type="button" style="background:rgba(255,255,255,0.08);padding:5px 10px;font-size:11.5px;">📎 Đính kèm tệp / ảnh</button>
+          <input type="file" id="task-folder-input" webkitdirectory directory multiple style="display:none;" />
+          <button class="btn" id="btn-add-folder" type="button" style="background:rgba(255,255,255,0.08);padding:5px 10px;font-size:11.5px;">📁 Gửi Folder</button>
           <span id="attach-hint" style="font-size:11px;color:#64748b;">Kéo-thả tệp vào bảng hoặc bấm chọn (.zip, ảnh, PDF, code)</span>
         </div>
         <div class="attach-row" id="attachment-list"></div>
@@ -1272,6 +1279,14 @@
           <option value="solo:marketing">💬 Gọi riêng 1-1: Marketing Lead</option>
         </select>
       </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <input type="file" id="meeting-file-input" multiple accept="image/*,.zip,.txt,.md,.csv,.json,.html,.js,.ts,.py,.css,.pdf" style="display:none;" />
+        <input type="file" id="meeting-folder-input" webkitdirectory directory multiple style="display:none;" />
+        <button class="btn" id="btn-meeting-attach-file" type="button" style="background:rgba(255,255,255,0.08);padding:5px 10px;font-size:11.5px;">📎 Gửi tệp / .zip / ảnh</button>
+        <button class="btn" id="btn-meeting-attach-folder" type="button" style="background:rgba(255,255,255,0.08);padding:5px 10px;font-size:11.5px;">📁 Gửi cả Folder</button>
+        <span style="font-size:11px;color:#64748b;">Hoặc kéo-thả tệp, .zip, folder thẳng vào khung họp này</span>
+      </div>
+      <div class="attach-row" id="meeting-attach-list"></div>
       <textarea class="cmd-textarea" id="meeting-host-input" style="min-height:68px;font-size:13px;" placeholder="Nhập câu hỏi cho Trưởng nhóm hoặc gõ @coder, @qa, @uiux... (Enter để gửi, Shift+Enter xuống dòng)"></textarea>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="action-primary" id="btn-meeting-ask" type="button" style="flex:1;min-width:140px;">💬 Gửi / Hỏi Phòng Họp</button>
@@ -3434,40 +3449,31 @@
         taskAttachmentsInput.click();
       });
 
+      const meetingAttachListEl = document.getElementById('meeting-attach-list');
       function renderAttachmentChips() {
-        attachmentListEl.innerHTML = '';
-        pendingAttachments.forEach((att, idx) => {
-          const chip = document.createElement('div');
-          chip.className = 'attach-chip';
-          if (att.previewUrl) {
-            const img = document.createElement('img');
-            img.src = att.previewUrl;
-            img.alt = att.name;
-            chip.appendChild(img);
-          } else {
-            const icon = document.createElement('span');
-            icon.textContent = '📄';
-            chip.appendChild(icon);
-          }
-          const nameSpan = document.createElement('span');
-          nameSpan.textContent = att.name.length > 22 ? att.name.slice(0, 19) + '...' : att.name;
-          nameSpan.title = att.name;
-          chip.appendChild(nameSpan);
-
-          const rmBtn = document.createElement('button');
-          rmBtn.type = 'button';
-          rmBtn.textContent = '✕';
-          rmBtn.title = 'Gỡ tệp';
-          rmBtn.addEventListener('click', () => {
-            if (att.previewUrl) URL.revokeObjectURL(att.previewUrl);
-            pendingAttachments.splice(idx, 1);
-            renderAttachmentChips();
+        [attachmentListEl, meetingAttachListEl].forEach((container) => {
+          if (!container) return;
+          container.innerHTML = '';
+          pendingAttachments.forEach((att, idx) => {
+            const chip = document.createElement('span');
+            chip.className = 'attach-chip';
+            const label = document.createElement('span');
+            label.textContent = (att.isBinary ? '🖼️ ' : '📄 ') + att.name;
+            chip.appendChild(label);
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.textContent = '✕';
+            rmBtn.title = 'Gỡ tệp';
+            rmBtn.addEventListener('click', () => {
+              if (att.previewUrl) URL.revokeObjectURL(att.previewUrl);
+              pendingAttachments.splice(idx, 1);
+              renderAttachmentChips();
+            });
+            chip.appendChild(rmBtn);
+            container.appendChild(chip);
           });
-          chip.appendChild(rmBtn);
-          attachmentListEl.appendChild(chip);
         });
       }
-
       function readFileAsData(file) {
         return new Promise((resolve) => {
           const isBinaryMedia = file.type.startsWith('image/') || file.type === 'application/pdf';
@@ -3476,7 +3482,7 @@
             if (isBinaryMedia) {
               const base64 = String(reader.result || '').split(',')[1] || '';
               resolve({
-                name: file.name,
+                name: file.webkitRelativePath || file.name,
                 mimeType: file.type || 'application/octet-stream',
                 isBinary: true,
                 base64,
@@ -3484,7 +3490,7 @@
               });
             } else {
               resolve({
-                name: file.name,
+                name: file.webkitRelativePath || file.name,
                 mimeType: file.type || 'text/plain',
                 isBinary: false,
                 textContent: String(reader.result || '').slice(0, 95000),
@@ -3568,8 +3574,49 @@
         }
       }
 
+      async function collectDroppedFiles(dataTransfer) {
+        const out = [];
+        const items = dataTransfer && dataTransfer.items ? Array.from(dataTransfer.items) : [];
+        if (items.length && typeof items[0].webkitGetAsEntry === 'function') {
+          async function walkEntry(entry, prefix = '') {
+            if (!entry) return;
+            if (entry.isFile) {
+              await new Promise((res) => entry.file((f) => {
+                if (prefix && !f.webkitRelativePath) {
+                  try { Object.defineProperty(f, 'webkitRelativePath', { value: prefix + f.name }); } catch (e) {}
+                }
+                out.push(f);
+                res();
+              }, res));
+            } else if (entry.isDirectory) {
+              if (/^(node_modules|\.git|dist|build|__MACOSX)$/i.test(entry.name)) return;
+              const reader = entry.createReader();
+              const readBatch = () => new Promise((res) => reader.readEntries(res, () => res([])));
+              let entries = await readBatch();
+              while (entries.length) {
+                for (const sub of entries) await walkEntry(sub, prefix + entry.name + '/');
+                entries = await readBatch();
+              }
+            }
+          }
+          for (const it of items) {
+            const entry = it.webkitGetAsEntry();
+            if (entry) await walkEntry(entry);
+          }
+          return out;
+        }
+        return Array.from((dataTransfer && dataTransfer.files) || []);
+      }
+
       async function handleIncomingFiles(fileList) {
-        const files = Array.from(fileList || []);
+        const files = Array.from(fileList || []).filter((f) => {
+          const rel = f.webkitRelativePath || f.name;
+          if (/\/(node_modules|\.git|__MACOSX)\//i.test(rel)) return false;
+          if (/\.zip$/i.test(f.name)) return true;
+          if (!f.webkitRelativePath) return true;
+          return /\.(html?|js|ts|jsx|tsx|css|json|md|txt|csv|py|xml|ya?ml|png|jpe?g|webp|gif|pdf|svg)$/i.test(f.name);
+        }).slice(0, 35);
+
         for (const f of files) {
           if (/\.zip$/i.test(f.name)) {
             await unpackZipAttachment(f);
@@ -3582,7 +3629,50 @@
           pendingAttachments.push(parsed);
         }
         renderAttachmentChips();
+        return files.length;
       }
+
+      document.getElementById('btn-add-folder').addEventListener('click', () => {
+        document.getElementById('task-folder-input').click();
+      });
+      document.getElementById('task-folder-input').addEventListener('change', async (e) => {
+        const cnt = await handleIncomingFiles(e.target.files);
+        e.target.value = '';
+        if (cnt) appendLog('📁 Hệ thống', `Đã nạp ${cnt} tệp từ thư mục vào danh sách đính kèm.`, 'leader');
+      });
+
+      document.getElementById('btn-meeting-attach-file').addEventListener('click', () => {
+        document.getElementById('meeting-file-input').click();
+      });
+      document.getElementById('meeting-file-input').addEventListener('change', async (e) => {
+        const cnt = await handleIncomingFiles(e.target.files);
+        e.target.value = '';
+        if (cnt) appendMeetingMsg('📎 Sếp (Host)', `Đã đính kèm ${cnt} tệp/.zip vào cuộc họp.`, 'host');
+      });
+
+      document.getElementById('btn-meeting-attach-folder').addEventListener('click', () => {
+        document.getElementById('meeting-folder-input').click();
+      });
+      document.getElementById('meeting-folder-input').addEventListener('change', async (e) => {
+        const cnt = await handleIncomingFiles(e.target.files);
+        e.target.value = '';
+        if (cnt) appendMeetingMsg('📁 Sếp (Host)', `Đã gửi cả thư mục (${cnt} tệp hợp lệ) vào cuộc họp.`, 'host');
+      });
+
+      meetingWindowEl.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        meetingWindowEl.classList.add('drag-over');
+      });
+      meetingWindowEl.addEventListener('dragleave', () => {
+        meetingWindowEl.classList.remove('drag-over');
+      });
+      meetingWindowEl.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        meetingWindowEl.classList.remove('drag-over');
+        const dropped = await collectDroppedFiles(e.dataTransfer);
+        const cnt = await handleIncomingFiles(dropped);
+        if (cnt) appendMeetingMsg('📎 Sếp (Host)', `Đã kéo-thả ${cnt} tệp/thư mục vào cuộc họp.`, 'host');
+      });
 
       taskAttachmentsInput.addEventListener('change', async (e) => {
         await handleIncomingFiles(e.target.files);
@@ -3599,9 +3689,10 @@
       cmdDrawer.addEventListener('drop', async (e) => {
         e.preventDefault();
         cmdDrawer.classList.remove('drag-over');
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-          await handleIncomingFiles(e.dataTransfer.files);
-          appendLog('📎 Hệ thống', `Đã nhận ${e.dataTransfer.files.length} tệp kéo-thả vào bảng điều phối.`, 'leader');
+        const dropped = await collectDroppedFiles(e.dataTransfer);
+        const cnt = await handleIncomingFiles(dropped);
+        if (cnt) {
+          appendLog('📎 Hệ thống', `Đã nhận ${cnt} tệp/thư mục kéo-thả vào bảng điều phối.`, 'leader');
         }
       });
 
